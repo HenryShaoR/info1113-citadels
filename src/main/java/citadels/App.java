@@ -11,23 +11,28 @@ import static citadels.Util.*;
 
 public class App {
 
-    private Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner = new Scanner(System.in);
     private Random rand = new Random();
-	private File cardsFile;
+
+    private boolean debug = false;
+
     private byte playerNum = 0;
     private ArrayList<Player> players =  new ArrayList<>();
-    private LinkedList<DistrictCard> cards =  new LinkedList<>();
+    private LinkedList<DistrictCard> districts =  new LinkedList<>();
+    private LinkedList<CharacterCard> characters =  new LinkedList<>();
 
 	public App() {
-		try {
+        // ============================================== Initialisation ==============================================
+        File cardsFile, charactersFile;
+        try {
             cardsFile = new File(URLDecoder.decode(Objects.requireNonNull(this.getClass().getResource("cards.tsv")).getPath(), StandardCharsets.UTF_8.name()));
+            charactersFile = new File(URLDecoder.decode(Objects.requireNonNull(this.getClass().getResource("characters.tsv")).getPath(), StandardCharsets.UTF_8.name()));
         } catch (UnsupportedEncodingException e) {
-            println("Error encoding cards.tsv");
+            println("Error encoding tsv");
             throw new RuntimeException(e);
         }
 
-        ArrayList<DistrictCard> sortedCards = new ArrayList<>();
-
+        // Store District Cards
         try (BufferedReader reader = new BufferedReader(new FileReader(cardsFile))) {
             reader.readLine();
             String line;
@@ -35,15 +40,27 @@ public class App {
                 String[] data = line.split("\t");
                 int quantity = Integer.parseInt(data[1]);
                 for (int i = 0; i < quantity; i++) {
-                    sortedCards.add(new DistrictCard(data));
+                    districts.add(new DistrictCard(data));
                 }
             }
         } catch (IOException e) {
             println("Error reading cards.tsv");
             throw new RuntimeException(e);
         }
+        // Store District Cards
+        try (BufferedReader reader = new BufferedReader(new FileReader(charactersFile))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] data = line.split("\t");
+                characters.add(new CharacterCard(data[0], data[1]));
+            }
+        } catch (IOException e) {
+            println("Error reading cards.tsv");
+            throw new RuntimeException(e);
+        }
+        // =========================================== End of Initialisation ===========================================
 
-        // Initial Setup
+        // =============================================== Initial Setup ===============================================
         do {
             print("Enter how many players [4-7]:\n> ");
             String input = scanner.nextLine();
@@ -61,12 +78,11 @@ public class App {
         }  while (true);
 
         println("Shuffling deck...");
-        while (!sortedCards.isEmpty()) {
-            cards.add(sortedCards.remove(rand.nextInt(sortedCards.size())));
-        }
-        int crowedPlayer = rand.nextInt(playerNum);
+        Collections.shuffle(districts);
+        Collections.shuffle(characters);
 
         println("Adding characters...");
+        byte crowedPlayer = (byte) rand.nextInt(playerNum);
         for (byte i = 0; i < playerNum; i++) {
             players.add(new Player(i == crowedPlayer));
         }
@@ -74,13 +90,24 @@ public class App {
         println("Dealing cards...");
         for (Player player : players) {
             player.addGoldTokens(2);
-            player.addCard(cards.poll());
-            player.addCard(cards.poll());
-            player.addCard(cards.poll());
-            player.addCard(cards.poll());
+            player.addCard(districts.poll());
+            player.addCard(districts.poll());
+            player.addCard(districts.poll());
+            player.addCard(districts.poll());
         }
+
         print("Starting Citadels with %d players...\nYou are player 1", playerNum);
 
+        // ========================================= Character Selection Phase =========================================
+
+        print("Player %d is the crowned player and goes first.\n" +
+                "Press t to process turns\n" +
+                "================================\n" +
+                "SELECTION PHASE\n" +
+                "================================\n",
+                crowedPlayer + 1);
+
+        
 	}
 
     public static void main(String[] args) {

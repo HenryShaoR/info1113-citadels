@@ -1,6 +1,6 @@
 package citadels;
 
-public class DistrictCard {
+public class DistrictCard extends Card {
     private String name = "";
     private String colour = "";
     private int cost = 0;
@@ -26,6 +26,11 @@ public class DistrictCard {
         if (args.length == 5) {
             this.text = args[4];
         }
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%s [%s%d]", name, colour, cost);
     }
 
     public String getName() {

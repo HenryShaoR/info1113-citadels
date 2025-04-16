@@ -1,0 +1,8 @@
+Assassin	Select another character whom you wish to kill. The killed character loses their turn.
+Thief	Select another character whom you wish to rob. When a player reveals that character to take his turn, you immediately take all of his gold. You cannot rob the Assassin or the killed character.
+Magician	Can either exchange their hand with another player’s, or discard any number of district cards face down to the bottom of the deck and draw an equal number of cards from the district deck (can only do this once per turn).
+King	Gains one gold for each yellow (noble) district in their city. They receive the crown token and will be the first to choose characters on the next round.
+Bishop	Gains one gold for each blue (religious) district in their city. Their buildings cannot be destroyed by the Warlord, unless they are killed by the Assassin.
+Merchant	Gains one gold for each green (trade) district in their city. Gains one extra gold.
+Architect	Gains two extra district cards. Can build up to 3 districts per turn.
+Warlord	Gains one gold for each red (military) district in their city. You can destroy one district your choice by paying one fewer gold than its building cost. You cannot destroy a district in a with 8 or more districts.
