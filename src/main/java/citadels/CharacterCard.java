@@ -13,4 +13,12 @@ public class CharacterCard extends Card {
     public String toString(){
         return name + ": " + ability;
     }
+
+    public String getName() {
+        return name;
+    }
+
+    public void useAbility(Player target){
+
+    }
 }

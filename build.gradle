@@ -47,6 +47,10 @@ test {
     ignoreFailures = true
 }
 
+run {
+    standardInput = System.in
+}
+
 jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 	archiveFileName = "citadels.jar"

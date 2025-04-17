@@ -10,16 +10,101 @@ import java.util.*;
 import static citadels.Util.*;
 
 public class App {
-
-    private final Scanner scanner = new Scanner(System.in);
-    private Random rand = new Random();
+    private final Random rand = new Random();
 
     private boolean debug = false;
 
-    private byte playerNum = 0;
-    private ArrayList<Player> players =  new ArrayList<>();
-    private LinkedList<DistrictCard> districts =  new LinkedList<>();
-    private LinkedList<CharacterCard> characters =  new LinkedList<>();
+    private int playerNum;
+    private int crowedPlayer;
+    private final ArrayList<Player> players =  new ArrayList<>();
+    private final LinkedList<DistrictCard> districts =  new LinkedList<>();
+    private final LinkedList<CharacterCard> characters =  new LinkedList<>();
+
+    private String runCmd(String input, boolean defaultHelp) {
+        if (input.equals("t")) {
+            return "t";
+        }
+        if (input.equals("hand")) {
+            print("123");
+        } else if (input.equals("gold")) {
+            print("Your have %d gold.", players.get(0).getGoldTokens());
+        } else if (input.equals("action")) {
+            print("234");
+        } else if (input.equals("debug")) {
+            debug = !debug;
+            if (debug) {
+                print("Enabled debug mode. You can now see all player’s hands.");
+            } else {
+                print("Disabled debug mode. You cannot see any player’s hands.");
+            }
+        }
+
+        else {
+            if (defaultHelp) {
+                print("help");
+            } else {
+                return input;
+            }
+        }
+        return "";
+    }
+
+    private String runCmd(String input) {
+        return runCmd(input, false);
+    }
+
+    private <T extends Card> void randInsert (LinkedList<T> cards, T newCard) {
+        cards.add(rand.nextInt(cards.size() + 1), newCard);
+    }
+
+    private void CSP() {
+        // ========================================= Character Selection Phase =========================================
+
+        print("================================\n" +
+                        "SELECTION PHASE\n" +
+                        "================================\n",
+                crowedPlayer + 1);
+        while (!runCmd(input(), true).equals("t"));
+        int faceUpCount = Math.max(0, 6 - playerNum);
+        // Discard a card facing down
+        CharacterCard faceDownCard = characters.poll();
+        // Discard cards facing up
+        ArrayList<CharacterCard> faceUpCards = new ArrayList<>();
+        for (int i = 0; i < faceUpCount; i++) {
+            println("A mystery character was removed.");
+            CharacterCard faceUpCard = characters.poll();
+            assert faceUpCard != null;
+            println("%s was removed.", faceUpCard.getName());
+            // Cannot discard king
+            if (faceUpCard.getName().equals("King")) {
+                println("The King cannot be visibly removed, trying again..");
+                final CharacterCard king = faceUpCard;
+                faceUpCard = characters.poll();
+                assert faceUpCard != null;
+                println("A mystery character was removed.");
+                println("%s was removed.", faceUpCard.getName());
+                // Put back the king and shuffle
+                characters.add(king);
+                Collections.shuffle(characters);
+            }
+            // Move the cards into the facing up pile
+            faceUpCards.add(faceUpCard);
+
+            // Begin to select the character one by one, starting from the crowned player
+            int currentPlayer = crowedPlayer;
+            do {
+                while (!runCmd(input()).equals("t") && currentPlayer != 0) {
+                    println("It is not your turn. Press t to continue with other player turns.");
+                }
+                currentPlayer = (currentPlayer + 1) % playerNum;
+            } while (currentPlayer != crowedPlayer);
+        }
+    }
+
+    private boolean newRound() {
+        CSP();
+        return true;
+    }
 
 	public App() {
         // ============================================== Initialisation ==============================================
@@ -47,7 +132,7 @@ public class App {
             println("Error reading cards.tsv");
             throw new RuntimeException(e);
         }
-        // Store District Cards
+        // Store Character Cards
         try (BufferedReader reader = new BufferedReader(new FileReader(charactersFile))) {
             String line;
             while ((line = reader.readLine()) != null) {
@@ -62,52 +147,49 @@ public class App {
 
         // =============================================== Initial Setup ===============================================
         do {
-            print("Enter how many players [4-7]:\n> ");
-            String input = scanner.nextLine();
+            String input = runCmd(input("Enter how many players [4-7]:\n> "));
             try {
-                playerNum = Byte.parseByte(input);
-                // input.length() > 1 to consider overflow
+                playerNum = Integer.parseInt(input);
                 if (playerNum < 4 || playerNum > 7 || input.length() > 1) {
-                    println("Player number must be between 4 and 7");
+                    println("Please enter a number between 4 and 7");
                 } else {
                     break;
                 }
             }  catch (NumberFormatException e) {
-                println("Input is not a number");
+                println("Please enter a number between 4 and 7");
             }
-        }  while (true);
+        } while (true);
 
         println("Shuffling deck...");
         Collections.shuffle(districts);
         Collections.shuffle(characters);
 
         println("Adding characters...");
-        byte crowedPlayer = (byte) rand.nextInt(playerNum);
-        for (byte i = 0; i < playerNum; i++) {
-            players.add(new Player(i == crowedPlayer));
+        crowedPlayer = rand.nextInt(playerNum);
+        players.add(new HumanPlayer(crowedPlayer == 0));
+        for (int i = 1; i < playerNum; i++) {
+            players.add(new ComputerPlayer(i == crowedPlayer));
         }
 
         println("Dealing cards...");
         for (Player player : players) {
             player.addGoldTokens(2);
-            player.addCard(districts.poll());
-            player.addCard(districts.poll());
-            player.addCard(districts.poll());
-            player.addCard(districts.poll());
+            for (int i = 0; i < 4; i++) {
+                player.addCard(districts.poll());
+            }
         }
 
-        print("Starting Citadels with %d players...\nYou are player 1", playerNum);
-
-        // ========================================= Character Selection Phase =========================================
+        print("Starting Citadels with %d players...\nYou are player 1\n", playerNum);
 
         print("Player %d is the crowned player and goes first.\n" +
-                "Press t to process turns\n" +
-                "================================\n" +
-                "SELECTION PHASE\n" +
-                "================================\n",
-                crowedPlayer + 1);
-
-        
+                "Press t to process turns\n", crowedPlayer + 1);
+        while (true) {
+            boolean ended = newRound();
+            if (ended) {
+                break;
+            }
+            print("Everyone is done, new round!");
+        }
 	}
 
     public static void main(String[] args) {
