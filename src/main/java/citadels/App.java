@@ -130,12 +130,16 @@ public class App {
             boolean playerFound = false;
             for (int j = 0; j < playerNum; j++) {
                 if (players.get(j).getCharacterCard().getNumber() == i + 1) {
-                    println("Player %d is the %s", j + 1, players.get(j).getCharacterCard().getName());
+                    println("Player %d is the %s", j + 1, characters.get(i).getName());
                     players.get(j).useAbility();
                     players.get(j).gainResources();
                     // If it is the human player
                     if (j == 0) {
                         println("...Player...");
+                    }
+                    // The King becomes the crowned player
+                    if (characters.get(i).getName().equals("King")) {
+                        crowedPlayer = j;
                     }
                     playerFound = true;
                     break;
