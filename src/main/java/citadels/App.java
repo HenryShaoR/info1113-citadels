@@ -16,7 +16,8 @@ public class App {
 
     private int playerNum;
     private int crowedPlayer;
-    private final ArrayList<Player> players =  new ArrayList<>();
+    private final ArrayList<Player> players = new ArrayList<>();
+    private ArrayList<Player> characterOrder;
     private final LinkedList<DistrictCard> districts =  new LinkedList<>();
     private final LinkedList<CharacterCard> characters =  new LinkedList<>();
 
@@ -57,52 +58,100 @@ public class App {
         cards.add(rand.nextInt(cards.size() + 1), newCard);
     }
 
+    /**
+     * Character Selection Phase
+     */
     private void CSP() {
-        // ========================================= Character Selection Phase =========================================
-
         print("================================\n" +
                         "SELECTION PHASE\n" +
                         "================================\n",
                 crowedPlayer + 1);
-        while (!runCmd(input(), true).equals("t"));
         int faceUpCount = Math.max(0, 6 - playerNum);
-        // Discard a card facing down
-        CharacterCard faceDownCard = characters.poll();
-        // Discard cards facing up
-        ArrayList<CharacterCard> faceUpCards = new ArrayList<>();
-        for (int i = 0; i < faceUpCount; i++) {
+        CharacterCard faceDownCard;
+        ArrayList<CharacterCard> faceUpCards;
+        LinkedList<CharacterCard> remainingCards;
+        while (true) {
+            remainingCards = new LinkedList<>(characters);
+            Collections.shuffle(remainingCards);
+            // Discard a card facing down
+            faceDownCard = remainingCards.poll();
             println("A mystery character was removed.");
-            CharacterCard faceUpCard = characters.poll();
-            assert faceUpCard != null;
-            println("%s was removed.", faceUpCard.getName());
-            // Cannot discard king
-            if (faceUpCard.getName().equals("King")) {
-                println("The King cannot be visibly removed, trying again..");
-                final CharacterCard king = faceUpCard;
-                faceUpCard = characters.poll();
+            // Discard cards facing up
+            faceUpCards = new ArrayList<>();
+            boolean removedKing = false;
+            for (int i = 0; i < faceUpCount; i++) {
+                CharacterCard faceUpCard = remainingCards.poll();
                 assert faceUpCard != null;
-                println("A mystery character was removed.");
                 println("%s was removed.", faceUpCard.getName());
-                // Put back the king and shuffle
-                characters.add(king);
-                Collections.shuffle(characters);
+                // Cannot discard king
+                if (faceUpCard.getName().equals("King")) {
+                    println("The King cannot be visibly removed, trying again..");
+                    removedKing = true;
+                    break;
+                }
+                // Move the cards into the facing up pile
+                faceUpCards.add(faceUpCard);
             }
-            // Move the cards into the facing up pile
-            faceUpCards.add(faceUpCard);
-
-            // Begin to select the character one by one, starting from the crowned player
-            int currentPlayer = crowedPlayer;
-            do {
-                while (!runCmd(input()).equals("t") && currentPlayer != 0) {
+            if (!removedKing) {
+                break;
+            }
+        }
+        // Begin to select the character one by one, starting from the crowned player
+        int currentPlayer = crowedPlayer;
+        do {
+            while (!runCmd(input()).equals("t")) {
+                if (currentPlayer != 0) {
                     println("It is not your turn. Press t to continue with other player turns.");
                 }
-                currentPlayer = (currentPlayer + 1) % playerNum;
-            } while (currentPlayer != crowedPlayer);
+            }
+            // Handle the 7th player
+            if (remainingCards.size() == 1) {
+                remainingCards.add(faceDownCard);
+                faceDownCard = null;
+            }
+            final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCards);
+            remainingCards.remove(chosenCardIndex);
+            println("Player %d chose a character.", currentPlayer + 1);
+            // Move to the next player
+            currentPlayer = (currentPlayer + 1) % playerNum;
+        } while (currentPlayer != crowedPlayer);
+    }
+
+    /**
+     * Turn Phase
+     */
+    private void TP() {
+        println("Character choosing is over, action round will now begin.\n" +
+                "================================\n" +
+                "TURN PHASE\n" +
+                "================================");
+        for (int i = 0; i < 8; i++) {
+            println("%d: %s", i + 1, characters.get(i).getName());
+            boolean playerFound = false;
+            for (int j = 0; j < playerNum; j++) {
+                if (players.get(j).getCharacterCard().getNumber() == i + 1) {
+                    println("Player %d is the %s", j + 1, players.get(j).getCharacterCard().getName());
+                    players.get(j).useAbility();
+                    players.get(j).gainResources();
+                    // If it is the human player
+                    if (j == 0) {
+                        println("...Player...");
+                    }
+                    playerFound = true;
+                    break;
+                }
+            }
+            if (!playerFound) {
+                println("No one is the %s.", characters.get(i).getName());
+            }
         }
+
     }
 
     private boolean newRound() {
+        characterOrder = new ArrayList<>();
         CSP();
+        TP();
         return true;
     }
 
@@ -135,9 +184,10 @@ public class App {
         // Store Character Cards
         try (BufferedReader reader = new BufferedReader(new FileReader(charactersFile))) {
             String line;
+            int i = 0;
             while ((line = reader.readLine()) != null) {
                 String[] data = line.split("\t");
-                characters.add(new CharacterCard(data[0], data[1]));
+                characters.add(new CharacterCard(data[0], data[1], ++i));
             }
         } catch (IOException e) {
             println("Error reading cards.tsv");
@@ -162,7 +212,6 @@ public class App {
 
         println("Shuffling deck...");
         Collections.shuffle(districts);
-        Collections.shuffle(characters);
 
         println("Adding characters...");
         crowedPlayer = rand.nextInt(playerNum);
@@ -183,6 +232,7 @@ public class App {
 
         print("Player %d is the crowned player and goes first.\n" +
                 "Press t to process turns\n", crowedPlayer + 1);
+        while (!runCmd(input(), true).equals("t"));
         while (true) {
             boolean ended = newRound();
             if (ended) {
@@ -195,5 +245,4 @@ public class App {
     public static void main(String[] args) {
         App app = new App();
     }
-
 }

@@ -2,13 +2,14 @@ package citadels;
 
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 public abstract class Player {
     private List<DistrictCard> cards = new ArrayList<>();
     private int goldTokens = 0;
-    private boolean isCrowned = false;
-    private ArrayList<CharacterCard> characterCards;
+    private boolean isCrowned;
+    private CharacterCard characterCard;
 
     public Player(boolean isCrowned) {
         this.isCrowned = isCrowned;
@@ -30,7 +31,9 @@ public abstract class Player {
         return cards.get(cardIndex);
     }
 
-    public abstract int pickCharacterCard();
+    public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards);
+
+    public abstract CharacterCard getCharacterCard();
 
     public abstract int gainResources();
 
