@@ -4,6 +4,7 @@ public class CharacterCard extends Card {
     private String name;
     private String ability;
     private int number = 0;
+    private boolean abilityUsed = false;
 
     public CharacterCard(String name, String ability, int number) {
         this.name = name;
@@ -24,7 +25,11 @@ public class CharacterCard extends Card {
         return number;
     }
 
-    public void useAbility(Player target){
+    public boolean isAbilityUsed() {
+        return abilityUsed;
+    }
 
+    public void setAbilityUsed(boolean abilityUsed) {
+        this.abilityUsed = abilityUsed;
     }
 }

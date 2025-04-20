@@ -10,6 +10,7 @@ public abstract class Player {
     private int goldTokens = 0;
     private boolean isCrowned;
     private CharacterCard characterCard;
+    private boolean isAlive = true;
 
     public Player(boolean isCrowned) {
         this.isCrowned = isCrowned;
@@ -33,9 +34,25 @@ public abstract class Player {
 
     public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards);
 
-    public abstract CharacterCard getCharacterCard();
+    public void setCharacterCard(CharacterCard characterCard) {
+        this.characterCard = characterCard;
+    }
+
+    public CharacterCard getCharacterCard() {
+        return characterCard;
+    }
 
     public abstract int gainResources();
 
     public abstract int useAbility();
+
+    public abstract int useDistrictAbility();
+
+    public boolean isAlive() {
+        return isAlive;
+    }
+
+    public void setAlive(boolean alive) {
+        isAlive = alive;
+    }
 }

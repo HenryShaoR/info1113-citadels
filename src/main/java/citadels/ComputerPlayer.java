@@ -3,8 +3,6 @@ package citadels;
 import java.util.LinkedList;
 
 public class ComputerPlayer extends Player {
-    private CharacterCard characterCard;
-
     public ComputerPlayer(boolean isCrowned) {
         super(isCrowned);
     }
@@ -22,16 +20,11 @@ public class ComputerPlayer extends Player {
         }
         for (int i = 0; i < characterCards.size(); i++) {
             if (smallestCard == characterCards.get(i)) {
-                characterCard = characterCards.get(i);
+                setCharacterCard(characterCards.get(i));
                 return i;
             }
         }
         throw new RuntimeException("Cannot find the intended card");
-    }
-
-    @Override
-    public CharacterCard getCharacterCard() {
-        return characterCard;
     }
 
     @Override
@@ -41,6 +34,10 @@ public class ComputerPlayer extends Player {
 
     @Override
     public int useAbility() {
+        return 0;
+    }
+
+    public int useDistrictAbility() {
         return 0;
     }
 }

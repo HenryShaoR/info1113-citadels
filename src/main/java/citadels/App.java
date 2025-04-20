@@ -17,37 +17,60 @@ public class App {
     private int playerNum;
     private int crowedPlayer;
     private final ArrayList<Player> players = new ArrayList<>();
-    private ArrayList<Player> characterOrder;
     private final LinkedList<DistrictCard> districts =  new LinkedList<>();
     private final LinkedList<CharacterCard> characters =  new LinkedList<>();
 
     private String runCmd(String input, boolean defaultHelp) {
-        if (input.equals("t")) {
-            return "t";
+        switch (input.toLowerCase()) {
+            case "t":
+                break;
+            case "hand":
+                print("123");
+                break;
+            case "gold":
+                print("Your have %d gold.", players.get(0).getGoldTokens());
+                break;
+            case "action":
+                print("234");
+                break;
+            case "debug":
+                debug = !debug;
+                if (debug) {
+                    print("Enabled debug mode. You can now see all player’s hands.");
+                } else {
+                    print("[WARN: Unspecified Output] Disabled debug mode. You cannot see any player’s hands.");
+                }
+                break;
+            case "help":
+                println("Available commands:");
+                println("info : show information about a character or building");
+                println("t : processes turns");
+                println("all : shows all current game info");
+                println("citadel/list/city : shows districts built by a player");
+                println("hand : shows cards in hand");
+                println("gold [p] : shows gold of a player");
+                println("build <place in hand> : Builds a building into your city");
+                println("action : Gives info about your special action and how to");
+                println("perform it");
+                println("end : Ends your turn");
+                break;
+            default:
+                if (defaultHelp) {
+                    println("Available commands:");
+                    println("info : show information about a character or building");
+                    println("t : processes turns");
+                    println("all : shows all current game info");
+                    println("citadel/list/city : shows districts built by a player");
+                    println("hand : shows cards in hand");
+                    println("gold [p] : shows gold of a player");
+                    println("build <place in hand> : Builds a building into your city");
+                    println("action : Gives info about your special action and how to");
+                    println("perform it");
+                    println("end : Ends your turn");
+                }
+                break;
         }
-        if (input.equals("hand")) {
-            print("123");
-        } else if (input.equals("gold")) {
-            print("Your have %d gold.", players.get(0).getGoldTokens());
-        } else if (input.equals("action")) {
-            print("234");
-        } else if (input.equals("debug")) {
-            debug = !debug;
-            if (debug) {
-                print("Enabled debug mode. You can now see all player’s hands.");
-            } else {
-                print("Disabled debug mode. You cannot see any player’s hands.");
-            }
-        }
-
-        else {
-            if (defaultHelp) {
-                print("help");
-            } else {
-                return input;
-            }
-        }
-        return "";
+        return input;
     }
 
     private String runCmd(String input) {
@@ -99,11 +122,6 @@ public class App {
         // Begin to select the character one by one, starting from the crowned player
         int currentPlayer = crowedPlayer;
         do {
-            while (!runCmd(input()).equals("t")) {
-                if (currentPlayer != 0) {
-                    println("It is not your turn. Press t to continue with other player turns.");
-                }
-            }
             // Handle the 7th player
             if (remainingCards.size() == 1) {
                 remainingCards.add(faceDownCard);
@@ -114,6 +132,11 @@ public class App {
             println("Player %d chose a character.", currentPlayer + 1);
             // Move to the next player
             currentPlayer = (currentPlayer + 1) % playerNum;
+            while (!runCmd(input()).equals("t") && currentPlayer != crowedPlayer) {
+                if (currentPlayer != 0) {
+                    println("It is not your turn. Press t to continue with other player turns.");
+                }
+            }
         } while (currentPlayer != crowedPlayer);
     }
 
@@ -131,16 +154,19 @@ public class App {
             for (int j = 0; j < playerNum; j++) {
                 if (players.get(j).getCharacterCard().getNumber() == i + 1) {
                     println("Player %d is the %s", j + 1, characters.get(i).getName());
-                    players.get(j).useAbility();
-                    players.get(j).gainResources();
                     // If it is the human player
                     if (j == 0) {
-                        println("...Player...");
+                        println("Your turn.");
                     }
+                    players.get(j).useDistrictAbility();
+                    players.get(j).useAbility();
+                    players.get(j).gainResources();
+
                     // The King becomes the crowned player
                     if (characters.get(i).getName().equals("King")) {
                         crowedPlayer = j;
                     }
+
                     playerFound = true;
                     break;
                 }
@@ -153,7 +179,6 @@ public class App {
     }
 
     private boolean newRound() {
-        characterOrder = new ArrayList<>();
         CSP();
         TP();
         return true;
