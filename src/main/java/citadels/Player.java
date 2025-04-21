@@ -11,9 +11,11 @@ public abstract class Player {
     private boolean isCrowned;
     private CharacterCard characterCard;
     private boolean isAlive = true;
+    protected App app;
 
-    public Player(boolean isCrowned) {
+    public Player(boolean isCrowned, App app) {
         this.isCrowned = isCrowned;
+        this.app = app;
     }
 
     public void addGoldTokens(int goldTokens) {
@@ -22,6 +24,10 @@ public abstract class Player {
 
     public int getGoldTokens() {
         return goldTokens;
+    }
+
+    public void setGoldTokens(int goldTokens) {
+        this.goldTokens = goldTokens;
     }
 
     public void addCard(DistrictCard card) {
@@ -42,9 +48,18 @@ public abstract class Player {
         return characterCard;
     }
 
-    public abstract int gainResources();
+    /**
+     *
+     * @return null if the player chose gold, the card if the player chose cards.
+     */
+    public abstract DistrictCard gainResources();
 
-    public abstract int useAbility();
+    /**
+     *
+     * @param characterNames - the names of the characters that the player can use the ability on in the order of .
+     * @return -1 is the player did not use the ability, otherwise return the target player number.
+     */
+    public abstract int useAbility(ArrayList<String> characterNames);
 
     public abstract int useDistrictAbility();
 

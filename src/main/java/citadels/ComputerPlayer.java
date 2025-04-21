@@ -1,10 +1,11 @@
 package citadels;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 
 public class ComputerPlayer extends Player {
-    public ComputerPlayer(boolean isCrowned) {
-        super(isCrowned);
+    public ComputerPlayer(boolean isCrowned, App app) {
+        super(isCrowned, app);
     }
 
     /**
@@ -28,13 +29,13 @@ public class ComputerPlayer extends Player {
     }
 
     @Override
-    public int gainResources() {
-        return 0;
+    public DistrictCard gainResources() {
+        return null;
     }
 
     @Override
-    public int useAbility() {
-        return 0;
+    public int useAbility(ArrayList<String> characterNames) {
+        return -1;
     }
 
     public int useDistrictAbility() {

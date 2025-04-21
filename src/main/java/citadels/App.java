@@ -19,8 +19,21 @@ public class App {
     private final ArrayList<Player> players = new ArrayList<>();
     private final LinkedList<DistrictCard> districts =  new LinkedList<>();
     private final LinkedList<CharacterCard> characters =  new LinkedList<>();
+    private final ArrayList<String> characterNames = new ArrayList<>();
 
-    private String runCmd(String input, boolean defaultHelp) {
+    public ArrayList<Player> getPlayers() {
+        return players;
+    }
+
+    public DistrictCard drawCard() {
+        return districts.poll();
+    }
+
+    public void discardCard(DistrictCard card) {
+        districts.add(card);
+    }
+
+    protected String runCmd(String input, boolean defaultHelp) {
         switch (input.toLowerCase()) {
             case "t":
                 break;
@@ -73,7 +86,7 @@ public class App {
         return input;
     }
 
-    private String runCmd(String input) {
+    protected String runCmd(String input) {
         return runCmd(input, false);
     }
 
@@ -85,10 +98,9 @@ public class App {
      * Character Selection Phase
      */
     private void CSP() {
-        print("================================\n" +
-                        "SELECTION PHASE\n" +
-                        "================================\n",
-                crowedPlayer + 1);
+        println("================================");
+        println("SELECTION PHASE");
+        println("================================");
         int faceUpCount = Math.max(0, 6 - playerNum);
         CharacterCard faceDownCard;
         ArrayList<CharacterCard> faceUpCards;
@@ -144,27 +156,76 @@ public class App {
      * Turn Phase
      */
     private void TP() {
-        println("Character choosing is over, action round will now begin.\n" +
-                "================================\n" +
-                "TURN PHASE\n" +
-                "================================");
+        println("Character choosing is over, action round will now begin.");
+        println("================================");
+        println("TURN PHASE");
+        println("================================");
+        ArrayList<ArrayList<String>> actions = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            actions.add(new ArrayList<>());
+        }
         for (int i = 0; i < 8; i++) {
             println("%d: %s", i + 1, characters.get(i).getName());
             boolean playerFound = false;
             for (int j = 0; j < playerNum; j++) {
                 if (players.get(j).getCharacterCard().getNumber() == i + 1) {
                     println("Player %d is the %s", j + 1, characters.get(i).getName());
-                    // If it is the human player
-                    if (j == 0) {
-                        println("Your turn.");
-                    }
-                    players.get(j).useDistrictAbility();
-                    players.get(j).useAbility();
-                    players.get(j).gainResources();
 
                     // The King becomes the crowned player
                     if (characters.get(i).getName().equals("King")) {
                         crowedPlayer = j;
+                    }
+
+                    // Transfer gold tokens if the player is stolen
+                    if (actions.get(i).contains("stolen")) {
+                        println("The Thief steals %d gold from the %s (Player %d).", players.get(j).getGoldTokens(), characters.get(i).getName(), j + 1);
+
+                        for (int k = 2; k < playerNum; k++) {
+                            if (players.get(k).getCharacterCard().getName().equals("Thief")) {
+                                players.get(k).addGoldTokens(players.get(j).getGoldTokens());
+                                players.get(j).setGoldTokens(0);
+                                break;
+                            }
+                        }
+                    }
+
+                    // Skip if the player is killed
+                    if (actions.get(i).contains("assassinated")) {
+                        println("Player %d loses their turn because they were assassinated.", j + 1);
+                        continue;
+                    }
+
+                    // If it is the human player
+                    if (j == 0) {
+                        println("Your turn.");
+                    }
+
+                    // Decisions making
+                    players.get(j).useDistrictAbility();
+                    int target = players.get(j).useAbility(characterNames);
+                    DistrictCard choice = players.get(j).gainResources();
+
+                    // Handle the special ability
+                    // TODO: ordered list of characters
+                    if (target != -1 && characters.get(i).getName().equals("Assassin")) {
+                        actions.get(target - 1).add("assassinated");
+                    } else if (target != -1 && characters.get(i).getName().equals("Thief")) {
+                        actions.get(target - 1).add("stolen");
+                    }
+
+                    // Handle gain resource
+                    if (choice == null) {
+                        players.get(j).addGoldTokens(2);
+                    } else {
+                        players.get(j).addCard(choice);
+                    }
+
+                    // Prompt for more user inputs
+                    String input;
+                    while (j == 0 && !runCmd(input = input()).equals("end")) {
+                        if (input.equals("t")) {
+                            println("Your turn.");
+                        }
                     }
 
                     playerFound = true;
@@ -195,7 +256,7 @@ public class App {
             throw new RuntimeException(e);
         }
 
-        // Store District Cards
+        // Read District Cards
         try (BufferedReader reader = new BufferedReader(new FileReader(cardsFile))) {
             reader.readLine();
             String line;
@@ -210,13 +271,14 @@ public class App {
             println("Error reading cards.tsv");
             throw new RuntimeException(e);
         }
-        // Store Character Cards
+        // Read Character Cards
         try (BufferedReader reader = new BufferedReader(new FileReader(charactersFile))) {
             String line;
             int i = 0;
             while ((line = reader.readLine()) != null) {
                 String[] data = line.split("\t");
                 characters.add(new CharacterCard(data[0], data[1], ++i));
+                characterNames.add(data[0]);
             }
         } catch (IOException e) {
             println("Error reading cards.tsv");
@@ -244,9 +306,9 @@ public class App {
 
         println("Adding characters...");
         crowedPlayer = rand.nextInt(playerNum);
-        players.add(new HumanPlayer(crowedPlayer == 0));
+        players.add(new HumanPlayer(crowedPlayer == 0, this));
         for (int i = 1; i < playerNum; i++) {
-            players.add(new ComputerPlayer(i == crowedPlayer));
+            players.add(new ComputerPlayer(i == crowedPlayer, this));
         }
 
         println("Dealing cards...");

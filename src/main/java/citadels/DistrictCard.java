@@ -36,4 +36,8 @@ public class DistrictCard extends Card {
     public String getName() {
         return name;
     }
+
+    public int getCost() {
+        return cost;
+    }
 }
