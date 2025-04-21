@@ -1,12 +1,11 @@
 package citadels;
 
 
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.*;
 
 public abstract class Player {
-    private List<DistrictCard> cards = new ArrayList<>();
+    private ArrayList<DistrictCard> cards = new ArrayList<>();
+    private ArrayList<DistrictCard> city = new ArrayList<>();
     private int goldTokens = 0;
     private boolean isCrowned;
     private CharacterCard characterCard;
@@ -36,6 +35,10 @@ public abstract class Player {
 
     public DistrictCard getCard(int cardIndex) {
         return cards.get(cardIndex);
+    }
+
+    public ArrayList<DistrictCard> getCards() {
+        return cards;
     }
 
     public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards);
@@ -69,5 +72,9 @@ public abstract class Player {
 
     public void setAlive(boolean alive) {
         isAlive = alive;
+    }
+
+    public ArrayList<DistrictCard> getCity() {
+        return city;
     }
 }

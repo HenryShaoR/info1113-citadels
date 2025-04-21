@@ -20,6 +20,7 @@ public class App {
     private final LinkedList<DistrictCard> districts =  new LinkedList<>();
     private final LinkedList<CharacterCard> characters =  new LinkedList<>();
     private final ArrayList<String> characterNames = new ArrayList<>();
+    private final ArrayList<DistrictCard> allDistrictCards = new ArrayList<>();
 
     public ArrayList<Player> getPlayers() {
         return players;
@@ -34,17 +35,33 @@ public class App {
     }
 
     protected String runCmd(String input, boolean defaultHelp) {
+        ArrayList<DistrictCard> cards;
+
         switch (input.toLowerCase()) {
             case "t":
+            case "end":
                 break;
             case "hand":
-                print("123");
+                println("You have %d gold. Cards in hand:", players.get(0).getGoldTokens());
+                cards = players.get(0).getCards();
+                for (int i = 0; i < cards.size(); i++) {
+                    println("%d. %s, cost: %d", i + 1, cards.get(i).toString(), cards.get(i).getCost());
+                }
                 break;
             case "gold":
-                print("Your have %d gold.", players.get(0).getGoldTokens());
+                println("You have %d gold.", players.get(0).getGoldTokens());
                 break;
-            case "action":
-                print("234");
+            case "all":
+                for (int i = 0; i < playerNum; i++) {
+                    StringBuilder city = new StringBuilder();
+                    for (DistrictCard card : players.get(i).getCity()) {
+                        city.append(card.toString()).append(", ");
+                    }
+                    if (city.length() > 2) {
+                        city = new StringBuilder(city.substring(0, city.length() - 2));
+                    }
+                    println("Player %d%s: cards=%d gold=%d city=%s\n", i + 1, (i == 0)? " (you)": "", players.get(i).getCards().size(), players.get(i).getGoldTokens(), city.toString());
+                }
                 break;
             case "debug":
                 debug = !debug;
@@ -55,19 +72,64 @@ public class App {
                 }
                 break;
             case "help":
-                println("Available commands:");
-                println("info : show information about a character or building");
-                println("t : processes turns");
-                println("all : shows all current game info");
-                println("citadel/list/city : shows districts built by a player");
-                println("hand : shows cards in hand");
-                println("gold [p] : shows gold of a player");
-                println("build <place in hand> : Builds a building into your city");
-                println("action : Gives info about your special action and how to");
-                println("perform it");
-                println("end : Ends your turn");
-                break;
+                defaultHelp = true;
             default:
+                String param;
+                int target = 0;
+                if (input.startsWith("citadel") || input.startsWith("list") || input.startsWith("city")) {
+                    if (input.contains(" ")) {
+                        param = input.split(" ")[1];
+                        try {
+                            target = Integer.parseInt(param);
+                        } catch (NumberFormatException e) {
+                            println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                            break;
+                        }
+                        if (target < 1 || target > playerNum) {
+                            println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                            break;
+                        }
+                    }
+
+                    println("Player %d has built:", target);
+                    cards = players.get(target - 1).getCity();
+                    for (DistrictCard card : cards) {
+                        println("%s (%s), points: %d", card.getName(), card.getColour(), card.getCost());
+                    }
+                    break;
+                }
+
+                if (input.startsWith("info")) {
+                    if (input.contains(" ")) {
+                        param = input.split(" ")[1];
+                    } else {
+                        println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                        break;
+                    }
+
+                    for (Card card : characters) {
+                        if (card.getName().equals(param)) {
+                            println(card.getAbility());
+                            break;
+                        }
+                    }
+
+                    for (Card card : allDistrictCards) {
+                        if (card.getName().equals(param)) {
+                            println(card.getAbility());
+                            break;
+                        }
+                    }
+                    println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                    break;
+                }
+                if (input.startsWith("action")) {
+                    break;
+                }
+                if (input.startsWith("build")) {
+                    break;
+                }
+
                 if (defaultHelp) {
                     println("Available commands:");
                     println("info : show information about a character or building");
@@ -80,6 +142,7 @@ public class App {
                     println("action : Gives info about your special action and how to");
                     println("perform it");
                     println("end : Ends your turn");
+                    break;
                 }
                 break;
         }
@@ -265,6 +328,7 @@ public class App {
                 int quantity = Integer.parseInt(data[1]);
                 for (int i = 0; i < quantity; i++) {
                     districts.add(new DistrictCard(data));
+                    allDistrictCards.add(new DistrictCard(data));
                 }
             }
         } catch (IOException e) {

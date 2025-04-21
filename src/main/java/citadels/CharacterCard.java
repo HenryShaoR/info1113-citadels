@@ -17,6 +17,7 @@ public class CharacterCard extends Card {
         return name + ": " + ability;
     }
 
+    @Override
     public String getName() {
         return name;
     }
@@ -31,5 +32,10 @@ public class CharacterCard extends Card {
 
     public void setAbilityUsed(boolean abilityUsed) {
         this.abilityUsed = abilityUsed;
+    }
+
+    @Override
+    public String getAbility() {
+        return ability;
     }
 }

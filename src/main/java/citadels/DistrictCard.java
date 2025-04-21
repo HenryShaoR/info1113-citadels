@@ -4,13 +4,13 @@ public class DistrictCard extends Card {
     private String name = "";
     private String colour = "";
     private int cost = 0;
-    private String text = null;
+    private String ability = null;
 
-    public DistrictCard(String name, String colour, int cost, String text) {
+    public DistrictCard(String name, String colour, int cost, String ability) {
         this.name = name;
         this.colour = colour;
         this.cost = cost;
-        this.text = text;
+        this.ability = ability;
     }
 
     public DistrictCard(String name, String colour, int cost) {
@@ -24,7 +24,7 @@ public class DistrictCard extends Card {
         this.colour = args[2];
         this.cost = Integer.parseInt(args[3]);
         if (args.length == 5) {
-            this.text = args[4];
+            this.ability = args[4];
         }
     }
 
@@ -33,11 +33,21 @@ public class DistrictCard extends Card {
         return String.format("%s [%s%d]", name, colour, cost);
     }
 
+    @Override
     public String getName() {
         return name;
     }
 
+    public String getColour() {
+        return colour;
+    }
+
     public int getCost() {
         return cost;
+    }
+
+    @Override
+    public String getAbility() {
+        return ability;
     }
 }
