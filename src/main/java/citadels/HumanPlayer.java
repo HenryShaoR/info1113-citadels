@@ -6,8 +6,8 @@ import java.util.LinkedList;
 import static citadels.Util.*;
 
 public class HumanPlayer extends Player {
-    public HumanPlayer(boolean isCrowned, App app) {
-        super(isCrowned, app);
+    public HumanPlayer(App app) {
+        super(app);
     }
 
     @Override
@@ -34,13 +34,14 @@ public class HumanPlayer extends Player {
     }
 
     @Override
-    public DistrictCard gainResources() {
+    public DistrictCard gainResources(int playerInex) {
         String input;
         do {
             input = input("Collect 2 gold or draw two cards and pick one [gold/cards]:\n> ");
         } while (!input.equals("gold") && !input.equals("cards"));
 
         if (input.equals("gold")) {
+            println("Player 1 received 2 gold.");
             return null;
         }
 
@@ -50,10 +51,27 @@ public class HumanPlayer extends Player {
         println("Pick one of the following cards: 'collect card <option>'.");
         println("1. %s, cost: %d", card1.toString(), card1.getCost());
         println("2. %s, cost: %d", card2.toString(), card2.getCost());
-        while (!(input = input()).equals("1") && !(input = input()).equals("2")) {
-            println("Invalid input. Please try again.");
+
+        input = input();
+        int cardNum;
+
+        while (true) {
+            try {
+                if (!input.startsWith("collect card ")) {
+                    throw new NumberFormatException();
+                }
+                input = input.substring("collect card ".length());
+                cardNum = Integer.parseInt(input);
+                if (cardNum < 1 || cardNum > 2) {
+                    throw new NumberFormatException();
+                }
+                break;
+            } catch (NumberFormatException e) {
+                println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                input = input();
+            }
         }
-        if (input.equals("1")) {
+        if (cardNum == 1) {
             app.discardCard(card2);
             println("You chose card %s", card1.toString());
             return card1;
@@ -64,54 +82,78 @@ public class HumanPlayer extends Player {
     }
 
     @Override
-    public int useAbility(ArrayList<String> characterNames) {
+    public int useAbility(ArrayList<String> characterNames, int playerNum) {
         int target = -1;
+        int extraCoinsFromCard;
         String input;
         switch (getCharacterCard().getName()) {
             case "Assassin":
-                println("Who do you want to kill? Choose a character from 2-8:");
-                while (!app.runCmd(input = input()).equals("t")) {
-                    try {
-                        target = Integer.parseInt(input);
-                        if (target < 2 || target > 8) {
-                            throw new NumberFormatException();
-                        }
-                        break;
-                    } catch (NumberFormatException e) {
-                        println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                input = input("Who do you want to kill? Choose a character from 2-%d:\n> ", characterNames.size());
+                try {
+                    target = Integer.parseInt(input);
+                    if (target < 2 || target > 8) {
+                        throw new NumberFormatException();
                     }
+                } catch (NumberFormatException e) {
+                    target = -1;
+                    println("[WARN: Unspecified Output] You chose to not kill anyone.");
+                    break;
                 }
                 println("You chose to kill the %s.", characterNames.get(target - 1));
                 break;
             case "Thief":
-                println("Who do you want to steal from? Choose a character from 3-8:");
-                while (!app.runCmd(input = input()).equals("t")) {
-                    try {
-                        target = Integer.parseInt(input);
-                        if (target < 3 || target > 8) {
-                            throw new NumberFormatException();
-                        }
-                        break;
-                    } catch (NumberFormatException e) {
-                        println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                input = input("Who do you want to steal from? Choose a character from 3-%d:\n> ", characterNames.size());
+                try {
+                    target = Integer.parseInt(input);
+                    if (target < 3 || target > 8) {
+                        throw new NumberFormatException();
                     }
+                } catch (NumberFormatException e) {
+                    target = -1;
+                    println("[WARN: Unspecified Output] You chose to not steal from anyone.");
+                    break;
                 }
-                println("You chose to steal from the %s.", app.getPlayers().get(target - 1).getCharacterCard().getName());
+                println("You chose to steal from the %s.", characterNames.get(target - 1));
+                break;
+            case "King":
+                extraCoinsFromCard = gainExtraCoinsFromCard("yellow");
+                if (extraCoinsFromCard > 0) {
+                    println("Player %d collected %d gold from King action", playerNum, extraCoinsFromCard);
+                    addGoldTokens(extraCoinsFromCard);
+                }
+                break;
+            case "Bishop":
+                extraCoinsFromCard = gainExtraCoinsFromCard("blue");
+                if (extraCoinsFromCard > 0) {
+                    println("Player %d collected %d gold from Bishop action", playerNum, extraCoinsFromCard);
+                    addGoldTokens(extraCoinsFromCard);
+                }
+                break;
+            case "Merchant":
+                extraCoinsFromCard = gainExtraCoinsFromCard("gold") + 1;
+                println("Player %d collected %d gold from Merchant action", playerNum, extraCoinsFromCard);
+                addGoldTokens(extraCoinsFromCard);
+                break;
+            case "Architect":
+                addCard(app.drawCard());
+                addCard(app.drawCard());
+                println("Player %d drew 2 cards for Architect action", playerNum);
+                break;
+            case "Warlord":
+                extraCoinsFromCard = gainExtraCoinsFromCard("red");
+                if (extraCoinsFromCard > 0) {
+                    println("Player %d collected %d gold from Warlord action", playerNum, extraCoinsFromCard);
+                    addGoldTokens(extraCoinsFromCard);
+                }
                 break;
             case "Magician":
-            case "King":
-            case "Bishop":
-            case "Merchant":
-            case "Architect":
-            case "Warlord":
-                break;
             default:
                 return -1;
         }
         return target;
     }
 
-
+    @Override
     public int useDistrictAbility() {
         return 0;
     }

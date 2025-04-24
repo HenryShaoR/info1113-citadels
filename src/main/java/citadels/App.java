@@ -1,7 +1,5 @@
 package citadels;
 
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 
 import java.io.*;
@@ -15,12 +13,17 @@ public class App {
     private boolean debug = false;
 
     private int playerNum;
+    private int characterNum = 0;
     private int crowedPlayer;
+    private Player currentPlayer;
+    private CharacterCard currentCharacter;
+
     private final ArrayList<Player> players = new ArrayList<>();
     private final LinkedList<DistrictCard> districts =  new LinkedList<>();
     private final LinkedList<CharacterCard> characters =  new LinkedList<>();
     private final ArrayList<String> characterNames = new ArrayList<>();
     private final ArrayList<DistrictCard> allDistrictCards = new ArrayList<>();
+
 
     public ArrayList<Player> getPlayers() {
         return players;
@@ -43,7 +46,7 @@ public class App {
                 break;
             case "hand":
                 println("You have %d gold. Cards in hand:", players.get(0).getGoldTokens());
-                cards = players.get(0).getCards();
+                cards = players.get(0).getHandCards();
                 for (int i = 0; i < cards.size(); i++) {
                     println("%d. %s, cost: %d", i + 1, cards.get(i).toString(), cards.get(i).getCost());
                 }
@@ -54,21 +57,21 @@ public class App {
             case "all":
                 for (int i = 0; i < playerNum; i++) {
                     StringBuilder city = new StringBuilder();
-                    for (DistrictCard card : players.get(i).getCity()) {
+                    for (DistrictCard card : players.get(i).getCityCards()) {
                         city.append(card.toString()).append(", ");
                     }
-                    if (city.length() > 2) {
-                        city = new StringBuilder(city.substring(0, city.length() - 2));
+                    if (city.length() > 0) {
+                        city.delete(city.length() - 2, city.length());
                     }
-                    println("Player %d%s: cards=%d gold=%d city=%s\n", i + 1, (i == 0)? " (you)": "", players.get(i).getCards().size(), players.get(i).getGoldTokens(), city.toString());
+                    println("Player %d%s: cards=%d gold=%d city=%s\n", i + 1, (i == 0)? " (you)": "", players.get(i).getHandCards().size(), players.get(i).getGoldTokens(), city.toString());
                 }
                 break;
             case "debug":
                 debug = !debug;
                 if (debug) {
-                    print("Enabled debug mode. You can now see all player’s hands.");
+                    println("Enabled debug mode. You can now see all player’s hands.");
                 } else {
-                    print("[WARN: Unspecified Output] Disabled debug mode. You cannot see any player’s hands.");
+                    println("[WARN: Unspecified Output] Disabled debug mode. You cannot see any player’s hands.");
                 }
                 break;
             case "help":
@@ -92,7 +95,7 @@ public class App {
                     }
 
                     println("Player %d has built:", target);
-                    cards = players.get(target - 1).getCity();
+                    cards = players.get(target - 1).getCityCards();
                     for (DistrictCard card : cards) {
                         println("%s (%s), points: %d", card.getName(), card.getColour(), card.getCost());
                     }
@@ -107,14 +110,11 @@ public class App {
                         break;
                     }
 
-                    for (Card card : characters) {
-                        if (card.getName().equals(param)) {
-                            println(card.getAbility());
-                            break;
-                        }
-                    }
+                    ArrayList<Card> allCards = new ArrayList<>();
+                    allCards.addAll(characters);
+                    allCards.addAll(allDistrictCards);
 
-                    for (Card card : allDistrictCards) {
+                    for (Card card : allCards) {
                         if (card.getName().equals(param)) {
                             println(card.getAbility());
                             break;
@@ -139,8 +139,7 @@ public class App {
                     println("hand : shows cards in hand");
                     println("gold [p] : shows gold of a player");
                     println("build <place in hand> : Builds a building into your city");
-                    println("action : Gives info about your special action and how to");
-                    println("perform it");
+                    println("action : Gives info about your special action and how to perform it");
                     println("end : Ends your turn");
                     break;
                 }
@@ -183,7 +182,7 @@ public class App {
                 println("%s was removed.", faceUpCard.getName());
                 // Cannot discard king
                 if (faceUpCard.getName().equals("King")) {
-                    println("The King cannot be visibly removed, trying again..");
+                    println("The King cannot be visibly removed, trying again..\n");
                     removedKing = true;
                     break;
                 }
@@ -205,13 +204,13 @@ public class App {
             final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCards);
             remainingCards.remove(chosenCardIndex);
             println("Player %d chose a character.", currentPlayer + 1);
-            // Move to the next player
-            currentPlayer = (currentPlayer + 1) % playerNum;
             while (!runCmd(input()).equals("t") && currentPlayer != crowedPlayer) {
                 if (currentPlayer != 0) {
                     println("It is not your turn. Press t to continue with other player turns.");
                 }
             }
+            // Move to the next player
+            currentPlayer = (currentPlayer + 1) % playerNum;
         } while (currentPlayer != crowedPlayer);
     }
 
@@ -224,29 +223,32 @@ public class App {
         println("TURN PHASE");
         println("================================");
         ArrayList<ArrayList<String>> actions = new ArrayList<>();
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < characterNum; i++) {
             actions.add(new ArrayList<>());
         }
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < characterNum; i++) {
+            currentCharacter = characters.get(i);
             println("%d: %s", i + 1, characters.get(i).getName());
             boolean playerFound = false;
             for (int j = 0; j < playerNum; j++) {
-                if (players.get(j).getCharacterCard().getNumber() == i + 1) {
-                    println("Player %d is the %s", j + 1, characters.get(i).getName());
+                currentPlayer = players.get(j);
+                if (players.get(j).getCharacterCard().getName().equals(characterNames.get(i))) {
+                    playerFound = true;
+                    println("Player %d is the %s", j + 1, currentCharacter.getName());
 
                     // The King becomes the crowned player
-                    if (characters.get(i).getName().equals("King")) {
+                    if (currentCharacter.getName().equals("King")) {
                         crowedPlayer = j;
                     }
 
                     // Transfer gold tokens if the player is stolen
                     if (actions.get(i).contains("stolen")) {
-                        println("The Thief steals %d gold from the %s (Player %d).", players.get(j).getGoldTokens(), characters.get(i).getName(), j + 1);
+                        println("The Thief steals %d gold from the %s (Player %d).", currentPlayer.getGoldTokens(), currentCharacter.getName(), j + 1);
 
                         for (int k = 2; k < playerNum; k++) {
                             if (players.get(k).getCharacterCard().getName().equals("Thief")) {
-                                players.get(k).addGoldTokens(players.get(j).getGoldTokens());
-                                players.get(j).setGoldTokens(0);
+                                players.get(k).addGoldTokens(currentPlayer.getGoldTokens());
+                                currentPlayer.setGoldTokens(0);
                                 break;
                             }
                         }
@@ -255,7 +257,7 @@ public class App {
                     // Skip if the player is killed
                     if (actions.get(i).contains("assassinated")) {
                         println("Player %d loses their turn because they were assassinated.", j + 1);
-                        continue;
+                        break;
                     }
 
                     // If it is the human player
@@ -264,23 +266,23 @@ public class App {
                     }
 
                     // Decisions making
-                    players.get(j).useDistrictAbility();
-                    int target = players.get(j).useAbility(characterNames);
-                    DistrictCard choice = players.get(j).gainResources();
+                    currentPlayer.useDistrictAbility();
+                    int targetNum = currentPlayer.useAbility(characterNames, j + 1);
+                    DistrictCard choice = currentPlayer.gainResources(j);
 
                     // Handle the special ability
                     // TODO: ordered list of characters
-                    if (target != -1 && characters.get(i).getName().equals("Assassin")) {
-                        actions.get(target - 1).add("assassinated");
-                    } else if (target != -1 && characters.get(i).getName().equals("Thief")) {
-                        actions.get(target - 1).add("stolen");
+                    if (targetNum != -1 && currentCharacter.getName().equals("Assassin")) {
+                        actions.get(targetNum - 1).add("assassinated");
+                    } else if (targetNum != -1 && currentCharacter.getName().equals("Thief")) {
+                        actions.get(targetNum - 1).add("stolen");
                     }
 
                     // Handle gain resource
                     if (choice == null) {
-                        players.get(j).addGoldTokens(2);
+                        currentPlayer.addGoldTokens(2);
                     } else {
-                        players.get(j).addCard(choice);
+                        currentPlayer.addCard(choice);
                     }
 
                     // Prompt for more user inputs
@@ -291,13 +293,24 @@ public class App {
                         }
                     }
 
-                    playerFound = true;
+                    if (j != 0 && debug) {
+                        StringBuilder hand = new StringBuilder();
+                        for (DistrictCard card : players.get(j).getHandCards()) {
+                            hand.append(card.toString()).append(", ");
+                        }
+                        if (hand.length() > 0) {
+                            hand.delete(hand.length() - 2, hand.length());
+                        }
+                        println("Debug: %s", hand.toString());
+                    }
+
                     break;
                 }
             }
             if (!playerFound) {
-                println("No one is the %s.", characters.get(i).getName());
+                println("No one is the %s.", currentCharacter.getName());
             }
+            print("\n");
         }
 
     }
@@ -305,47 +318,52 @@ public class App {
     private boolean newRound() {
         CSP();
         TP();
-        return true;
+        for (Player player : players) {
+            if (player.getCityCards().size() >= 8) {
+                return true;
+            }
+        }
+        return false;
     }
 
 	public App() {
         // ============================================== Initialisation ==============================================
-        File cardsFile, charactersFile;
-        try {
-            cardsFile = new File(URLDecoder.decode(Objects.requireNonNull(this.getClass().getResource("cards.tsv")).getPath(), StandardCharsets.UTF_8.name()));
-            charactersFile = new File(URLDecoder.decode(Objects.requireNonNull(this.getClass().getResource("characters.tsv")).getPath(), StandardCharsets.UTF_8.name()));
-        } catch (UnsupportedEncodingException e) {
-            println("Error encoding tsv");
-            throw new RuntimeException(e);
-        }
-
-        // Read District Cards
-        try (BufferedReader reader = new BufferedReader(new FileReader(cardsFile))) {
-            reader.readLine();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] data = line.split("\t");
-                int quantity = Integer.parseInt(data[1]);
-                for (int i = 0; i < quantity; i++) {
-                    districts.add(new DistrictCard(data));
-                    allDistrictCards.add(new DistrictCard(data));
+	        
+	        // Read District Cards
+	        try (InputStream inputStream = this.getClass().getResourceAsStream("cards.tsv")) {
+                assert inputStream != null;
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+                    reader.readLine(); // Skip header
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        String[] data = line.split("\t");
+                        int quantity = Integer.parseInt(data[1]);
+                        for (int i = 0; i < quantity; i++) {
+                            districts.add(new DistrictCard(data));
+                            allDistrictCards.add(new DistrictCard(data));
+                        }
+                    }
                 }
-            }
-        } catch (IOException e) {
-            println("Error reading cards.tsv");
-            throw new RuntimeException(e);
-        }
+            } catch (IOException | AssertionError e) {
+	            println("Error reading cards.tsv");
+	            throw new RuntimeException(e);
+	        }
+
         // Read Character Cards
-        try (BufferedReader reader = new BufferedReader(new FileReader(charactersFile))) {
-            String line;
-            int i = 0;
-            while ((line = reader.readLine()) != null) {
-                String[] data = line.split("\t");
-                characters.add(new CharacterCard(data[0], data[1], ++i));
-                characterNames.add(data[0]);
-            }
-        } catch (IOException e) {
-            println("Error reading cards.tsv");
+	        try (InputStream inputStream = this.getClass().getResourceAsStream("characters.tsv")) {
+                assert inputStream != null;
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+                    String line;
+                    int i = 0;
+                    while ((line = reader.readLine()) != null) {
+                        String[] data = line.split("\t");
+                        characters.add(new CharacterCard(data[0], data[1], ++i));
+                        characterNames.add(data[0]);
+                        characterNum++;
+                    }
+                }
+            } catch (IOException | AssertionError e) {
+	            println("Error reading characters.tsv");
             throw new RuntimeException(e);
         }
         // =========================================== End of Initialisation ===========================================
@@ -370,9 +388,9 @@ public class App {
 
         println("Adding characters...");
         crowedPlayer = rand.nextInt(playerNum);
-        players.add(new HumanPlayer(crowedPlayer == 0, this));
+        players.add(new HumanPlayer(this));
         for (int i = 1; i < playerNum; i++) {
-            players.add(new ComputerPlayer(i == crowedPlayer, this));
+            players.add(new ComputerPlayer(this));
         }
 
         println("Dealing cards...");
@@ -393,7 +411,7 @@ public class App {
             if (ended) {
                 break;
             }
-            print("Everyone is done, new round!");
+            println("Everyone is done, new round!");
         }
 	}
 
