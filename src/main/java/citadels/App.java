@@ -81,22 +81,20 @@ public class App {
                 int target = 0;
                 if (input.startsWith("citadel") || input.startsWith("list") || input.startsWith("city")) {
                     if (input.contains(" ")) {
-                        param = input.split(" ")[1];
+                        param = input.split(" ", 2)[1];
                         try {
                             target = Integer.parseInt(param);
+                            if (target < 1 || target > playerNum) {
+                                throw new NumberFormatException();
+                            }
                         } catch (NumberFormatException e) {
-                            executed = false;
-                            break;
-                        }
-                        if (target < 1 || target > playerNum) {
                             executed = false;
                             break;
                         }
                     }
 
                     println("Player %d has built:", target);
-                    cards = players.get(target - 1).getCityCards();
-                    for (DistrictCard card : cards) {
+                    for (DistrictCard card : players.get(target - 1).getCityCards()) {
                         println("%s (%s), points: %d", card.getName(), card.getColour(), card.getCost());
                     }
                     break;
@@ -104,7 +102,7 @@ public class App {
 
                 if (input.startsWith("info")) {
                     if (input.contains(" ")) {
-                        param = input.split(" ")[1];
+                        param = input.split(" ", 2)[1];
                     } else {
                         executed = false;
                         break;
@@ -115,12 +113,11 @@ public class App {
                     allCards.addAll(allDistrictCards);
 
                     for (Card card : allCards) {
-                        if (card.getName().equals(param)) {
+                        if (card.getName().equalsIgnoreCase(param)) {
                             println(card.getAbility());
                             break;
                         }
                     }
-                    executed = false;
                     break;
                 }
                 if (input.startsWith("action")) {

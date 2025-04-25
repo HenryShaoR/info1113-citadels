@@ -30,7 +30,7 @@ public class HumanPlayer extends Player {
 
             String input = result.getInput().toLowerCase();
             for (int i = 0; i < characterCards.size(); i++) {
-                if (input.equals(availableCharacters.get(i).toLowerCase())) {
+                if (input.equalsIgnoreCase(availableCharacters.get(i).toLowerCase())) {
                     setCharacterCard(characterCards.get(i));
                     return i;
                 }
@@ -45,10 +45,10 @@ public class HumanPlayer extends Player {
         RunCmdReturn result;
         do {
             input = app.runCmd(input("\nCollect 2 gold or draw two cards and pick one [golds/cards]:\n> ")).getInput();
-        } while (!input.equals("golds") && !input.equals("cards"));
+        } while (!input.equalsIgnoreCase("golds") && !input.equalsIgnoreCase("cards"));
 
         // input option modified to "golds" to distinguish between the "gold" command
-        if (input.equals("golds")) {
+        if (input.equalsIgnoreCase("golds")) {
             addGoldTokens(2);
             println("Player 1 received 2 gold.");
             return;
@@ -191,7 +191,7 @@ public class HumanPlayer extends Player {
     @Override
     public void moreActions() {
         println("Your turn.");
-        if (!app.runCmd(input(), true).getInput().equals("end")) {
+        if (!app.runCmd(input(), true).getInput().equalsIgnoreCase("end")) {
             moreActions();
         }
     }

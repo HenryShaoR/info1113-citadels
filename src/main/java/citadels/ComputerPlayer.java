@@ -46,7 +46,7 @@ public class ComputerPlayer extends Player {
     @Override
     public void gainResources(int playerInex) {
         // Collect coins if the gold tokens are fewer than the threshold
-        if (getGoldTokens() < Const.RESOURCE_THRESHOLD_LOWER) {
+        if (getGoldTokens() < Const.RESOURCE_THRESHOLD_LOWER || (getGoldTokens() < Const.RESOURCE_THRESHOLD_UPPER && rand.nextBoolean())) {
             addGoldTokens(2);
             println("Player %s collected 2 gold.", playerInex + 1);
             return;
