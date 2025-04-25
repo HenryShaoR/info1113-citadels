@@ -1,5 +1,8 @@
 package citadels;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class DistrictCard extends Card {
     private final String name;
     private final String colour;
@@ -34,5 +37,15 @@ public class DistrictCard extends Card {
     @Override
     public String getAbility() {
         return ability;
+    }
+
+    public boolean betterColourThan(DistrictCard other) {
+        HashMap<String, Integer> colourMap = new HashMap<>();
+         colourMap.put("red", 0);
+         colourMap.put("yellow", 1);
+         colourMap.put("green", 2);
+         colourMap.put("blue", 3);
+         colourMap.put("purple", 4);
+         return colourMap.get(colour) > colourMap.get(other.colour);
     }
 }

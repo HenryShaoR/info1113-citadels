@@ -7,7 +7,7 @@ import static citadels.Util.*;
 
 public class HumanPlayer extends Player {
     public HumanPlayer(App app) {
-        super(app);
+        super(app, 1);
     }
 
     @Override
@@ -40,7 +40,7 @@ public class HumanPlayer extends Player {
     }
 
     @Override
-    public void gainResources(int playerInex) {
+    public void gainResources() {
         String input;
         RunCmdReturn result;
         do {
@@ -96,7 +96,7 @@ public class HumanPlayer extends Player {
     }
 
     @Override
-    public int useAbility(ArrayList<String> characterNames, int playerNum) {
+    public int useAbility(ArrayList<String> characterNames) {
         int target = -1;
         int extraCoinsFromCard;
         String input;
@@ -194,5 +194,34 @@ public class HumanPlayer extends Player {
         if (!app.runCmd(input(), true).getInput().equalsIgnoreCase("end")) {
             moreActions();
         }
+    }
+
+    @Override
+    public boolean build(String targetNum) {
+        if (getBuiltCount() >= 3 || (getBuiltCount() >=1 && !getCharacterCard().getName().equalsIgnoreCase("Architect"))) {
+            println("You cannot build any more buildings in this turn.");
+            return false;
+        }
+
+        int targetIndex;
+        try {
+            targetIndex = Integer.parseInt(targetNum) - 1;
+            if (targetIndex < 0 || targetIndex > getHandCards().size()) {
+                return false;
+            }
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        DistrictCard card = getHandCards().get(targetIndex);
+        if (card.getCost() > getGoldTokens()) {
+            println("You cannot afford to build this building.");
+            return false;
+        }
+        handCards.remove(card);
+        cityCards.add(card);
+        println("Built %s", card.toString());
+        setBuiltCount(getBuiltCount() + 1);
+        addGoldTokens(-card.getCost());
+        return true;
     }
 }

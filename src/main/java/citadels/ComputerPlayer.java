@@ -7,8 +7,8 @@ import static citadels.Util.println;
 public class ComputerPlayer extends Player {
     private final Random rand = new Random();
 
-    public ComputerPlayer(App app) {
-        super(app);
+    public ComputerPlayer(App app, int playerNum) {
+        super(app, playerNum);
     }
 
     /**
@@ -44,15 +44,15 @@ public class ComputerPlayer extends Player {
     }
 
     @Override
-    public void gainResources(int playerInex) {
+    public void gainResources() {
         // Collect coins if the gold tokens are fewer than the threshold
         if (getGoldTokens() < Const.RESOURCE_THRESHOLD_LOWER || (getGoldTokens() < Const.RESOURCE_THRESHOLD_UPPER && rand.nextBoolean())) {
             addGoldTokens(2);
-            println("Player %s collected 2 gold.", playerInex + 1);
+            println("Player %s collected 2 gold.", playerNum);
             return;
         }
 
-        println("[WARN: Unspecified Output] Player %s collected a card.", playerInex + 1);
+        println("[WARN: Unspecified Output] Player %s collected a card.", playerNum);
         DistrictCard card1 = app.drawCard();
         DistrictCard card2 = app.drawCard();
 
@@ -132,7 +132,7 @@ public class ComputerPlayer extends Player {
     }
 
     @Override
-    public int useAbility(ArrayList<String> characterNames, int playerNum) {
+    public int useAbility(ArrayList<String> characterNames) {
         int target = -1;
         int extraCoinsFromCard;
         ArrayList<Player> players = app.getPlayers();
@@ -154,7 +154,6 @@ public class ComputerPlayer extends Player {
                 }
 
                 target = maxScoreIndex + 1;
-                println("You chose to kill the %s.", characterNames.get(target - 1));
                 break;
             case "Thief":
                 // Steal from the player who has the maximum gold coins
@@ -172,7 +171,6 @@ public class ComputerPlayer extends Player {
                 }
 
                 target = richest + 1;
-                println("You chose to steal from the %s.", characterNames.get(target - 1));
                 break;
             case "King":
                 extraCoinsFromCard = gainExtraCoinsFromCard("yellow");
@@ -214,6 +212,41 @@ public class ComputerPlayer extends Player {
 
     @Override
     public void moreActions() {
+        for (int i = 0; i < ((getCharacterCard().getName().equals("Architect")) ? 3 : 1); i++) {
+            DistrictCard affordableBestCard = null;
+            DistrictCard mostExpensiveCard = null;
+            int affordableCardNum = 0;
+            for (DistrictCard card : getHandCards()) {
+                if (card.getCost() <= getGoldTokens()) {
+                    if (affordableBestCard == null || affordableBestCard.getCost() > card.getCost() || (affordableBestCard.getCost() == card.getCost() && card.betterColourThan(affordableBestCard))) {
+                        affordableBestCard = card;
+                        affordableCardNum = getHandCards().indexOf(card) + 1;
+                    }
+                }
+                if (mostExpensiveCard == null || mostExpensiveCard.getCost() > card.getCost() || (mostExpensiveCard.getCost() == card.getCost() && card.betterColourThan(mostExpensiveCard))) {
+                    mostExpensiveCard = card;
+                }
+            }
+            if (affordableBestCard != null) {
+                // Build if the player can afford the most expensive card, or the most expensive card is too unreachable
+                if (mostExpensiveCard.getCost() != affordableBestCard.getCost() || mostExpensiveCard.getCost() - affordableBestCard.getCost() > Const.BUILD_THRESHOLD ) {
+                    build(Integer.toString(affordableCardNum));
+                }
+            }
+        }
+    }
 
+    @Override
+    public boolean build(String targetNum) {
+        DistrictCard card = getHandCards().get(Integer.parseInt(targetNum) - 1);
+        if (card == null || card.getCost() > getGoldTokens()) {
+            return false;
+        }
+        handCards.remove(card);
+        cityCards.add(card);
+        println("Player %d built a %s in their city.", playerNum, card.toString());
+        setBuiltCount(getBuiltCount() + 1);
+        addGoldTokens(-card.getCost());
+        return true;
     }
 }

@@ -23,95 +23,23 @@ public class App {
     private int playerNum;
     private int characterNum = 0;
     private int crowedPlayer;
+    private Player currentPlayer;
 
 
     public App() {
-        // ============================================== Initialisation ==============================================
-
-        // Read District Cards
-        try (InputStream inputStream = this.getClass().getResourceAsStream("cards.tsv")) {
-            assert inputStream != null;
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-                reader.readLine(); // Skip header
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    String[] data = line.split("\t");
-                    int quantity = Integer.parseInt(data[1]);
-                    for (int i = 0; i < quantity; i++) {
-                        districts.add(new DistrictCard(data));
-                        allDistrictCards.add(new DistrictCard(data));
-                    }
-                }
-            }
-        } catch (IOException | AssertionError e) {
-            println("Error reading cards.tsv");
-            throw new RuntimeException(e);
+        try {
+            readFiles();
+        } catch (RuntimeException e) {
+            System.exit(1);
         }
-
-        // Read Character Cards
-        try (InputStream inputStream = this.getClass().getResourceAsStream("characters.tsv")) {
-            assert inputStream != null;
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-                String line;
-                int i = 0;
-                while ((line = reader.readLine()) != null) {
-                    String[] data = line.split("\t");
-                    characters.add(new CharacterCard(data[0], data[1], ++i));
-                    characterNames.add(data[0]);
-                    characterNum++;
-                }
-            }
-        } catch (IOException | AssertionError e) {
-            println("Error reading characters.tsv");
-            throw new RuntimeException(e);
-        }
-        // =========================================== End of Initialisation ===========================================
-
-        // =============================================== Initial Setup ===============================================
-        do {
-            RunCmdReturn result = runCmd(input("Enter how many players [4-7]:\n> "));
-            if (result.isExecuted()) {
-                continue;
-            }
-            String input = result.getInput();
+        while (true) {
             try {
-                playerNum = Integer.parseInt(input);
-                if (playerNum < 4 || playerNum > 7 || input.length() > 1) {
-                    println("Please enter a number between 4 and 7");
-                } else {
-                    break;
-                }
-            } catch (NumberFormatException e) {
-                println("Please enter a number between 4 and 7");
-            }
-        } while (true);
-
-        println("Shuffling deck...");
-        Collections.shuffle(districts);
-
-        println("Adding characters...");
-        crowedPlayer = rand.nextInt(playerNum);
-        players.add(new HumanPlayer(this));
-        for (int i = 1; i < playerNum; i++) {
-            players.add(new ComputerPlayer(this));
-        }
-
-        println("Dealing cards...");
-        for (Player player : players) {
-            player.addGoldTokens(2);
-            for (int i = 0; i < 4; i++) {
-                player.addCard(districts.poll());
+                initialize();
+                break;
+            } catch (IndexOutOfBoundsException e) {
+                println("Fail to Run Command. Game is not Initialised Yet.");
             }
         }
-
-        println("Starting Citadels with %d players...\nYou are player 1", playerNum);
-
-        println("Player %d is the crowned player and goes first.", crowedPlayer + 1);
-        String input;
-        do {
-            input = runCmd(input("Press t to process turns\n> "), true).getInput();
-        } while (!input.equals("t"));
-
         newRound();
         findWinner();
     }
@@ -160,7 +88,7 @@ public class App {
                     if (city.length() > 0) {
                         city.delete(city.length() - 2, city.length());
                     }
-                    println("Player %d%s: cards=%d gold=%d city=%s\n", i + 1, (i == 0) ? " (you)" : "", players.get(i).getHandCards().size(), players.get(i).getGoldTokens(), city.toString());
+                    println("Player %d%s: cards=%d gold=%d city=%s", i + 1, (i == 0) ? " (you)" : "", players.get(i).getHandCards().size(), players.get(i).getGoldTokens(), city.toString());
                 }
                 break;
             case "debug":
@@ -217,10 +145,47 @@ public class App {
                     }
                     break;
                 }
+
                 if (input.startsWith("action")) {
                     break;
                 }
+
                 if (input.startsWith("build")) {
+                    if (input.contains(" ")) {
+                        param = input.split(" ", 2)[1];
+                    } else {
+                        executed = false;
+                        break;
+                    }
+                    executed = currentPlayer.build(param);
+                    break;
+                }
+
+                if (input.startsWith("save")) {
+                    if (input.contains(" ")) {
+                        param = input.split(" ", 2)[1];
+                    } else {
+                        executed = false;
+                        break;
+                    }
+                    if (!param.endsWith(".json")) {
+                        param += ".json";
+                    }
+                    println("Saving to %s...", param);
+                    break;
+                }
+
+                if (input.startsWith("load")) {
+                    if (input.contains(" ")) {
+                        param = input.split(" ", 2)[1];
+                    } else {
+                        executed = false;
+                        break;
+                    }
+                    if (!param.endsWith(".json")) {
+                        param += ".json";
+                    }
+                    println("Loading from %s...", param);
                     break;
                 }
 
@@ -240,9 +205,6 @@ public class App {
                 }
                 break;
         }
-        if (executed) {
-            print("\n"); // use a new line to separate the output during executing the command and the output afterward
-        }
         return new RunCmdReturn(input, executed);
     }
 
@@ -252,6 +214,92 @@ public class App {
 
     private <T extends Card> void randInsert(LinkedList<T> cards, T newCard) {
         cards.add(rand.nextInt(cards.size() + 1), newCard);
+    }
+
+    private void readFiles() throws RuntimeException{
+        // Read District Cards
+        try (InputStream inputStream = this.getClass().getResourceAsStream("cards.tsv")) {
+            assert inputStream != null;
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+                reader.readLine(); // Skip header
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String[] data = line.split("\t");
+                    int quantity = Integer.parseInt(data[1]);
+                    for (int i = 0; i < quantity; i++) {
+                        districts.add(new DistrictCard(data));
+                        allDistrictCards.add(new DistrictCard(data));
+                    }
+                }
+            }
+        } catch (IOException | AssertionError e) {
+            println("Error reading cards.tsv");
+            throw new RuntimeException(e);
+        }
+
+        // Read Character Cards
+        try (InputStream inputStream = this.getClass().getResourceAsStream("characters.tsv")) {
+            assert inputStream != null;
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+                String line;
+                int i = 0;
+                while ((line = reader.readLine()) != null) {
+                    String[] data = line.split("\t");
+                    characters.add(new CharacterCard(data[0], data[1], ++i));
+                    characterNames.add(data[0]);
+                    characterNum++;
+                }
+            }
+        } catch (IOException | AssertionError e) {
+            println("Error reading characters.tsv");
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void initialize() throws IndexOutOfBoundsException {
+        do {
+            RunCmdReturn result = runCmd(input("Enter how many players [4-7]:\n> "));
+            if (result.isExecuted()) {
+                continue;
+            }
+            String input = result.getInput();
+            try {
+                playerNum = Integer.parseInt(input);
+                if (playerNum < 4 || playerNum > 7 || input.length() > 1) {
+                    println("Please enter a number between 4 and 7");
+                } else {
+                    break;
+                }
+            } catch (NumberFormatException e) {
+                println("Please enter a number between 4 and 7");
+            }
+        } while (true);
+
+        println("Shuffling deck...");
+        Collections.shuffle(districts);
+
+        println("Adding characters...");
+        crowedPlayer = rand.nextInt(playerNum);
+        players.add(new HumanPlayer(this));
+        for (int i = 1; i < playerNum; i++) {
+            players.add(new ComputerPlayer(this, i + 1));
+        }
+
+        println("Dealing cards...");
+        for (Player player : players) {
+            player.addGoldTokens(2);
+            for (int i = 0; i < 4; i++) {
+                player.addCard(districts.poll());
+            }
+        }
+
+        println("Starting Citadels with %d players...\nYou are player 1", playerNum);
+
+        println("Player %d is the crowned player and goes first.", crowedPlayer + 1);
+        String input;
+        do {
+            input = runCmd(input("Press t to process turns\n> "), true).getInput();
+        } while (!input.equals("t"));
     }
 
     /**
@@ -301,9 +349,18 @@ public class App {
                 remainingCards.add(faceDownCard);
                 faceDownCard = null;
             }
+
+            // Reset the players
+            players.get(currentPlayer).setBuiltCount(0);
+
+            // Choose a character
             final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCards);
+
+            // Prepare to move to the next player
             remainingCards.remove(chosenCardIndex);
             RunCmdReturn result = runCmd(input("Player %d chose a character.\n> ", currentPlayer + 1));
+
+            // Prompt for moving to the next player
             while (!result.getInput().equals("t")) {
                 if (currentPlayer != 0 && !result.isExecuted()) {
                     println("It is not your turn. Press t to continue with other player turns.");
@@ -312,6 +369,7 @@ public class App {
                     result = runCmd(input("Player %d chose a character.\n> ", currentPlayer + 1));
                 }
             }
+
             // Move to the next player
             currentPlayer = (currentPlayer + 1) % playerNum;
         } while (currentPlayer != crowedPlayer);
@@ -334,7 +392,7 @@ public class App {
             println("%d: %s", i + 1, characters.get(i).getName());
             boolean playerFound = false;
             for (int j = 0; j < playerNum; j++) {
-                Player currentPlayer = players.get(j);
+                currentPlayer = players.get(j);
                 if (players.get(j).getCharacterCard().getName().equals(characterNames.get(i))) {
                     playerFound = true;
                     println("Player %d is the %s", j + 1, currentCharacter.getName());
@@ -348,9 +406,9 @@ public class App {
                     if (actions.get(i).contains("stolen")) {
                         println("The Thief steals %d gold from the %s (Player %d).", currentPlayer.getGoldTokens(), currentCharacter.getName(), j + 1);
 
-                        for (int k = 2; k < playerNum; k++) {
-                            if (players.get(k).getCharacterCard().getName().equals("Thief")) {
-                                players.get(k).addGoldTokens(currentPlayer.getGoldTokens());
+                        for (Player player : players) {
+                            if (player.getCharacterCard().getName().equals("Thief")) {
+                                player.addGoldTokens(currentPlayer.getGoldTokens());
                                 currentPlayer.setGoldTokens(0);
                                 break;
                             }
@@ -369,7 +427,7 @@ public class App {
                     }
 
                     // Use special ability
-                    int targetNum = currentPlayer.useAbility(characterNames, j + 1);
+                    int targetNum = currentPlayer.useAbility(characterNames);
 
                     // Handle the special ability
                     if (targetNum != -1 && currentCharacter.getName().equals("Assassin")) {
@@ -379,7 +437,7 @@ public class App {
                     }
 
                     // Gain resources
-                    currentPlayer.gainResources(j);
+                    currentPlayer.gainResources();
 
                     // Prompt for more user inputs
                     currentPlayer.moreActions();

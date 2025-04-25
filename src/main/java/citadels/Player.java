@@ -9,15 +9,18 @@ import java.util.Set;
 import static citadels.Util.println;
 
 public abstract class Player {
-    private final ArrayList<DistrictCard> handCards = new ArrayList<>();
-    private final ArrayList<DistrictCard> cityCards = new ArrayList<>();
-    protected App app;
-    private boolean firstCity = false;
+    protected final ArrayList<DistrictCard> handCards = new ArrayList<>();
+    protected final ArrayList<DistrictCard> cityCards = new ArrayList<>();
+    protected final App app;
+    protected final int playerNum;
     private int goldTokens = 0;
+    private int builtCount = 0;
+    private boolean firstCity = false;
     private CharacterCard characterCard;
 
-    public Player(App app) {
+    public Player(App app, int playerNum) {
         this.app = app;
+        this.playerNum = playerNum;
     }
 
     public void addGoldTokens(int goldTokens) {
@@ -50,17 +53,13 @@ public abstract class Player {
         this.characterCard = characterCard;
     }
 
-    /**
-     * @param playerInex - the index of this player
-     */
-    public abstract void gainResources(int playerInex);
+    public abstract void gainResources();
 
     /**
      * @param characterNames - the names of the characters that the player can use the ability on in the order of.
-     * @param playerNum      - the number of players
      * @return -1 is the player did not use the ability, otherwise return the target player number.
      */
-    public abstract int useAbility(ArrayList<String> characterNames, int playerNum);
+    public abstract int useAbility(ArrayList<String> characterNames);
 
     public abstract void moreActions();
 
@@ -195,5 +194,15 @@ public abstract class Player {
             }
         }
         return coinsToGain;
+    }
+    
+    public abstract boolean build(String targetNum);
+
+    public int getBuiltCount() {
+        return builtCount;
+    }
+
+    public void setBuiltCount(int builtCount) {
+        this.builtCount = builtCount;
     }
 }
