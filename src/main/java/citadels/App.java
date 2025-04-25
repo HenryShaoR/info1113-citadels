@@ -112,9 +112,8 @@ public class App {
             input = runCmd(input("Press t to process turns\n> "), true).getInput();
         } while (!input.equals("t"));
 
-        while (!newRound()) {
-            println("Everyone is done, new round!");
-        }
+        newRound();
+        findWinner();
     }
 
     public static void main(String[] args) {
@@ -406,14 +405,27 @@ public class App {
         }
     }
 
-    private boolean newRound() {
+    private void findWinner() {
+        int winner = -1, maxScore = -1;
+        for (int i = 0; i < playerNum; i++) {
+            int score = players.get(i).calculateScore(i);
+            if (score > maxScore || (score == maxScore && players.get(i).getCharacterCard().getNumber() > players.get(winner).getCharacterCard().getNumber())) {
+                winner = i;
+                maxScore = score;
+            }
+        }
+        println("\n\nCongratulation to Player %d, You Won With a Score of %d.", winner + 1, maxScore);
+    }
+
+    private void newRound() {
         CSP();
         TP();
         for (Player player : players) {
             if (player.getCityCards().size() >= 8) {
-                return true;
+                return;
             }
         }
-        return false;
+        println("Everyone is done, new round!");
+        newRound();
     }
 }

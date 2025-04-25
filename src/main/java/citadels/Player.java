@@ -6,6 +6,8 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Set;
 
+import static citadels.Util.println;
+
 public abstract class Player {
     private final ArrayList<DistrictCard> handCards = new ArrayList<>();
     private final ArrayList<DistrictCard> cityCards = new ArrayList<>();
@@ -108,6 +110,76 @@ public abstract class Player {
                 score += 2;
             }
         }
+        return score;
+    }
+
+    private void printRow(Object leftCol, Object rightCol) {
+        println("| " + String.format("%" + 36 + "s", leftCol) + " | " + String.format("%-" + 16 + "s", rightCol) + " |");
+    }
+
+    public int calculateScore(int playerNum) {
+        final String divider = "+--------------------------------------+------------------+";
+        println("\n\nScore calculation breakdown for Player %d", playerNum);
+        println(divider);
+        printRow("Item", "Scores Rewarded");
+        println(divider);
+        int score = 0;
+        Set<String> types = new HashSet<>();
+        for (DistrictCard card : cityCards) {
+            // Score points equal to the building cost of each district.
+            score += card.getCost();
+            printRow(card.getName(), card.getCost());
+        }
+        printRow("Total costs to build the city", score);
+        for (DistrictCard card : cityCards) {
+            // Score any extra points from your unique districts.
+            switch (card.getName()) {
+                case "Dragon Gate":
+                case "University":
+                    printRow("Ability of " + card.getName(), 2);
+                    score += 2;
+                    break;
+                case "Imperial Treasury":
+                    printRow("Ability of " + card.getName(), getGoldTokens());
+                    score += getGoldTokens();
+                    break;
+                case "Map Room":
+                    printRow("Ability of " + card.getName(), getHandCards().size());
+                    score += getHandCards().size();
+                    break;
+                case "Wishing Well":
+                    int delta = 0;
+                    for (DistrictCard card2 : cityCards) {
+                        if (card2.getColour().equals("purple")) {
+                            delta++;
+                        }
+                    }
+                    delta--;
+                    printRow("Ability of " + card.getName(), delta);
+                    score += delta;
+                    break;
+            }
+            types.add(card.getColour());
+        }
+        // If your cityCards has at least one district of each type, score 3 points.
+        if (types.size() == 5) {
+            printRow("Building a District of Each Type", 3);
+            score += 3;
+        }
+        // The player who first completed their city scores 4 points.
+        if (firstCity) {
+            printRow("The First to Complete a City", 4);
+            score += 4;
+        } else {
+            // Any other player who completed their city scores 2 points
+            if (cityCards.size() >= 8) {
+                printRow("Completing a City", 2);
+                score += 2;
+            }
+        }
+        println(divider);
+        printRow("Total Score", score);
+        println(divider);
         return score;
     }
 
