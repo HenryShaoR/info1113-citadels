@@ -24,6 +24,7 @@ public class App {
     private int characterNum = 0;
     private int crowedPlayer;
     private Player currentPlayer;
+    private CharacterCard currentCharacter;
 
 
     public App() {
@@ -58,7 +59,8 @@ public class App {
     }
 
     public void discardCard(DistrictCard card) {
-        randInsert(districts, card);
+//        randInsert(districts, card);
+        districts.add(card);
     }
 
     public RunCmdReturn runCmd(String input, boolean defaultHelp) {
@@ -147,6 +149,31 @@ public class App {
                 }
 
                 if (input.startsWith("action")) {
+                    if (input.contains(" ")) {
+                        param = input.split(" ", 2)[1];
+                        executed = currentPlayer.useAbility(param);
+                    } else {
+                        switch (currentCharacter.getName()) {
+                            case "Assassin":
+                            case "Thief":
+                                println("Your character does not have any special ability that requires 'action' command.");
+                                println("You will be prompted to select your target at the beginning of your turn.");
+                                break;
+                            case "Magician":
+                                println("You can use:");
+                                println("1. 'action swap <player number>'  to swap their hand with the given player.");
+                                println("2. 'action  redraw <id1,id2,id3,…>' to choose to discard the given number of district cards from their hand and redraw them from the deck, where id1, id2 etc are the positions of the cards in your hand.");
+                                break;
+                            case "Warlord":
+                                println("You can use:");
+                                println("1. 'action destroy <player number> <id>' to destroy a card from the player's city, where id is the position of the card in the city.");
+                                break;
+                            default:
+                                println("Your character does not have any special ability that requires 'action' command.");
+                                println("You will automatically collect the bonus resources at the beginning of your turn.");
+                                break;
+                        }
+                    }
                     break;
                 }
 
@@ -212,9 +239,7 @@ public class App {
         return runCmd(input, false);
     }
 
-    private <T extends Card> void randInsert(LinkedList<T> cards, T newCard) {
-        cards.add(rand.nextInt(cards.size() + 1), newCard);
-    }
+//    private <T extends Card> void randInsert(LinkedList<T> cards, T newCard) { cards.add(rand.nextInt(cards.size() + 1), newCard); }
 
     private void readFiles() throws RuntimeException{
         // Read District Cards
@@ -352,6 +377,8 @@ public class App {
 
             // Reset the players
             players.get(currentPlayer).setBuiltCount(0);
+            players.get(currentPlayer).setAbilityUsed(false);
+            players.get(currentPlayer).setAlive(true);
 
             // Choose a character
             final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCards);
@@ -388,7 +415,7 @@ public class App {
             actions.add(new ArrayList<>());
         }
         for (int i = 0; i < characterNum; i++) {
-            CharacterCard currentCharacter = characters.get(i);
+            currentCharacter = characters.get(i);
             println("%d: %s", i + 1, characters.get(i).getName());
             boolean playerFound = false;
             for (int j = 0; j < playerNum; j++) {
@@ -402,6 +429,13 @@ public class App {
                         crowedPlayer = j;
                     }
 
+                    // Skip if the player is killed
+                    if (actions.get(i).contains("assassinated")) {
+                        currentPlayer.setAlive(false);
+                        println("Player %d loses their turn because they were assassinated.", j + 1);
+                        break;
+                    }
+
                     // Transfer gold tokens if the player is stolen
                     if (actions.get(i).contains("stolen")) {
                         println("The Thief steals %d gold from the %s (Player %d).", currentPlayer.getGoldTokens(), currentCharacter.getName(), j + 1);
@@ -413,12 +447,6 @@ public class App {
                                 break;
                             }
                         }
-                    }
-
-                    // Skip if the player is killed
-                    if (actions.get(i).contains("assassinated")) {
-                        println("Player %d loses their turn because they were assassinated.", j + 1);
-                        break;
                     }
 
                     // If it is the human player
@@ -467,7 +495,7 @@ public class App {
         int winner = -1, maxScore = -1;
         for (int i = 0; i < playerNum; i++) {
             int score = players.get(i).calculateScore(i);
-            if (score > maxScore || (score == maxScore && players.get(i).getCharacterCard().getNumber() > players.get(winner).getCharacterCard().getNumber())) {
+            if (score > maxScore || (score == maxScore && players.get(i).getCharacterCard().getRank() > players.get(winner).getCharacterCard().getRank())) {
                 winner = i;
                 maxScore = score;
             }

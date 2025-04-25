@@ -9,13 +9,15 @@ import java.util.Set;
 import static citadels.Util.println;
 
 public abstract class Player {
-    protected final ArrayList<DistrictCard> handCards = new ArrayList<>();
+    protected ArrayList<DistrictCard> handCards = new ArrayList<>();
     protected final ArrayList<DistrictCard> cityCards = new ArrayList<>();
     protected final App app;
     protected final int playerNum;
     private int goldTokens = 0;
     private int builtCount = 0;
+    private boolean abilityUsed = false;
     private boolean firstCity = false;
+    private boolean alive = true;
     private CharacterCard characterCard;
 
     public Player(App app, int playerNum) {
@@ -60,6 +62,12 @@ public abstract class Player {
      * @return -1 is the player did not use the ability, otherwise return the target player number.
      */
     public abstract int useAbility(ArrayList<String> characterNames);
+
+    /**
+     * @param param - the parameters to instruct how to use the ability.
+     * @return if the ability is successfully used.
+     */
+    public abstract boolean useAbility(String param);
 
     public abstract void moreActions();
 
@@ -204,5 +212,49 @@ public abstract class Player {
 
     public void setBuiltCount(int builtCount) {
         this.builtCount = builtCount;
+    }
+
+    public boolean notDuplicated(DistrictCard targetCard) {
+        for (DistrictCard card : cityCards) {
+            if (card.getName().equals(targetCard.getName())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public void verifyFirstCity() {
+        if (getCityCards().size() >= 8) {
+            boolean isFirstCity = true;
+            for (Player player : app.getPlayers()) {
+                if (player.getBuiltCount() >= 8) {
+                    isFirstCity = false;
+                    break;
+                }
+            }
+            setFirstCity(isFirstCity);
+        }
+    }
+
+    public boolean isAbilityUsed() {
+        return abilityUsed;
+    }
+
+    public void setAbilityUsed(boolean abilityUsed) {
+        this.abilityUsed = abilityUsed;
+    }
+
+    public void swapHandCards(Player other) {
+        ArrayList<DistrictCard> temp = handCards;
+        handCards = other.handCards;
+        other.handCards = temp;
+    }
+
+    public boolean isAlive() {
+        return alive;
+    }
+
+    public void setAlive(boolean alive) {
+        this.alive = alive;
     }
 }

@@ -1,13 +1,13 @@
 package citadels;
 
 import java.util.HashMap;
-import java.util.Map;
 
 public class DistrictCard extends Card {
     private final String name;
     private final String colour;
     private final int cost;
     private final String ability;
+    private boolean destroyed;
 
     public DistrictCard(String[] args) {
         this.name = args[0];
@@ -47,5 +47,13 @@ public class DistrictCard extends Card {
          colourMap.put("blue", 3);
          colourMap.put("purple", 4);
          return colourMap.get(colour) > colourMap.get(other.colour);
+    }
+
+    public boolean isDestroyed() {
+        return destroyed;
+    }
+
+    public void setDestroyed(boolean destroyed) {
+        this.destroyed = destroyed;
     }
 }

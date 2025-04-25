@@ -18,7 +18,7 @@ public class ComputerPlayer extends Player {
     public int chooseCharacterCard(LinkedList<CharacterCard> characterCards) {
         CharacterCard smallestCard = characterCards.get(0);
         for (CharacterCard characterCard : characterCards) {
-            if (characterCard.getNumber() < smallestCard.getNumber()) {
+            if (characterCard.getRank() < smallestCard.getRank()) {
                 smallestCard = characterCard;
             }
         }
@@ -211,6 +211,52 @@ public class ComputerPlayer extends Player {
     }
 
     @Override
+    public boolean useAbility(String param) {String[] decomposed = param.split(" ");
+        int playerIndex;
+        switch (getCharacterCard().getName()) {
+            case "Magician":
+                if (decomposed[0].equalsIgnoreCase("swap")) {
+                    playerIndex = Integer.parseInt(decomposed[1]) - 1;
+                    swapHandCards(app.getPlayers().get(playerIndex));
+                    setAbilityUsed(true);
+                    return true;
+                }
+
+                Set<DistrictCard> cardsToRedraw = new HashSet<>();
+                for (int i = 1; i < decomposed.length; i++) {
+                    int cardIndex;
+                    cardIndex = Integer.parseInt(decomposed[1]) - 1;
+                    cardsToRedraw.add(getHandCards().get(cardIndex));
+                }
+                for (DistrictCard card : cardsToRedraw) {
+                    handCards.remove(card);
+                    handCards.add(app.drawCard());
+                    app.discardCard(card);
+                }
+                setAbilityUsed(true);
+                return true;
+            case "Warlord":
+                Player target;
+                playerIndex = Integer.parseInt(decomposed[1]) - 1;
+                target = app.getPlayers().get(playerIndex);
+
+                int cardIndex;
+                DistrictCard card;
+
+                cardIndex = Integer.parseInt(decomposed[2]) - 1;
+                card = target.getCityCards().get(cardIndex);
+                
+                card.setDestroyed(true);
+                println("Destroyed %s", card.toString());
+
+                return true;
+            default:
+                println("Your character does not have any special ability that requires 'action' command.");
+                return false;
+        }
+    }
+
+    @Override
     public void moreActions() {
         for (int i = 0; i < ((getCharacterCard().getName().equals("Architect")) ? 3 : 1); i++) {
             DistrictCard affordableBestCard = null;
@@ -218,16 +264,16 @@ public class ComputerPlayer extends Player {
             int affordableCardNum = 0;
             for (DistrictCard card : getHandCards()) {
                 if (card.getCost() <= getGoldTokens()) {
-                    if (affordableBestCard == null || affordableBestCard.getCost() > card.getCost() || (affordableBestCard.getCost() == card.getCost() && card.betterColourThan(affordableBestCard))) {
+                    if (notDuplicated(card) && (affordableBestCard == null || affordableBestCard.getCost() > card.getCost() || (affordableBestCard.getCost() == card.getCost() && card.betterColourThan(affordableBestCard)))) {
                         affordableBestCard = card;
                         affordableCardNum = getHandCards().indexOf(card) + 1;
                     }
                 }
-                if (mostExpensiveCard == null || mostExpensiveCard.getCost() > card.getCost() || (mostExpensiveCard.getCost() == card.getCost() && card.betterColourThan(mostExpensiveCard))) {
+                if (notDuplicated(card) && (mostExpensiveCard == null || mostExpensiveCard.getCost() > card.getCost() || (mostExpensiveCard.getCost() == card.getCost() && card.betterColourThan(mostExpensiveCard)))) {
                     mostExpensiveCard = card;
                 }
             }
-            if (affordableBestCard != null) {
+            if (affordableBestCard != null && mostExpensiveCard != null) {
                 // Build if the player can afford the most expensive card, or the most expensive card is too unreachable
                 if (mostExpensiveCard.getCost() != affordableBestCard.getCost() || mostExpensiveCard.getCost() - affordableBestCard.getCost() > Const.BUILD_THRESHOLD ) {
                     build(Integer.toString(affordableCardNum));
@@ -247,6 +293,8 @@ public class ComputerPlayer extends Player {
         println("Player %d built a %s in their city.", playerNum, card.toString());
         setBuiltCount(getBuiltCount() + 1);
         addGoldTokens(-card.getCost());
+
+        verifyFirstCity();
         return true;
     }
 }
