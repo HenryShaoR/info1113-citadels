@@ -44,11 +44,12 @@ public class ComputerPlayer extends Player {
     }
 
     @Override
-    public DistrictCard gainResources(int playerInex) {
+    public void gainResources(int playerInex) {
         // Collect coins if the gold tokens are fewer than the threshold
-        if (getGoldTokens() < Const.RESOURCE_THRESHOLD) {
+        if (getGoldTokens() < Const.RESOURCE_THRESHOLD_LOWER) {
+            addGoldTokens(2);
             println("Player %s collected 2 gold.", playerInex + 1);
-            return null;
+            return;
         }
 
         println("[WARN: Unspecified Output] Player %s collected a card.", playerInex + 1);
@@ -58,40 +59,34 @@ public class ComputerPlayer extends Player {
         // Get the purple card if there are any
         if (card1.getColour().equals("purple") && !card2.getColour().equals("purple")) {
             app.discardCard(card2);
-            return card1;
+            addCard(card1);
+            return;
         }
         if (card2.getColour().equals("purple") && !card1.getColour().equals("purple")) {
             app.discardCard(card1);
-            return card2;
+            addCard(card2);
+            return;
         }
 
         // Get the card that will earn more character bonus points
-        DistrictCard keptCard;
+        DistrictCard keptCard = null;
         switch (getCharacterCard().getName()) {
             case "King":
                 keptCard = chooseCard(card1, card2, "yellow");
-                if (keptCard != null) {
-                    return keptCard;
-                }
                 break;
             case "Bishop":
                 keptCard = chooseCard(card1, card2, "blue");
-                if (keptCard != null) {
-                    return keptCard;
-                }
                 break;
             case "Merchant":
                 keptCard = chooseCard(card1, card2, "gold");
-                if (keptCard != null) {
-                    return keptCard;
-                }
                 break;
             case "Architect":
                 keptCard = chooseCard(card1, card2, "red");
-                if (keptCard != null) {
-                    return keptCard;
-                }
                 break;
+        }
+        if (keptCard != null) {
+            addCard(keptCard);
+            return;
         }
 
         // Choose the card so that "at least one district of each type"
@@ -105,31 +100,34 @@ public class ComputerPlayer extends Player {
 
         if (types.contains(card1.getColour()) && !types.contains(card2.getColour())) {
             app.discardCard(card2);
-            return card1;
+            addCard(card1);
+            return;
         }
         if (types.contains(card2.getColour()) && !types.contains(card1.getColour())) {
             app.discardCard(card1);
-            return card2;
+            addCard(card2);
+            return;
         }
 
         // Break tie by selecting the least-costing card
         if (card1.getCost() != card2.getCost()) {
             if (card1.getCost() < card2.getCost()){
                 app.discardCard(card2);
-                return card1;
+                addCard(card1);
             } else {
                 app.discardCard(card1);
-                return card2;
+                addCard(card2);
             }
+            return;
         }
 
         // Break tie by random selection.
         if (rand.nextBoolean()) {
             app.discardCard(card2);
-            return card1;
+            addCard(card1);
         } else {
             app.discardCard(card1);
-            return card2;
+            addCard(card2);
         }
     }
 
@@ -215,7 +213,7 @@ public class ComputerPlayer extends Player {
     }
 
     @Override
-    public int useDistrictAbility() {
-        return 0;
+    public void moreActions() {
+
     }
 }

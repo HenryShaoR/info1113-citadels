@@ -35,12 +35,12 @@ public class HumanPlayer extends Player {
                     return i;
                 }
             }
-            println("Invalid character. Please try again.");
+            println("\nInvalid character. Please try again.");
         }
     }
 
     @Override
-    public DistrictCard gainResources(int playerInex) {
+    public void gainResources(int playerInex) {
         String input;
         RunCmdReturn result;
         do {
@@ -49,8 +49,9 @@ public class HumanPlayer extends Player {
 
         // input option modified to "golds" to distinguish between the "gold" command
         if (input.equals("golds")) {
+            addGoldTokens(2);
             println("Player 1 received 2 gold.");
-            return null;
+            return;
         }
 
         DistrictCard card1 = app.drawCard();
@@ -82,14 +83,16 @@ public class HumanPlayer extends Player {
                 // ask for input again
             }
         }
+
         if (cardNum == 1) {
             app.discardCard(card2);
             println("You chose card %s", card1.toString());
-            return card1;
+            addCard(card1);
+        } else {
+            app.discardCard(card1);
+            println("You chose card %s", card2.toString());
+            addCard(card2);
         }
-        app.discardCard(card1);
-        println("You chose card %s", card2.toString());
-        return card2;
     }
 
     @Override
@@ -186,7 +189,10 @@ public class HumanPlayer extends Player {
     }
 
     @Override
-    public int useDistrictAbility() {
-        return 0;
+    public void moreActions() {
+        println("Your turn.");
+        if (!app.runCmd(input(), true).getInput().equals("end")) {
+            moreActions();
+        }
     }
 }

@@ -50,19 +50,18 @@ public abstract class Player {
     }
 
     /**
-     *
-     * @return null if the player chose gold, the card if the player chose handCards.
+     * @param playerInex - the index of this player
      */
-    public abstract DistrictCard gainResources(int playerInex);
+    public abstract void gainResources(int playerInex);
 
     /**
      * @param characterNames - the names of the characters that the player can use the ability on in the order of .
-     * @param playerNum
+     * @param playerNum - the number of players
      * @return -1 is the player did not use the ability, otherwise return the target player number.
      */
     public abstract int useAbility(ArrayList<String> characterNames, int playerNum);
 
-    public abstract int useDistrictAbility();
+    public abstract void moreActions();
 
     public ArrayList<DistrictCard> getCityCards() {
         return cityCards;

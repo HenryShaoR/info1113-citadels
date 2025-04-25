@@ -274,41 +274,23 @@ public class App {
                         println("\nYour turn.");
                     }
 
-                    // Decisions making
-                    currentPlayer.useDistrictAbility();
+                    // Use special ability
                     int targetNum = currentPlayer.useAbility(characterNames, j + 1);
-                    DistrictCard choice = currentPlayer.gainResources(j);
 
                     // Handle the special ability
-                    // TODO: ordered list of characters
                     if (targetNum != -1 && currentCharacter.getName().equals("Assassin")) {
                         actions.get(targetNum - 1).add("assassinated");
                     } else if (targetNum != -1 && currentCharacter.getName().equals("Thief")) {
                         actions.get(targetNum - 1).add("stolen");
                     }
 
-                    // Handle gain resource
-                    if (choice == null) {
-                        currentPlayer.addGoldTokens(2);
-                    } else {
-                        currentPlayer.addCard(choice);
-                    }
+                    // Gain resources
+                    currentPlayer.gainResources(j);
 
                     // Prompt for more user inputs
-                    RunCmdReturn result;
-                    if (j == 0) {
-                        while (true) {
-                            result = runCmd(input(), true);
-                            if (result.isExecuted() && !result.getInput().equals("t") && !result.getInput().equals("end")) {
-                                continue;
-                            }
-                            if (result.getInput().equals("end")) {
-                                break;
-                            }
-                            println("Your turn.");
-                        }
-                    }
+                    currentPlayer.moreActions();
 
+                    // Debug statements
                     if (j != 0 && debug) {
                         StringBuilder hand = new StringBuilder();
                         for (DistrictCard card : players.get(j).getHandCards()) {
@@ -319,7 +301,6 @@ public class App {
                         }
                         println("Debug: %s", hand.toString());
                     }
-
                     break;
                 }
             }
