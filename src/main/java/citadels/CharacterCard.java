@@ -1,9 +1,9 @@
 package citadels;
 
 public class CharacterCard extends Card {
-    private String name;
-    private String ability;
-    private int number = 0;
+    private final String name;
+    private final String ability;
+    private final int number;
 
     public CharacterCard(String name, String ability, int number) {
         this.name = name;
@@ -12,7 +12,7 @@ public class CharacterCard extends Card {
     }
 
     @Override
-    public String toString(){
+    public String toString() {
         return name + ": " + ability;
     }
 

@@ -1,27 +1,125 @@
 package citadels;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-
-import java.io.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.Random;
 
 import static citadels.Util.*;
 
 public class App {
     private final Random rand = new Random();
-
+    private final ArrayList<Player> players = new ArrayList<>();
+    private final LinkedList<DistrictCard> districts = new LinkedList<>();
+    private final LinkedList<CharacterCard> characters = new LinkedList<>();
+    private final ArrayList<String> characterNames = new ArrayList<>();
+    private final ArrayList<DistrictCard> allDistrictCards = new ArrayList<>();
     private boolean debug = false;
-
     private int playerNum;
     private int characterNum = 0;
     private int crowedPlayer;
 
-    private final ArrayList<Player> players = new ArrayList<>();
-    private final LinkedList<DistrictCard> districts =  new LinkedList<>();
-    private final LinkedList<CharacterCard> characters =  new LinkedList<>();
-    private final ArrayList<String> characterNames = new ArrayList<>();
-    private final ArrayList<DistrictCard> allDistrictCards = new ArrayList<>();
 
+    public App() {
+        // ============================================== Initialisation ==============================================
+
+        // Read District Cards
+        try (InputStream inputStream = this.getClass().getResourceAsStream("cards.tsv")) {
+            assert inputStream != null;
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+                reader.readLine(); // Skip header
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String[] data = line.split("\t");
+                    int quantity = Integer.parseInt(data[1]);
+                    for (int i = 0; i < quantity; i++) {
+                        districts.add(new DistrictCard(data));
+                        allDistrictCards.add(new DistrictCard(data));
+                    }
+                }
+            }
+        } catch (IOException | AssertionError e) {
+            println("Error reading cards.tsv");
+            throw new RuntimeException(e);
+        }
+
+        // Read Character Cards
+        try (InputStream inputStream = this.getClass().getResourceAsStream("characters.tsv")) {
+            assert inputStream != null;
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+                String line;
+                int i = 0;
+                while ((line = reader.readLine()) != null) {
+                    String[] data = line.split("\t");
+                    characters.add(new CharacterCard(data[0], data[1], ++i));
+                    characterNames.add(data[0]);
+                    characterNum++;
+                }
+            }
+        } catch (IOException | AssertionError e) {
+            println("Error reading characters.tsv");
+            throw new RuntimeException(e);
+        }
+        // =========================================== End of Initialisation ===========================================
+
+        // =============================================== Initial Setup ===============================================
+        do {
+            RunCmdReturn result = runCmd(input("Enter how many players [4-7]:\n> "));
+            if (result.isExecuted()) {
+                continue;
+            }
+            String input = result.getInput();
+            try {
+                playerNum = Integer.parseInt(input);
+                if (playerNum < 4 || playerNum > 7 || input.length() > 1) {
+                    println("Please enter a number between 4 and 7");
+                } else {
+                    break;
+                }
+            } catch (NumberFormatException e) {
+                println("Please enter a number between 4 and 7");
+            }
+        } while (true);
+
+        println("Shuffling deck...");
+        Collections.shuffle(districts);
+
+        println("Adding characters...");
+        crowedPlayer = rand.nextInt(playerNum);
+        players.add(new HumanPlayer(this));
+        for (int i = 1; i < playerNum; i++) {
+            players.add(new ComputerPlayer(this));
+        }
+
+        println("Dealing cards...");
+        for (Player player : players) {
+            player.addGoldTokens(2);
+            for (int i = 0; i < 4; i++) {
+                player.addCard(districts.poll());
+            }
+        }
+
+        println("Starting Citadels with %d players...\nYou are player 1", playerNum);
+
+        println("Player %d is the crowned player and goes first.", crowedPlayer + 1);
+        String input;
+        do {
+            input = runCmd(input("Press t to process turns\n> "), true).getInput();
+        } while (!input.equals("t"));
+
+        while (!newRound()) {
+            println("Everyone is done, new round!");
+        }
+    }
+
+    public static void main(String[] args) {
+        new App();
+    }
 
     public ArrayList<Player> getPlayers() {
         return players;
@@ -63,7 +161,7 @@ public class App {
                     if (city.length() > 0) {
                         city.delete(city.length() - 2, city.length());
                     }
-                    println("Player %d%s: cards=%d gold=%d city=%s\n", i + 1, (i == 0)? " (you)": "", players.get(i).getHandCards().size(), players.get(i).getGoldTokens(), city.toString());
+                    println("Player %d%s: cards=%d gold=%d city=%s\n", i + 1, (i == 0) ? " (you)" : "", players.get(i).getHandCards().size(), players.get(i).getGoldTokens(), city.toString());
                 }
                 break;
             case "debug":
@@ -153,7 +251,7 @@ public class App {
         return runCmd(input, false);
     }
 
-    private <T extends Card> void randInsert (LinkedList<T> cards, T newCard) {
+    private <T extends Card> void randInsert(LinkedList<T> cards, T newCard) {
         cards.add(rand.nextInt(cards.size() + 1), newCard);
     }
 
@@ -317,101 +415,5 @@ public class App {
             }
         }
         return false;
-    }
-
-	public App() {
-        // ============================================== Initialisation ==============================================
-	        
-	        // Read District Cards
-	        try (InputStream inputStream = this.getClass().getResourceAsStream("cards.tsv")) {
-                assert inputStream != null;
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-                    reader.readLine(); // Skip header
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        String[] data = line.split("\t");
-                        int quantity = Integer.parseInt(data[1]);
-                        for (int i = 0; i < quantity; i++) {
-                            districts.add(new DistrictCard(data));
-                            allDistrictCards.add(new DistrictCard(data));
-                        }
-                    }
-                }
-            } catch (IOException | AssertionError e) {
-	            println("Error reading cards.tsv");
-	            throw new RuntimeException(e);
-	        }
-
-        // Read Character Cards
-	        try (InputStream inputStream = this.getClass().getResourceAsStream("characters.tsv")) {
-                assert inputStream != null;
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-                    String line;
-                    int i = 0;
-                    while ((line = reader.readLine()) != null) {
-                        String[] data = line.split("\t");
-                        characters.add(new CharacterCard(data[0], data[1], ++i));
-                        characterNames.add(data[0]);
-                        characterNum++;
-                    }
-                }
-            } catch (IOException | AssertionError e) {
-	            println("Error reading characters.tsv");
-            throw new RuntimeException(e);
-        }
-        // =========================================== End of Initialisation ===========================================
-
-        // =============================================== Initial Setup ===============================================
-        do {
-            RunCmdReturn result = runCmd(input("Enter how many players [4-7]:\n> "));
-            if (result.isExecuted()) {
-                continue;
-            }
-            String input = result.getInput();
-            try {
-                playerNum = Integer.parseInt(input);
-                if (playerNum < 4 || playerNum > 7 || input.length() > 1) {
-                    println("Please enter a number between 4 and 7");
-                } else {
-                    break;
-                }
-            }  catch (NumberFormatException e) {
-                println("Please enter a number between 4 and 7");
-            }
-        } while (true);
-
-        println("Shuffling deck...");
-        Collections.shuffle(districts);
-
-        println("Adding characters...");
-        crowedPlayer = rand.nextInt(playerNum);
-        players.add(new HumanPlayer(this));
-        for (int i = 1; i < playerNum; i++) {
-            players.add(new ComputerPlayer(this));
-        }
-
-        println("Dealing cards...");
-        for (Player player : players) {
-            player.addGoldTokens(2);
-            for (int i = 0; i < 4; i++) {
-                player.addCard(districts.poll());
-            }
-        }
-
-        println("Starting Citadels with %d players...\nYou are player 1", playerNum);
-
-        println("Player %d is the crowned player and goes first.", crowedPlayer + 1);
-        String input;
-        do {
-            input = runCmd(input("Press t to process turns\n> "), true).getInput();
-        } while (!input.equals("t"));
-
-        while (!newRound()) {
-            println("Everyone is done, new round!");
-        }
-	}
-
-    public static void main(String[] args) {
-        new App();
     }
 }

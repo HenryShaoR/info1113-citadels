@@ -111,7 +111,7 @@ public class ComputerPlayer extends Player {
 
         // Break tie by selecting the least-costing card
         if (card1.getCost() != card2.getCost()) {
-            if (card1.getCost() < card2.getCost()){
+            if (card1.getCost() < card2.getCost()) {
                 app.discardCard(card2);
                 addCard(card1);
             } else {

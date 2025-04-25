@@ -1,31 +1,16 @@
 package citadels;
 
 public class DistrictCard extends Card {
-    private String name = "";
-    private String colour = "";
-    private int cost = 0;
-    private String ability = null;
-
-    public DistrictCard(String name, String colour, int cost, String ability) {
-        this.name = name;
-        this.colour = colour;
-        this.cost = cost;
-        this.ability = ability;
-    }
-
-    public DistrictCard(String name, String colour, int cost) {
-        this.name = name;
-        this.colour = colour;
-        this.cost = cost;
-    }
+    private final String name;
+    private final String colour;
+    private final int cost;
+    private final String ability;
 
     public DistrictCard(String[] args) {
         this.name = args[0];
         this.colour = args[2];
         this.cost = Integer.parseInt(args[3]);
-        if (args.length == 5) {
-            this.ability = args[4];
-        }
+        this.ability = (args.length == 5) ? args[4] : "(This district has no special ability.)";
     }
 
     @Override

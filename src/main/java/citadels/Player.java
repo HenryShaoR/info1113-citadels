@@ -1,15 +1,18 @@
 package citadels;
 
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.Set;
 
 public abstract class Player {
     private final ArrayList<DistrictCard> handCards = new ArrayList<>();
     private final ArrayList<DistrictCard> cityCards = new ArrayList<>();
+    protected App app;
     private boolean firstCity = false;
     private int goldTokens = 0;
     private CharacterCard characterCard;
-    protected App app;
 
     public Player(App app) {
         this.app = app;
@@ -31,22 +34,18 @@ public abstract class Player {
         handCards.add(card);
     }
 
-    public DistrictCard getCard(int cardIndex) {
-        return handCards.get(cardIndex);
-    }
-
     public ArrayList<DistrictCard> getHandCards() {
         return handCards;
     }
 
     public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards);
 
-    public void setCharacterCard(CharacterCard characterCard) {
-        this.characterCard = characterCard;
-    }
-
     public CharacterCard getCharacterCard() {
         return characterCard;
+    }
+
+    public void setCharacterCard(CharacterCard characterCard) {
+        this.characterCard = characterCard;
     }
 
     /**
@@ -55,8 +54,8 @@ public abstract class Player {
     public abstract void gainResources(int playerInex);
 
     /**
-     * @param characterNames - the names of the characters that the player can use the ability on in the order of .
-     * @param playerNum - the number of players
+     * @param characterNames - the names of the characters that the player can use the ability on in the order of.
+     * @param playerNum      - the number of players
      * @return -1 is the player did not use the ability, otherwise return the target player number.
      */
     public abstract int useAbility(ArrayList<String> characterNames, int playerNum);
@@ -71,7 +70,7 @@ public abstract class Player {
         int score = 0;
         Set<String> types = new HashSet<>();
         for (DistrictCard card : cityCards) {
-            // Score points equal to the building cost of each of your districts.
+            // Score points equal to the building cost of each district.
             score += card.getCost();
             // Score any extra points from your unique districts.
             switch (card.getName()) {
@@ -112,17 +111,13 @@ public abstract class Player {
         return score;
     }
 
-    public boolean isFirstCity() {
-        return firstCity;
-    }
-
     public void setFirstCity(boolean firstCity) {
         this.firstCity = firstCity;
     }
 
     public int gainExtraCoinsFromCard(String colour) {
         int coinsToGain = 0;
-        for (DistrictCard card : getCityCards() ) {
+        for (DistrictCard card : getCityCards()) {
             if (card.getColour().equals(colour) || card.getName().equals("School Of Magic")) {
                 coinsToGain++;
             }
