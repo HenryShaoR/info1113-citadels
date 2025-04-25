@@ -15,8 +15,6 @@ public class App {
     private int playerNum;
     private int characterNum = 0;
     private int crowedPlayer;
-    private Player currentPlayer;
-    private CharacterCard currentCharacter;
 
     private final ArrayList<Player> players = new ArrayList<>();
     private final LinkedList<DistrictCard> districts =  new LinkedList<>();
@@ -30,15 +28,17 @@ public class App {
     }
 
     public DistrictCard drawCard() {
+        // TODO: no more cards case.
         return districts.poll();
     }
 
     public void discardCard(DistrictCard card) {
-        districts.add(card);
+        randInsert(districts, card);
     }
 
-    protected String runCmd(String input, boolean defaultHelp) {
+    public RunCmdReturn runCmd(String input, boolean defaultHelp) {
         ArrayList<DistrictCard> cards;
+        boolean executed = true;
 
         switch (input.toLowerCase()) {
             case "t":
@@ -85,11 +85,11 @@ public class App {
                         try {
                             target = Integer.parseInt(param);
                         } catch (NumberFormatException e) {
-                            println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                            executed = false;
                             break;
                         }
                         if (target < 1 || target > playerNum) {
-                            println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                            executed = false;
                             break;
                         }
                     }
@@ -106,7 +106,7 @@ public class App {
                     if (input.contains(" ")) {
                         param = input.split(" ")[1];
                     } else {
-                        println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                        executed = false;
                         break;
                     }
 
@@ -120,7 +120,7 @@ public class App {
                             break;
                         }
                     }
-                    println("[WARN: Unspecified Output] Invalid input. Please try again.");
+                    executed = false;
                     break;
                 }
                 if (input.startsWith("action")) {
@@ -141,14 +141,18 @@ public class App {
                     println("build <place in hand> : Builds a building into your city");
                     println("action : Gives info about your special action and how to perform it");
                     println("end : Ends your turn");
-                    break;
+                } else {
+                    executed = false;
                 }
                 break;
         }
-        return input;
+        if (executed) {
+            print("\n"); // use a new line to separate the output during executing the command and the output afterward
+        }
+        return new RunCmdReturn(input, executed);
     }
 
-    protected String runCmd(String input) {
+    public RunCmdReturn runCmd(String input) {
         return runCmd(input, false);
     }
 
@@ -165,7 +169,7 @@ public class App {
         println("================================");
         int faceUpCount = Math.max(0, 6 - playerNum);
         CharacterCard faceDownCard;
-        ArrayList<CharacterCard> faceUpCards;
+        // ArrayList<CharacterCard> faceUpCards;
         LinkedList<CharacterCard> remainingCards;
         while (true) {
             remainingCards = new LinkedList<>(characters);
@@ -174,7 +178,7 @@ public class App {
             faceDownCard = remainingCards.poll();
             println("A mystery character was removed.");
             // Discard cards facing up
-            faceUpCards = new ArrayList<>();
+            // faceUpCards = new ArrayList<>();
             boolean removedKing = false;
             for (int i = 0; i < faceUpCount; i++) {
                 CharacterCard faceUpCard = remainingCards.poll();
@@ -182,13 +186,15 @@ public class App {
                 println("%s was removed.", faceUpCard.getName());
                 // Cannot discard king
                 if (faceUpCard.getName().equals("King")) {
-                    println("The King cannot be visibly removed, trying again..\n");
+                    println("The King cannot be visibly removed, trying again..");
                     removedKing = true;
                     break;
                 }
                 // Move the cards into the facing up pile
-                faceUpCards.add(faceUpCard);
+                // faceUpCards.add(faceUpCard);
             }
+            // Print a new line to separate each attempt
+            print("\n");
             if (!removedKing) {
                 break;
             }
@@ -203,10 +209,13 @@ public class App {
             }
             final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCards);
             remainingCards.remove(chosenCardIndex);
-            println("Player %d chose a character.", currentPlayer + 1);
-            while (!runCmd(input()).equals("t") && currentPlayer != crowedPlayer) {
-                if (currentPlayer != 0) {
+            RunCmdReturn result = runCmd(input("Player %d chose a character.\n> ", currentPlayer + 1));
+            while (!result.getInput().equals("t")) {
+                if (currentPlayer != 0 && !result.isExecuted()) {
                     println("It is not your turn. Press t to continue with other player turns.");
+                    result = runCmd(input());
+                } else {
+                    result = runCmd(input("Player %d chose a character.\n> ", currentPlayer + 1));
                 }
             }
             // Move to the next player
@@ -227,11 +236,11 @@ public class App {
             actions.add(new ArrayList<>());
         }
         for (int i = 0; i < characterNum; i++) {
-            currentCharacter = characters.get(i);
+            CharacterCard currentCharacter = characters.get(i);
             println("%d: %s", i + 1, characters.get(i).getName());
             boolean playerFound = false;
             for (int j = 0; j < playerNum; j++) {
-                currentPlayer = players.get(j);
+                Player currentPlayer = players.get(j);
                 if (players.get(j).getCharacterCard().getName().equals(characterNames.get(i))) {
                     playerFound = true;
                     println("Player %d is the %s", j + 1, currentCharacter.getName());
@@ -262,7 +271,7 @@ public class App {
 
                     // If it is the human player
                     if (j == 0) {
-                        println("Your turn.");
+                        println("\nYour turn.");
                     }
 
                     // Decisions making
@@ -286,9 +295,16 @@ public class App {
                     }
 
                     // Prompt for more user inputs
-                    String input;
-                    while (j == 0 && !runCmd(input = input()).equals("end")) {
-                        if (input.equals("t")) {
+                    RunCmdReturn result;
+                    if (j == 0) {
+                        while (true) {
+                            result = runCmd(input(), true);
+                            if (result.isExecuted() && !result.getInput().equals("t") && !result.getInput().equals("end")) {
+                                continue;
+                            }
+                            if (result.getInput().equals("end")) {
+                                break;
+                            }
                             println("Your turn.");
                         }
                     }
@@ -312,7 +328,6 @@ public class App {
             }
             print("\n");
         }
-
     }
 
     private boolean newRound() {
@@ -370,7 +385,11 @@ public class App {
 
         // =============================================== Initial Setup ===============================================
         do {
-            String input = runCmd(input("Enter how many players [4-7]:\n> "));
+            RunCmdReturn result = runCmd(input("Enter how many players [4-7]:\n> "));
+            if (result.isExecuted()) {
+                continue;
+            }
+            String input = result.getInput();
             try {
                 playerNum = Integer.parseInt(input);
                 if (playerNum < 4 || playerNum > 7 || input.length() > 1) {
@@ -401,21 +420,20 @@ public class App {
             }
         }
 
-        print("Starting Citadels with %d players...\nYou are player 1\n", playerNum);
+        println("Starting Citadels with %d players...\nYou are player 1", playerNum);
 
-        print("Player %d is the crowned player and goes first.\n" +
-                "Press t to process turns\n", crowedPlayer + 1);
-        while (!runCmd(input(), true).equals("t"));
-        while (true) {
-            boolean ended = newRound();
-            if (ended) {
-                break;
-            }
+        println("Player %d is the crowned player and goes first.", crowedPlayer + 1);
+        String input;
+        do {
+            input = runCmd(input("Press t to process turns\n> "), true).getInput();
+        } while (!input.equals("t"));
+
+        while (!newRound()) {
             println("Everyone is done, new round!");
         }
 	}
 
     public static void main(String[] args) {
-        App app = new App();
+        new App();
     }
 }

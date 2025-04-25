@@ -12,17 +12,23 @@ public class HumanPlayer extends Player {
 
     @Override
     public int chooseCharacterCard(LinkedList<CharacterCard> characterCards) {
-        println("Choose your character. Available characters:");
-        print(characterCards.get(0).getName());
         LinkedList<String> availableCharacters = new LinkedList<>();
         availableCharacters.add(characterCards.get(0).getName());
-        for (int i = 1; i < characterCards.size(); i++) {
-            print(", " + characterCards.get(i).getName());
-            availableCharacters.add(characterCards.get(i).getName());
-        }
-        println("");
+
         while (true) {
-            String input = input().toLowerCase();
+            RunCmdReturn result;
+            do {
+                println("Choose your character. Available characters:");
+                print(characterCards.get(0).getName());
+                for (int i = 1; i < characterCards.size(); i++) {
+                    print(", " + characterCards.get(i).getName());
+                    availableCharacters.add(characterCards.get(i).getName());
+                }
+                print("\n");
+                result = app.runCmd(input());
+            } while (result.isExecuted());
+
+            String input = result.getInput().toLowerCase();
             for (int i = 0; i < characterCards.size(); i++) {
                 if (input.equals(availableCharacters.get(i).toLowerCase())) {
                     setCharacterCard(characterCards.get(i));
@@ -36,11 +42,13 @@ public class HumanPlayer extends Player {
     @Override
     public DistrictCard gainResources(int playerInex) {
         String input;
+        RunCmdReturn result;
         do {
-            input = input("Collect 2 gold or draw two cards and pick one [gold/cards]:\n> ");
-        } while (!input.equals("gold") && !input.equals("cards"));
+            input = app.runCmd(input("\nCollect 2 gold or draw two cards and pick one [golds/cards]:\n> ")).getInput();
+        } while (!input.equals("golds") && !input.equals("cards"));
 
-        if (input.equals("gold")) {
+        // input option modified to "golds" to distinguish between the "gold" command
+        if (input.equals("golds")) {
             println("Player 1 received 2 gold.");
             return null;
         }
@@ -48,15 +56,19 @@ public class HumanPlayer extends Player {
         DistrictCard card1 = app.drawCard();
         DistrictCard card2 = app.drawCard();
 
-        println("Pick one of the following cards: 'collect card <option>'.");
-        println("1. %s, cost: %d", card1.toString(), card1.getCost());
-        println("2. %s, cost: %d", card2.toString(), card2.getCost());
-
-        input = input();
         int cardNum;
 
         while (true) {
+            do {
+                println("Pick one of the following cards: 'collect card <option>'.");
+                println("1. %s, cost: %d", card1.toString(), card1.getCost());
+                println("2. %s, cost: %d", card2.toString(), card2.getCost());
+                result = app.runCmd(input("Which card do you want to collect?\n> "));
+            } while (result.isExecuted());
+
             try {
+                input = result.getInput().toLowerCase();
+
                 if (!input.startsWith("collect card ")) {
                     throw new NumberFormatException();
                 }
@@ -67,8 +79,7 @@ public class HumanPlayer extends Player {
                 }
                 break;
             } catch (NumberFormatException e) {
-                println("[WARN: Unspecified Output] Invalid input. Please try again.");
-                input = input();
+                // ask for input again
             }
         }
         if (cardNum == 1) {
@@ -86,32 +97,53 @@ public class HumanPlayer extends Player {
         int target = -1;
         int extraCoinsFromCard;
         String input;
+        RunCmdReturn result;
         switch (getCharacterCard().getName()) {
             case "Assassin":
-                input = input("Who do you want to kill? Choose a character from 2-%d:\n> ", characterNames.size());
-                try {
-                    target = Integer.parseInt(input);
-                    if (target < 2 || target > 8) {
-                        throw new NumberFormatException();
+                while (true) {
+                    do {
+                        result = app.runCmd(input("\nWho do you want to kill? Choose a character from 2-%d, enter 0 to skip:\n> ", characterNames.size()));
+                    } while (result.isExecuted());
+
+                    input = result.getInput();
+                    try {
+                        target = Integer.parseInt(input);
+                        if (target != 0 && (target < 2 || target > 8)) {
+                            throw new NumberFormatException();
+                        }
+                        break;
+                    } catch (NumberFormatException e) {
+                        // ask for input again
                     }
-                } catch (NumberFormatException e) {
+                }
+
+                if (target == 0) {
                     target = -1;
-                    println("[WARN: Unspecified Output] You chose to not kill anyone.");
-                    break;
+                    println("[WARN: Unspecified Output] You chose to not to kill anyone.");
                 }
                 println("You chose to kill the %s.", characterNames.get(target - 1));
                 break;
             case "Thief":
-                input = input("Who do you want to steal from? Choose a character from 3-%d:\n> ", characterNames.size());
-                try {
-                    target = Integer.parseInt(input);
-                    if (target < 3 || target > 8) {
-                        throw new NumberFormatException();
+                while (true) {
+                    do {
+                        result = app.runCmd(input("\nWho do you want to steal from? Choose a character from 3-%d, enter 0 to skip:\n> ", characterNames.size()));
+                    } while (result.isExecuted());
+
+                    input = result.getInput();
+                    try {
+                        target = Integer.parseInt(input);
+                        if (target != 0 && (target < 3 || target > 8)) {
+                            throw new NumberFormatException();
+                        }
+                        break;
+                    } catch (NumberFormatException e) {
+                        // ask for input again
                     }
-                } catch (NumberFormatException e) {
+                }
+
+                if (target == 0) {
                     target = -1;
-                    println("[WARN: Unspecified Output] You chose to not steal from anyone.");
-                    break;
+                    println("[WARN: Unspecified Output] You chose to not to steal from anyone.");
                 }
                 println("You chose to steal from the %s.", characterNames.get(target - 1));
                 break;
