@@ -5,10 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.Random;
+import java.util.*;
 
 import static citadels.Util.*;
 
@@ -19,10 +16,12 @@ public class App {
     private final LinkedList<CharacterCard> characters = new LinkedList<>();
     private final ArrayList<String> characterNames = new ArrayList<>();
     private final ArrayList<DistrictCard> allDistrictCards = new ArrayList<>();
+    private final Stack<DistrictCard> destroyed = new Stack<>();
     private boolean debug = false;
     private int playerNum;
     private int characterNum = 0;
     private int crowedPlayer;
+    private int endCondition = 8;
     private Player currentPlayer;
     private CharacterCard currentCharacter;
     private boolean executable = false;
@@ -50,21 +49,9 @@ public class App {
         new App();
     }
 
-    public ArrayList<Player> getPlayers() {
-        return players;
-    }
+    /* Input Processing */
 
-    public DistrictCard drawCard() {
-        // TODO: no more cards case.
-        return districts.poll();
-    }
-
-    public void discardCard(DistrictCard card) {
-//        randInsert(districts, card);
-        districts.add(card);
-    }
-
-    public RunCmdReturn runCmd(String input, boolean defaultHelp) {
+    public RunCmdReturn runCmd(String input, boolean enableHelp) {
         ArrayList<DistrictCard> cards;
         boolean executed = true;
 
@@ -99,14 +86,16 @@ public class App {
                 if (debug) {
                     println("Enabled debug mode. You can now see all player’s hands.");
                 } else {
-                    println("[WARN: Unspecified Output] Disabled debug mode. You cannot see any player’s hands.");
+                    println("Disabled debug mode. You cannot see any player’s hands.");
                 }
                 break;
             case "help":
-                defaultHelp = true;
+                enableHelp = true;
             default:
                 String param;
-                int target = 0;
+                int target = 1;
+                String originalInput = input;
+                input = input.toLowerCase();
                 if (input.startsWith("citadel") || input.startsWith("list") || input.startsWith("city")) {
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
@@ -157,7 +146,7 @@ public class App {
                     }
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
-                        executed = currentPlayer.takeAction(param);
+                        executed = currentPlayer.getCharacterCard().useAbility(currentPlayer, param);
                     } else {
                         switch (currentCharacter.getName()) {
                             case "Assassin":
@@ -199,6 +188,40 @@ public class App {
                     break;
                 }
 
+                if (input.startsWith("card") && !input.equals("cards")) {
+                    if (!executable) {
+                        println("You cannot perform purple card special abilities outside your turn.");
+                        executed = false;
+                        break;
+                    }
+                    if (input.contains(" ")) {
+                        String[] splitInput = input.split(" ", 3);
+                        String cardName = splitInput[1].replace("_", " ");
+                        param = "";
+                        if (splitInput.length == 3) {
+                            param = splitInput[2];
+                        }
+                        DistrictCard targetCard = null;
+                        for (DistrictCard card : currentPlayer.getCityCards()) {
+                            if (card.getName().equalsIgnoreCase(cardName)) {
+                                targetCard = card;
+                                break;
+                            }
+                        }
+                        if (targetCard == null) {
+                            println("Cannot find the card %s, because either the card name does not exists or you have not built it yet.", cardName);
+                            executed = false;
+                            break;
+                        }
+                        executed = targetCard.useAbility(currentPlayer, param);
+                    } else {
+                        println("Please specify a card to use its special ability.");
+                        println("Use 'card <purple_card_name (use underscore to replace space)> help' or 'card <purple card name> ?' to see how to perform the character's special ability.");
+                        executed = false;
+                    }
+                    break;
+                }
+
                 if (input.startsWith("save")) {
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
@@ -227,7 +250,7 @@ public class App {
                     break;
                 }
 
-                if (defaultHelp) {
+                if (enableHelp) {
                     println("Available commands:");
                     println("info : show information about a character or building");
                     println("t : processes turns");
@@ -238,6 +261,7 @@ public class App {
                     println("build <place in hand> : Builds a building into your city");
                     println("action : Gives info about your special action and how to perform it");
                     println("end : Ends your turn");
+                    println("card <purple_card_name (use underscore to replace space)>: Use your built purple card's special ability");
                 } else {
                     executed = false;
                 }
@@ -250,9 +274,9 @@ public class App {
         return runCmd(input, false);
     }
 
-//    private <T extends Card> void randInsert(LinkedList<T> cards, T newCard) { cards.add(rand.nextInt(cards.size() + 1), newCard); }
+    /* Initialisation Methods */
 
-    private void readFiles() throws RuntimeException{
+    private void readFiles() throws RuntimeException {
         // Read District Cards
         try (InputStream inputStream = this.getClass().getResourceAsStream("cards.tsv")) {
             assert inputStream != null;
@@ -263,8 +287,8 @@ public class App {
                     String[] data = line.split("\t");
                     int quantity = Integer.parseInt(data[1]);
                     for (int i = 0; i < quantity; i++) {
-                        districts.add(new DistrictCard(data));
-                        allDistrictCards.add(new DistrictCard(data));
+                        districts.add(new DistrictCard(this, data));
+                        allDistrictCards.add(new DistrictCard(this, data));
                     }
                 }
             }
@@ -281,7 +305,7 @@ public class App {
                 int i = 0;
                 while ((line = reader.readLine()) != null) {
                     String[] data = line.split("\t");
-                    characters.add(new CharacterCard(data[0], data[1], ++i));
+                    characters.add(new CharacterCard(this, data[0], data[1], ++i));
                     characterNames.add(data[0]);
                     characterNum++;
                 }
@@ -316,9 +340,9 @@ public class App {
 
         println("Adding characters...");
         crowedPlayer = rand.nextInt(playerNum);
-//        players.add(new HumanPlayer(this));
-//        for (int i = 1; i < playerNum; i++) {
-        for (int i = 0; i < playerNum; i++) {
+        players.add(new HumanPlayer(this));
+        for (int i = 1; i < playerNum; i++) {
+//        for (int i = 0; i < playerNum; i++) {
             players.add(new ComputerPlayer(this, i + 1));
         }
 
@@ -338,6 +362,8 @@ public class App {
             input = runCmd(input("Press t to process turns\n> "), true).getInput();
         } while (!input.equals("t"));
     }
+
+    /* Gameplay Methods */
 
     /**
      * Character Selection Phase
@@ -439,13 +465,44 @@ public class App {
 
                     // The King becomes the crowned player
                     if (currentCharacter.getName().equals("King")) {
+                        // Throne Room ability
+                        if (crowedPlayer != j) {
+                            for (int k = 0; k < playerNum; k++) {
+                                boolean throneRoomFound = false;
+                                for (DistrictCard card : players.get(k).getCityCards()) {
+                                    if (card.getName().equals("Throne Room")) {
+                                        println("The Crowned switches players, Player %d received 1 gold for Throne Room special ability.", k + 1);
+                                        players.get(k).addGoldTokens(1);
+                                        throneRoomFound = true;
+                                        break;
+                                    }
+                                }
+                                if (throneRoomFound) {
+                                    break;
+                                }
+                            }
+                        }
                         crowedPlayer = j;
                     }
 
                     // Skip if the player is killed
                     if (actions.get(i).contains("assassinated")) {
                         currentPlayer.setAlive(false);
-                        println("Player %d loses their turn because they were assassinated.", j + 1);
+
+                        // Hospital ability
+                        boolean hasHospital = false;
+                        for (DistrictCard card : currentPlayer.getCityCards()) {
+                            if (card.getName().equals("Hospital")) {
+                                println("Player %d was assassinated.", j + 1);
+                                println("Player %d can gather resources because of the Hospital's special ability.", j + 1);
+                                currentPlayer.gainResources();
+                                hasHospital = true;
+                                break;
+                            }
+                        }
+                        if (!hasHospital) {
+                            println("Player %d loses their turn because they were assassinated.", j + 1);
+                        }
                         break;
                     }
 
@@ -484,6 +541,29 @@ public class App {
                     // Prompt for more user inputs
                     currentPlayer.moreActions();
 
+                    // Poor House ability
+                    if (currentPlayer.getGoldTokens() == 0) {
+                        for (DistrictCard card : currentPlayer.getCityCards()) {
+                            if (card.getName().equals("Poor House")) {
+                                currentPlayer.addGoldTokens(1);
+                                println("Player %d received 1 gold token from Poor House special ability.");
+                                break;
+                            }
+                        }
+                    }
+
+                    // Park ability
+                    if (currentPlayer.getHandCards().isEmpty()) {
+                        for (DistrictCard card : currentPlayer.getCityCards()) {
+                            if (card.getName().equals("Park")) {
+                                currentPlayer.addCard(drawCard());
+                                currentPlayer.addCard(drawCard());
+                                println("Player %d drew 2 cards from Poor House special ability.");
+                                break;
+                            }
+                        }
+                    }
+
                     executable = false;
 
                     // Debug statements
@@ -510,7 +590,7 @@ public class App {
     private void findWinner() {
         int winner = -1, maxScore = -1;
         for (int i = 0; i < playerNum; i++) {
-            int score = players.get(i).calculateScore(i);
+            int score = players.get(i).calculateScore();
             if (score > maxScore || (score == maxScore && players.get(i).getCharacterCard().getRank() > players.get(winner).getCharacterCard().getRank())) {
                 winner = i;
                 maxScore = score;
@@ -523,11 +603,46 @@ public class App {
         CSP();
         TP();
         for (Player player : players) {
-            if (player.getCityCards().size() >= 8) {
+            if (player.getCityCards().size() >= endCondition) {
                 return;
             }
         }
         println("Everyone is done, new round!");
         newRound();
+    }
+
+    /* Getters, Setters, and Helpers */
+
+    public LinkedList<DistrictCard> getCardDeck() {
+        return districts;
+    }
+
+    public void addDestroyed(DistrictCard card) {
+        destroyed.push(card);
+    }
+
+    public DistrictCard recoverLastDestroyed() {
+        return destroyed.pop();
+    }
+
+    public boolean isDestroyed(DistrictCard card) {
+        return destroyed.contains(card);
+    }
+
+    public void discardCard(DistrictCard card) {
+        districts.add(card);
+    }
+
+    public DistrictCard drawCard() {
+        // TODO: no more cards case.
+        return districts.poll();
+    }
+
+    public ArrayList<Player> getPlayers() {
+        return players;
+    }
+
+    public void setEndCondition(int endCondition) {
+        this.endCondition = endCondition;
     }
 }
