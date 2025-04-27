@@ -12,10 +12,14 @@ public class ComputerPlayer extends Player {
     }
 
     @Override
-    public int chooseCharacterCard(LinkedList<CharacterCard> characterCards) {
+    public int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards) {
         ArrayList<String> availableCharacters = new ArrayList<>();
         for (CharacterCard card : characterCards) {
             availableCharacters.add(card.getName());
+        }
+
+        for (CharacterCard card : faceUpCards) {
+            faceUpCharactersNames.add(card.getName());
         }
 
         // Select Bishop if the city is almost built.
@@ -258,40 +262,19 @@ public class ComputerPlayer extends Player {
         int extraCoinsFromCard;
         ArrayList<Player> players = app.getPlayers();
         switch (getCharacterCard().getName()) {
+            // Since the player does not know the character cards of other players, they cannot steal from/kill
+            // any given target. Thus, randomly steal/kill someone
             case "Assassin":
-                // Kill the player who has the maximum score
-
-                int maxScoreIndex = 1, maxScore = -1;
-                for (int i = 1; i < characterNames.size(); i++) {
-                    for (Player player : players) {
-                        if (player.getCharacterCard().getName().equals(characterNames.get(i))) {
-                            int score = player.calculateScore();
-                            if (score > maxScore || (score == maxScore && rand.nextBoolean())) {
-                                maxScore = score;
-                                maxScoreIndex = i;
-                            }
-                        }
-                    }
-                }
-
-                target = maxScoreIndex + 1;
+                do {
+                    target = rand.nextInt(8) + 1;
+                    // Redraw if the character cannot be in any player's hand
+                } while (faceUpCharactersNames.contains(characterNames.get(target - 1)));
                 break;
             case "Thief":
-                // Steal from the player who has the maximum gold coins
-
-                int richest = 2, maxGold = -1;
-                for (int i = 2; i < characterNames.size(); i++) {
-                    for (Player player : players) {
-                        if (player.getCharacterCard().getName().equals(characterNames.get(i))) {
-                            if (player.getGoldTokens() > maxGold || (player.getGoldTokens() == maxGold && rand.nextBoolean())) {
-                                maxGold = player.getGoldTokens();
-                                richest = i;
-                            }
-                        }
-                    }
-                }
-
-                target = richest + 1;
+                do {
+                    target = rand.nextInt(7) + 2;
+                    // Redraw if the character cannot be in any player's hand
+                } while (faceUpCharactersNames.contains(characterNames.get(target - 1)));
                 break;
             case "King":
                 extraCoinsFromCard = gainExtraCoinsFromCard("yellow");
@@ -363,14 +346,14 @@ public class ComputerPlayer extends Player {
                         }
                     }
                     if (target.playerNum != playerNum) {
-                        takeAction("action swap " + target.playerNum);
+                        takeAction("swap " + target.playerNum);
                     }
                 } else if (!cardIndexToRedraw.isEmpty()) {
                     StringBuilder allCardsToRedraw = new StringBuilder();
                     for (int i : cardIndexToRedraw) {
                         allCardsToRedraw.append(" ").append(i + 1);
                     }
-                    takeAction("action redraw" + allCardsToRedraw);
+                    takeAction("redraw" + allCardsToRedraw);
                 }
                 break;
             case "Warlord":
@@ -408,7 +391,7 @@ public class ComputerPlayer extends Player {
                         maxCardValue = cardValue;
                     }
                 }
-                takeAction("action destroy " + target.playerNum + " " + (targetCardIndex + 1));
+                takeAction("destroy " + target.playerNum + " " + (targetCardIndex + 1));
             default:
                 break;
         }

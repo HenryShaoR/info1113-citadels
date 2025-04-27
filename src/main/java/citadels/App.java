@@ -25,6 +25,7 @@ public class App {
     private int crowedPlayer;
     private Player currentPlayer;
     private CharacterCard currentCharacter;
+    private String currentPhase = "Selection";
 
 
     public App() {
@@ -149,6 +150,9 @@ public class App {
                 }
 
                 if (input.startsWith("action")) {
+                    if (currentPhase.equals("selection")) {
+                        println("You cannot perform actions in Character Selection Phase.");
+                    }
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
                         executed = currentPlayer.takeAction(param);
@@ -178,6 +182,9 @@ public class App {
                 }
 
                 if (input.startsWith("build")) {
+                    if (currentPhase.equals("selection")) {
+                        println("You cannot build in Character Selection Phase.");
+                    }
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
                     } else {
@@ -332,12 +339,13 @@ public class App {
      * Character Selection Phase
      */
     private void CSP() {
+        currentPhase = "selection";
         println("================================");
         println("SELECTION PHASE");
         println("================================");
         int faceUpCount = Math.max(0, 6 - playerNum);
         CharacterCard faceDownCard;
-        // ArrayList<CharacterCard> faceUpCards;
+        ArrayList<CharacterCard> faceUpCards;
         LinkedList<CharacterCard> remainingCards;
         while (true) {
             remainingCards = new LinkedList<>(characters);
@@ -346,7 +354,7 @@ public class App {
             faceDownCard = remainingCards.poll();
             println("A mystery character was removed.");
             // Discard cards facing up
-            // faceUpCards = new ArrayList<>();
+            faceUpCards = new ArrayList<>();
             boolean removedKing = false;
             for (int i = 0; i < faceUpCount; i++) {
                 CharacterCard faceUpCard = remainingCards.poll();
@@ -359,7 +367,7 @@ public class App {
                     break;
                 }
                 // Move the cards into the facing up pile
-                // faceUpCards.add(faceUpCard);
+                faceUpCards.add(faceUpCard);
             }
             // Print a new line to separate each attempt
             print("\n");
@@ -382,7 +390,7 @@ public class App {
             players.get(currentPlayer).setAlive(true);
 
             // Choose a character
-            final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCards);
+            final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCards, faceUpCards);
             players.get(currentPlayer).setCharacterCard(remainingCards.get(chosenCardIndex));
 
             // Prepare to move to the next player
@@ -408,6 +416,7 @@ public class App {
      * Turn Phase
      */
     private void TP() {
+        currentPhase = "turn";
         println("Character choosing is over, action round will now begin.");
         println("================================");
         println("TURN PHASE");

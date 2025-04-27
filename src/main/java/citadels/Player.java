@@ -11,6 +11,7 @@ import static citadels.Util.println;
 public abstract class Player {
     protected ArrayList<DistrictCard> handCards = new ArrayList<>();
     protected final ArrayList<DistrictCard> cityCards = new ArrayList<>();
+    protected ArrayList<String> faceUpCharactersNames = new ArrayList<>();
     protected final App app;
     protected final int playerNum;
     private int goldTokens = 0;
@@ -45,7 +46,7 @@ public abstract class Player {
         return handCards;
     }
 
-    public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards);
+    public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards);
 
     public CharacterCard getCharacterCard() {
         return characterCard;
@@ -270,6 +271,7 @@ public abstract class Player {
             score += card.getCost();
             printRow(card.getName(), card.getCost());
         }
+        println(divider);
         printRow("Total costs to build the city", score);
         for (DistrictCard card : cityCards) {
             // Score any extra points from your unique districts.

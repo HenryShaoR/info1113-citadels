@@ -1,9 +1,7 @@
 package citadels;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedList;
-import java.util.Set;
 
 import static citadels.Util.*;
 
@@ -13,26 +11,31 @@ public class HumanPlayer extends Player {
     }
 
     @Override
-    public int chooseCharacterCard(LinkedList<CharacterCard> characterCards) {
+    public int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards) {
+        for (CharacterCard card : faceUpCards) {
+            faceUpCharactersNames.add(card.getName());
+        }
+
         LinkedList<String> availableCharacters = new LinkedList<>();
-        availableCharacters.add(characterCards.get(0).getName());
+        for (CharacterCard characterCard : characterCards) {
+            availableCharacters.add(characterCard.getName());
+        }
 
         while (true) {
             RunCmdReturn result;
             do {
                 println("Choose your character. Available characters:");
-                print(characterCards.get(0).getName());
+                print(availableCharacters.get(0));
                 for (int i = 1; i < characterCards.size(); i++) {
-                    print(", " + characterCards.get(i).getName());
-                    availableCharacters.add(characterCards.get(i).getName());
+                    print(", " + availableCharacters.get(i));
                 }
                 print("\n");
                 result = app.runCmd(input());
             } while (result.isExecuted());
 
-            String input = result.getInput().toLowerCase();
+            String input = result.getInput();
             for (int i = 0; i < characterCards.size(); i++) {
-                if (input.equalsIgnoreCase(availableCharacters.get(i).toLowerCase())) {
+                if (input.equalsIgnoreCase(availableCharacters.get(i))) {
                     setCharacterCard(characterCards.get(i));
                     return i;
                 }
