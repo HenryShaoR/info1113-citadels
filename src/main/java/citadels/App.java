@@ -383,6 +383,7 @@ public class App {
 
             // Choose a character
             final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCards);
+            players.get(currentPlayer).setCharacterCard(remainingCards.get(chosenCardIndex));
 
             // Prepare to move to the next player
             remainingCards.remove(chosenCardIndex);

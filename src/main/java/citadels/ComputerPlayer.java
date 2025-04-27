@@ -11,24 +11,145 @@ public class ComputerPlayer extends Player {
         super(app, playerNum);
     }
 
-    /**
-     * Choose the character card with the lowest number to gain the advantage of playing earlier.
-     */
     @Override
     public int chooseCharacterCard(LinkedList<CharacterCard> characterCards) {
-        CharacterCard smallestCard = characterCards.get(0);
-        for (CharacterCard characterCard : characterCards) {
-            if (characterCard.getRank() < smallestCard.getRank()) {
-                smallestCard = characterCard;
+        ArrayList<String> availableCharacters = new ArrayList<>();
+        for (CharacterCard card : characterCards) {
+            availableCharacters.add(card.getName());
+        }
+
+        // Select Bishop if the city is almost built.
+        if (cityCards.size() > Const.BISHOP_THRESHOLD) {
+            for (int i = 0; i < availableCharacters.size(); i++) {
+                if (availableCharacters.get(i).equals("Bishop")) {
+                    return i;
+                }
             }
         }
-        for (int i = 0; i < characterCards.size(); i++) {
-            if (smallestCard == characterCards.get(i)) {
-                setCharacterCard(characterCards.get(i));
-                return i;
+
+        // Slow down the other player's process if the current player is falling behind
+        float meanGold = 0, sdGold = 0, meanCitySize = 0, sdCitySize = 0;
+        for (Player player : app.getPlayers()) {
+            if (player.playerNum != playerNum) {
+                meanGold += player.getGoldTokens();
+                meanCitySize += player.getCityCards().size();
             }
         }
-        throw new RuntimeException("Cannot find the intended card");
+        for (Player player : app.getPlayers()) {
+            if (player.playerNum != playerNum) {
+                sdGold += (float) Math.pow(player.getGoldTokens() - meanGold, 2);
+                sdCitySize += (float) Math.pow(player.getCityCards().size() - meanCitySize, 2);
+            }
+        }
+        float goldSdDiff = 0;
+        if (sdGold != 0) {
+            goldSdDiff = (meanGold - getGoldTokens()) / sdGold;
+        }
+        float citySizeSdDiff = 0;
+        if (sdCitySize != 0) {
+            citySizeSdDiff = (meanCitySize - getCityCards().size()) / sdCitySize;
+        }
+        if (goldSdDiff < 0 || citySizeSdDiff < 0) {
+            if (goldSdDiff < citySizeSdDiff) {
+                // If someone has a large advantage in city size, try to destroy their city or assassinate them
+                for (int i = 0; i < availableCharacters.size(); i++) {
+                    if (availableCharacters.get(i).equals("Warlord")) {
+                        return i;
+                    }
+                }
+                for (int i = 0; i < availableCharacters.size(); i++) {
+                    if (availableCharacters.get(i).equals("Assassin")) {
+                        return i;
+                    }
+                }
+            } else if (citySizeSdDiff < goldSdDiff) {
+                // If someone has a large advantage in gold tokens, try to steal from or assassinate them
+                for (int i = 0; i < availableCharacters.size(); i++) {
+                    if (availableCharacters.get(i).equals("Thief")) {
+                        return i;
+                    }
+                }
+                for (int i = 0; i < availableCharacters.size(); i++) {
+                    if (availableCharacters.get(i).equals("Assassin")) {
+                        return i;
+                    }
+                }
+            }
+            // If the target characters are taken, try to find some other characters that slows the player's process
+
+            if (goldSdDiff < 0) {
+                for (int i = 0; i < availableCharacters.size(); i++) {
+                    if (availableCharacters.get(i).equals("Thief")) {
+                        return i;
+                    }
+                }
+            } else {
+                for (int i = 0; i < availableCharacters.size(); i++) {
+                    if (availableCharacters.get(i).equals("Warlord")) {
+                        return i;
+                    }
+                }
+            }
+            for (int i = 0; i < availableCharacters.size(); i++) {
+                if (availableCharacters.get(i).equals("Warlord")) {
+                    return i;
+                }
+            }
+        }
+
+        if (goldSdDiff > 0 && getGoldTokens() > Const.ARCHITECT_THRESHOLD) {
+            for (int i = 0; i < availableCharacters.size(); i++) {
+                if (availableCharacters.get(i).equals("Architect")) {
+                    return i;
+                }
+            }
+        }
+
+        // Select magician if cards are bad
+        int badCardsNum = 0;
+        for (int i = 0; i < getHandCards().size(); i++) {
+            DistrictCard card = getHandCards().get(i);
+            if (card.getCost() < Const.REDRAW_THRESHOLD && !card.getColour().equals("purple")) {
+                badCardsNum++;
+            }
+        }
+        if (!getHandCards().isEmpty() && (float) badCardsNum / getHandCards().size() > Const.MAGICIAN_THRESHOLD) {
+            for (int i = 0; i < availableCharacters.size(); i++) {
+                if (availableCharacters.get(i).equals("Magician")) {
+                    return i;
+                }
+            }
+        }
+
+        // Get the character that brings the most gold
+        Map<String, String> characterOf = new HashMap<>();
+        characterOf.put("yellow", "King");
+        characterOf.put("blue", "Bishop");
+        characterOf.put("green", "Merchant");
+        characterOf.put("red", "Warlord");
+
+        Map<String, Integer> sortedCardColours = new LinkedHashMap<>();
+        for (DistrictCard card : getCityCards()) {
+            sortedCardColours.put(card.getColour(), sortedCardColours.getOrDefault(card.getColour(), 0) + 1);
+        }
+
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(sortedCardColours.entrySet());
+        entries.sort((a, b) -> b.getValue().compareTo(a.getValue()));
+        sortedCardColours.clear();
+        for (Map.Entry<String, Integer> entry : entries) {
+            sortedCardColours.put(entry.getKey(), entry.getValue());
+        }
+
+        for (String colour : sortedCardColours.keySet()) {
+            for (int i = 0; i < availableCharacters.size(); i++) {
+                if (availableCharacters.get(i).equals(characterOf.get(colour))) {
+                    return i;
+                }
+            }
+        }
+
+        // Return a random available character
+        return rand.nextInt(availableCharacters.size());
     }
 
     private DistrictCard chooseCard(DistrictCard card1, DistrictCard card2, String colour) {
@@ -223,7 +344,7 @@ public class ComputerPlayer extends Player {
                     }
                 }
                 // Swap with others if most of the cards are bad
-                if ((float) cardIndexToRedraw.size() / getHandCards().size() > Const.SWAP_THRESHOLD) {
+                if (!getHandCards().isEmpty() && (float) cardIndexToRedraw.size() / getHandCards().size() > Const.SWAP_THRESHOLD) {
                     // Swap with the player has the most-valued city
                     Player target = app.getPlayers().get(0);
                     int maxValue = -1;
@@ -257,8 +378,8 @@ public class ComputerPlayer extends Player {
                 Player target = app.getPlayers().get(0);
                 int maxBuilding = -1;
                 for (Player player : app.getPlayers()) {
-                    // Skip the current player and the merchant (unless assassinated)
-                    if (player.playerNum == playerNum || (player.getCharacterCard().getName().equalsIgnoreCase("Merchant") && player.isAlive())) {
+                    // Skip the current player and the Bishop (unless assassinated)
+                    if (player.playerNum == playerNum || (player.getCharacterCard().getName().equalsIgnoreCase("Bishop") && player.isAlive())) {
                         continue;
                     }
                     int building = player.getCityCards().size();
@@ -272,6 +393,12 @@ public class ComputerPlayer extends Player {
                 int targetCardIndex = 0, maxCardValue = -1;
                 for (int i = 0; i < target.getCityCards().size(); i++) {
                     DistrictCard card = target.getCityCards().get(i);
+
+                    // Cannot destroy Keep
+                    if (card.getName().equals("Keep")) {
+                        continue;
+                    }
+
                     int cardValue = card.getCost();
                     if (card.getAbility().contains("worth 8 points")) {
                         cardValue = 8;
