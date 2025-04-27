@@ -2,6 +2,8 @@ package citadels;
 
 import java.util.Random;
 
+import static citadels.Util.println;
+
 public class DistrictCard extends Card {
     private final String colour;
     private final int cost;
@@ -21,7 +23,60 @@ public class DistrictCard extends Card {
 
     @Override
     public boolean useAbility(Player player, String param) {
-        return false;
+        boolean executed = false;
+
+        switch (getName()) {
+            case "Haunted City":
+            case "Dragon Gate":
+            case "University":
+            case "Imperial Treasury":
+            case "Map Room":
+            case "Wishing Well":
+                println("The special ability will automatically apply at the end of the game");
+                break;
+            case "Laboratory":
+                break;
+            case "Smithy":
+                break;
+            case "Observatory":
+                break;
+            case "Graveyard":
+                break;
+            case "Library":
+                break;
+            case "Great Wall":
+                println("The special ability will automatically apply when the Warlord tries to destroy your city.");
+                break;
+            case "Lighthouse":
+                break;
+            case "Armory":
+                break;
+            case "Museum":
+                break;
+            case "Quarry":
+                break;
+            case "Poor House":
+                println("The special ability will automatically apply when you have no gold at the end of your turn.");
+                break;
+            case "Bell Tower":
+                break;
+            case "Factory":
+                println("The special ability will automatically apply when you build another purple district.");
+                break;
+            case "Park":
+                println("The special ability will automatically apply when you have no cards at the end of your turn.");
+                break;
+            case "Hospital":
+                println("The special ability will automatically apply when you are assassinated.");
+                break;
+            case "Throne Room":
+                println("The special ability will automatically apply when the Crown switches players.");
+                break;
+            default:
+                println("The %s Card %s does not have any special ability.", getColour(), getName());
+                return false;
+        }
+        return executed;
     }
 
     /* Getters and Helpers */

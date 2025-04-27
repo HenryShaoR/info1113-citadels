@@ -202,35 +202,4 @@ public class HumanPlayer extends Player {
             moreActions();
         }
     }
-
-    @Override
-    public boolean build(String targetNum) {
-        if (getBuiltCount() >= 3 || (getBuiltCount() >= 1 && !getCharacterCard().getName().equalsIgnoreCase("Architect"))) {
-            println("You cannot build any more buildings in this turn.");
-            return false;
-        }
-
-        int targetIndex;
-        try {
-            targetIndex = Integer.parseInt(targetNum) - 1;
-            if (targetIndex < 0 || targetIndex > getHandCards().size()) {
-                return false;
-            }
-        } catch (NumberFormatException e) {
-            return false;
-        }
-        DistrictCard card = getHandCards().get(targetIndex);
-        if (card.getCost() > getGoldTokens()) {
-            println("You cannot afford to build this building.");
-            return false;
-        }
-        getHandCards().remove(card);
-        getCityCards().add(card);
-        println("Built %s", card.toString());
-        setBuiltCount(getBuiltCount() + 1);
-        addGoldTokens(-card.getCost());
-
-        verifyFirstCity();
-        return true;
-    }
 }

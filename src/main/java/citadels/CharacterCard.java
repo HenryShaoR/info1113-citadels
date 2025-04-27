@@ -48,6 +48,10 @@ public class CharacterCard extends Card {
                         if (playerIndex < 0 || playerIndex >= app.getPlayers().size()) {
                             throw new NumberFormatException();
                         }
+                        if (playerIndex == player.getPlayerNum() - 1) {
+                            println("You cannot swap cards with yourself.");
+                            return false;
+                        }
                         player.swapHandCards(app.getPlayers().get(playerIndex));
                         player.setAbilityUsed(true);
                         println("Player %d swapped cards with Player %d.", player.getPlayerNum(), playerIndex + 1);
@@ -100,6 +104,10 @@ public class CharacterCard extends Card {
                     if (playerIndex < 0 || playerIndex >= app.getPlayers().size()) {
                         throw new NumberFormatException();
                     }
+                    if (playerIndex == player.getPlayerNum() - 1) {
+                        println("You cannot destroy your own city.");
+                        return false;
+                    }
                     target = app.getPlayers().get(playerIndex);
                 } catch (NumberFormatException e) {
                     println("Invalid player number. Expected a number between 1 and %d, Got %s.", app.getPlayers().size(), decomposed[1]);
@@ -108,6 +116,7 @@ public class CharacterCard extends Card {
 
                 int cardIndex;
                 DistrictCard card;
+                boolean hasGreatWall = false;
 
                 if (target.getCharacterCard().getName().equalsIgnoreCase("Bishop") && target.isAlive()) {
                     println("You cannot destroy a district Bishop while the character is alive.");
@@ -139,13 +148,21 @@ public class CharacterCard extends Card {
                     println("The selected card is already destroyed.");
                     return false;
                 }
-                if (card.getCost() - 1 > player.getGoldTokens()) {
+
+                for (DistrictCard cityCard : target.getCityCards()) {
+                    if (cityCard.getName().equals("Great Wall")) {
+                        hasGreatWall = true;
+                        break;
+                    }
+                }
+
+                if (card.getCost() - ((hasGreatWall) ? 0 : 1) > player.getGoldTokens()) {
                     println("You cannot afford to destroy this card.");
                     return false;
                 }
 
                 target.destroyCard(card);
-                player.addGoldTokens(-card.getCost() + 1);
+                player.addGoldTokens(-card.getCost() + ((hasGreatWall) ? 0 : 1));
                 player.setAbilityUsed(true);
                 println("Destroyed %s from Player %d's City", card.toString(), target.getPlayerNum());
 

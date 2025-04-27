@@ -28,8 +28,6 @@ public abstract class Player {
 
     /* Abstract Methods */
 
-    public abstract boolean build(String targetNum);
-
     public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards);
 
     public abstract void gainResources();
@@ -46,6 +44,44 @@ public abstract class Player {
 
     /* Core Methods */
 
+    public boolean build(String targetNum) {
+        if (getBuiltCount() >= 3 || (getBuiltCount() >= 1 && !getCharacterCard().getName().equalsIgnoreCase("Architect"))) {
+            println("You cannot build any more buildings in this turn.");
+            return false;
+        }
+
+        int targetIndex;
+        try {
+            targetIndex = Integer.parseInt(targetNum) - 1;
+            if (targetIndex < 0 || targetIndex > getHandCards().size()) {
+                return false;
+            }
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        boolean hasFactory = false;
+
+        for (DistrictCard cityCard : getCityCards()) {
+            if (cityCard.getName().equals("Factory")) {
+                hasFactory = true;
+                break;
+            }
+        }
+        DistrictCard card = getHandCards().get(targetIndex);
+        if (card.getCost() - ((hasFactory) ? 1 : 0) > getGoldTokens()) {
+            println("You cannot afford to build this building.");
+            return false;
+        }
+        getHandCards().remove(card);
+        getCityCards().add(card);
+        println("Built %s", card.toString());
+        setBuiltCount(getBuiltCount() + 1);
+        addGoldTokens(-card.getCost() + ((hasFactory) ? 1 : 0));
+
+        verifyFirstCity();
+        return true;
+    }
+
     public int calculateScore() {
         final String divider = "+--------------------------------------+------------------+";
         println("\n\nScore calculation breakdown for Player %d", playerNum);
@@ -53,11 +89,19 @@ public abstract class Player {
         printRow("Item", "Scores Rewarded");
         println(divider);
         int score = 0;
+        boolean hasHauntedCity = false, hasAnotherPurple = false;
         Set<String> types = new HashSet<>();
         for (DistrictCard card : cityCards) {
             // Score points equal to the building cost of each district.
             score += card.getCost();
             printRow(card.getName(), card.getCost());
+            if (card.getColour().equals("purple")) {
+                if (card.getName().equals("Haunted City")) {
+                    hasHauntedCity = true;
+                } else {
+                    hasAnotherPurple = true;
+                }
+            }
         }
         println(divider);
         printRow("Total costs to build the city", score);
@@ -93,6 +137,26 @@ public abstract class Player {
         }
         // If your cityCards has at least one district of each type, score 3 points.
         if (types.size() == 5) {
+            printRow("Building a District of Each Type", 3);
+            score += 3;
+        } else if (types.size() == 4 && hasHauntedCity && hasAnotherPurple) {
+            // For victory points, the Haunted City is considered to be of the colour of your choice.
+
+            ArrayList<String> allColours = new ArrayList<>();
+            allColours.add("red");
+            allColours.add("yellow");
+            allColours.add("green");
+            allColours.add("blue");
+            allColours.add("purple");
+
+            String missingColour = "Another Colour";
+            for (String colour : allColours) {
+                if (!types.contains(colour)) {
+                    missingColour = colour;
+                    break;
+                }
+            }
+            printRow(String.format("Haunted City -> %s", missingColour), 0);
             printRow("Building a District of Each Type", 3);
             score += 3;
         }

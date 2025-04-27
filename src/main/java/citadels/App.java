@@ -430,13 +430,44 @@ public class App {
 
                     // The King becomes the crowned player
                     if (currentCharacter.getName().equals("King")) {
+                        // Throne Room ability
+                        if (crowedPlayer != j) {
+                            for (int k = 0; k < playerNum; k++) {
+                                boolean throneRoomFound = false;
+                                for (DistrictCard card : players.get(k).getCityCards()) {
+                                    if (card.getName().equals("Throne Room")) {
+                                        println("The Crowned switches players, Player %d received 1 gold for Throne Room special ability.", k + 1);
+                                        players.get(k).addGoldTokens(1);
+                                        throneRoomFound = true;
+                                        break;
+                                    }
+                                }
+                                if (throneRoomFound) {
+                                    break;
+                                }
+                            }
+                        }
                         crowedPlayer = j;
                     }
 
                     // Skip if the player is killed
                     if (actions.get(i).contains("assassinated")) {
                         currentPlayer.setAlive(false);
-                        println("Player %d loses their turn because they were assassinated.", j + 1);
+
+                        // Hospital ability
+                        boolean hasHospital = false;
+                        for (DistrictCard card : currentPlayer.getCityCards()) {
+                            if (card.getName().equals("Hospital")) {
+                                println("Player %d was assassinated.", j + 1);
+                                println("Player %d can gather resources because of the Hospital's special ability.", j + 1);
+                                currentPlayer.gainResources();
+                                hasHospital = true;
+                                break;
+                            }
+                        }
+                        if (!hasHospital) {
+                            println("Player %d loses their turn because they were assassinated.", j + 1);
+                        }
                         break;
                     }
 
@@ -474,6 +505,29 @@ public class App {
 
                     // Prompt for more user inputs
                     currentPlayer.moreActions();
+
+                    // Poor House ability
+                    if (currentPlayer.getGoldTokens() == 0) {
+                        for (DistrictCard card : currentPlayer.getCityCards()) {
+                            if (card.getName().equals("Poor House")) {
+                                currentPlayer.addGoldTokens(1);
+                                println("Player %d received 1 gold token from Poor House special ability.");
+                                break;
+                            }
+                        }
+                    }
+
+                    // Park ability
+                    if (currentPlayer.getHandCards().isEmpty()) {
+                        for (DistrictCard card : currentPlayer.getCityCards()) {
+                            if (card.getName().equals("Park")) {
+                                currentPlayer.addCard(drawCard());
+                                currentPlayer.addCard(drawCard());
+                                println("Player %d drew 2 cards from Poor House special ability.");
+                                break;
+                            }
+                        }
+                    }
 
                     executable = false;
 
@@ -524,8 +578,16 @@ public class App {
 
     /* Getters, Setters, and Helpers */
 
-    public ArrayList<Player> getPlayers() {
-        return players;
+    public void addDestroyed(DistrictCard card) {
+        destroyed.add(card);
+    }
+
+    public boolean isDestroyed(DistrictCard card) {
+        return destroyed.contains(card);
+    }
+
+    public void discardCard(DistrictCard card) {
+        districts.add(card);
     }
 
     public DistrictCard drawCard() {
@@ -533,15 +595,7 @@ public class App {
         return districts.poll();
     }
 
-    public void discardCard(DistrictCard card) {
-        districts.add(card);
-    }
-
-    public void addDestroyed(DistrictCard card) {
-        destroyed.add(card);
-    }
-
-    public boolean isDestroyed(DistrictCard card) {
-        return destroyed.contains(card);
+    public ArrayList<Player> getPlayers() {
+        return players;
     }
 }

@@ -363,6 +363,15 @@ public class ComputerPlayer extends Player {
                     }
                 }
                 int targetCardIndex = 0, maxCardValue = -1;
+
+                boolean hasGreatWall = false;
+                for (DistrictCard card : target.getCityCards()) {
+                    if (card.getName().equals("Great Wall")) {
+                        hasGreatWall = true;
+                        break;
+                    }
+                }
+
                 for (int i = 0; i < target.getCityCards().size(); i++) {
                     DistrictCard card = target.getCityCards().get(i);
 
@@ -375,10 +384,12 @@ public class ComputerPlayer extends Player {
                     if (card.getAbility().contains("worth 8 points")) {
                         cardValue = 8;
                     }
-                    if (cardValue > maxCardValue || (cardValue == maxCardValue && card.betterColourThan(target.getCityCards().get(targetCardIndex)))) {
-                        targetCardIndex = i;
-                        maxCardValue = cardValue;
-                    }
+                        if (card.getCost() <= getGoldTokens() - ((hasGreatWall) ? 0 : 1)) {
+                            if (cardValue > maxCardValue || (cardValue == maxCardValue && card.betterColourThan(target.getCityCards().get(targetCardIndex)))) {
+                                targetCardIndex = i;
+                                maxCardValue = cardValue;
+                            }
+                        }
                 }
                 getCharacterCard().useAbility(this, "destroy " + target.getPlayerNum() + " " + (targetCardIndex + 1));
             default:
@@ -386,12 +397,20 @@ public class ComputerPlayer extends Player {
         }
 
         // Build actions
+        boolean hasFactory = false;
+        for (DistrictCard card : getCityCards()) {
+            if (card.getName().equals("Factory")) {
+                hasFactory = true;
+                break;
+            }
+        }
+
         for (int i = 0; i < ((getCharacterCard().getName().equals("Architect")) ? 3 : 1); i++) {
             DistrictCard affordableBestCard = null;
             DistrictCard mostExpensiveCard = null;
             int affordableCardNum = 0;
             for (DistrictCard card : getHandCards()) {
-                if (card.getCost() <= getGoldTokens()) {
+                if (card.getCost() - ((hasFactory) ? 1 : 0) <= getGoldTokens()) {
                     if (notDuplicated(card) && (affordableBestCard == null || affordableBestCard.getCost() > card.getCost() || (affordableBestCard.getCost() == card.getCost() && card.betterColourThan(affordableBestCard)))) {
                         affordableBestCard = card;
                         affordableCardNum = getHandCards().indexOf(card) + 1;
@@ -408,22 +427,6 @@ public class ComputerPlayer extends Player {
                 }
             }
         }
-    }
-
-    @Override
-    public boolean build(String targetNum) {
-        DistrictCard card = getHandCards().get(Integer.parseInt(targetNum) - 1);
-        if (card == null || card.getCost() > getGoldTokens()) {
-            return false;
-        }
-        getHandCards().remove(card);
-        getCityCards().add(card);
-        println("Player %d built a %s in their city.", getPlayerNum(), card.toString());
-        setBuiltCount(getBuiltCount() + 1);
-        addGoldTokens(-card.getCost());
-
-        verifyFirstCity();
-        return true;
     }
 
     /* Helpers */
