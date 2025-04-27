@@ -51,26 +51,7 @@ public class App {
         new App();
     }
 
-    public ArrayList<Player> getPlayers() {
-        return players;
-    }
-
-    public DistrictCard drawCard() {
-        // TODO: no more cards case.
-        return districts.poll();
-    }
-
-    public void discardCard(DistrictCard card) {
-        districts.add(card);
-    }
-
-    public void addDestroyed(DistrictCard card) {
-        destroyed.add(card);
-    }
-
-    public boolean isDestroyed(DistrictCard card) {
-        return destroyed.contains(card);
-    }
+    /* Input Processing */
 
     public RunCmdReturn runCmd(String input, boolean defaultHelp) {
         ArrayList<DistrictCard> cards;
@@ -114,7 +95,7 @@ public class App {
                 defaultHelp = true;
             default:
                 String param;
-                int target = 0;
+                int target = 1;
                 if (input.startsWith("citadel") || input.startsWith("list") || input.startsWith("city")) {
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
@@ -165,7 +146,7 @@ public class App {
                     }
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
-                        executed = currentPlayer.getCharacterCard().takeAction(currentPlayer, param);
+                        executed = currentPlayer.getCharacterCard().useAbility(currentPlayer, param);
                     } else {
                         switch (currentCharacter.getName()) {
                             case "Assassin":
@@ -258,9 +239,9 @@ public class App {
         return runCmd(input, false);
     }
 
-//    private <T extends Card> void randInsert(LinkedList<T> cards, T newCard) { cards.add(rand.nextInt(cards.size() + 1), newCard); }
+    /* Initialisation Methods */
 
-    private void readFiles() throws RuntimeException{
+    private void readFiles() throws RuntimeException {
         // Read District Cards
         try (InputStream inputStream = this.getClass().getResourceAsStream("cards.tsv")) {
             assert inputStream != null;
@@ -324,9 +305,9 @@ public class App {
 
         println("Adding characters...");
         crowedPlayer = rand.nextInt(playerNum);
-//        players.add(new HumanPlayer(this));
-//        for (int i = 1; i < playerNum; i++) {
-        for (int i = 0; i < playerNum; i++) {
+        players.add(new HumanPlayer(this));
+        for (int i = 1; i < playerNum; i++) {
+//        for (int i = 0; i < playerNum; i++) {
             players.add(new ComputerPlayer(this, i + 1));
         }
 
@@ -346,6 +327,8 @@ public class App {
             input = runCmd(input("Press t to process turns\n> "), true).getInput();
         } while (!input.equals("t"));
     }
+
+    /* Gameplay Methods */
 
     /**
      * Character Selection Phase
@@ -537,5 +520,28 @@ public class App {
         }
         println("Everyone is done, new round!");
         newRound();
+    }
+
+    /* Getters, Setters, and Helpers */
+
+    public ArrayList<Player> getPlayers() {
+        return players;
+    }
+
+    public DistrictCard drawCard() {
+        // TODO: no more cards case.
+        return districts.poll();
+    }
+
+    public void discardCard(DistrictCard card) {
+        districts.add(card);
+    }
+
+    public void addDestroyed(DistrictCard card) {
+        destroyed.add(card);
+    }
+
+    public boolean isDestroyed(DistrictCard card) {
+        return destroyed.contains(card);
     }
 }

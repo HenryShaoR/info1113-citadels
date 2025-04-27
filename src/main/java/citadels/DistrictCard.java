@@ -8,15 +8,23 @@ public class DistrictCard extends Card {
 
     public DistrictCard(App app, String[] args) {
         super(app, args[0], (args.length == 5) ? args[4] : "(This district has no special ability.)");
-        this.name = args[0];
         this.colour = args[2];
         this.cost = Integer.parseInt(args[3]);
     }
 
+    /* Abstract Methods Implementations */
+
     @Override
     public String toString() {
-        return String.format("%s [%s%d]", name, colour, cost);
+        return String.format("%s [%s%d]", getName(), colour, cost);
     }
+
+    @Override
+    public boolean useAbility(Player player, String param) {
+        return false;
+    }
+
+    /* Getters and Helpers */
 
     public String getColour() {
         return colour;
@@ -39,10 +47,5 @@ public class DistrictCard extends Card {
         } else {
             return new Random().nextBoolean();
         }
-    }
-
-    @Override
-    public boolean takeAction(Player player, String param) {
-        return false;
     }
 }

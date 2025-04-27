@@ -9,79 +9,42 @@ import java.util.Set;
 import static citadels.Util.println;
 
 public abstract class Player {
-    protected ArrayList<DistrictCard> handCards = new ArrayList<>();
-    protected final ArrayList<DistrictCard> cityCards = new ArrayList<>();
-    protected ArrayList<String> faceUpCharactersNames = new ArrayList<>();
     protected final App app;
-    protected final int playerNum;
+    private final ArrayList<DistrictCard> cityCards = new ArrayList<>();
+    private final int playerNum;
+    private final ArrayList<String> faceUpCharactersNames = new ArrayList<>();
+    private ArrayList<DistrictCard> handCards = new ArrayList<>();
+    private CharacterCard characterCard;
     private int goldTokens = 0;
     private int builtCount = 0;
     private boolean abilityUsed = false;
     private boolean firstCity = false;
     private boolean alive = true;
-    private CharacterCard characterCard;
 
     public Player(App app, int playerNum) {
         this.app = app;
         this.playerNum = playerNum;
     }
 
-    public int getPlayerNum() {
-        return playerNum;
-    }
+    /* Abstract Methods */
 
-    public void destroyCard(DistrictCard card) {
-        app.addDestroyed(card);
-        cityCards.remove(card);
-    }
-
-    public void addGoldTokens(int goldTokens) {
-        this.goldTokens += goldTokens;
-    }
-
-    public int getGoldTokens() {
-        return goldTokens;
-    }
-
-    public void setGoldTokens(int goldTokens) {
-        this.goldTokens = goldTokens;
-    }
-
-    public void addCard(DistrictCard card) {
-        handCards.add(card);
-    }
-
-    public ArrayList<DistrictCard> getHandCards() {
-        return handCards;
-    }
+    public abstract boolean build(String targetNum);
 
     public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards);
 
-    public CharacterCard getCharacterCard() {
-        return characterCard;
-    }
-
-    public void setCharacterCard(CharacterCard characterCard) {
-        this.characterCard = characterCard;
-    }
-
     public abstract void gainResources();
 
+    public abstract void moreActions();
+
     /**
+     * Use assassin and thief's abilities
+     *
      * @param characterNames - the names of the characters that the player can use the ability on in the order of.
      * @return -1 is the player did not use the ability, otherwise return the target player number.
      */
     public abstract int useAbility(ArrayList<String> characterNames);
 
-    public abstract void moreActions();
-
-    public ArrayList<DistrictCard> getCityCards() {
-        return cityCards;
-    }
-
-    private void printRow(Object leftCol, Object rightCol) {
-        println("| " + String.format("%" + 36 + "s", leftCol) + " | " + String.format("%-" + 16 + "s", rightCol) + " |");
-    }
+    /* Core Methods */
 
     public int calculateScore() {
         final String divider = "+--------------------------------------+------------------+";
@@ -150,8 +113,9 @@ public abstract class Player {
         return score;
     }
 
-    public void setFirstCity(boolean firstCity) {
-        this.firstCity = firstCity;
+    public void destroyCard(DistrictCard card) {
+        app.addDestroyed(card);
+        cityCards.remove(card);
     }
 
     public int gainExtraCoinsFromCard(String colour) {
@@ -163,16 +127,6 @@ public abstract class Player {
         }
         return coinsToGain;
     }
-    
-    public abstract boolean build(String targetNum);
-
-    public int getBuiltCount() {
-        return builtCount;
-    }
-
-    public void setBuiltCount(int builtCount) {
-        this.builtCount = builtCount;
-    }
 
     public boolean notDuplicated(DistrictCard targetCard) {
         for (DistrictCard card : cityCards) {
@@ -181,6 +135,22 @@ public abstract class Player {
             }
         }
         return true;
+    }
+
+    public void printRow(Object leftCol, Object rightCol) {
+        println("| " + String.format("%" + 36 + "s", leftCol) + " | " + String.format("%-" + 16 + "s", rightCol) + " |");
+    }
+
+    public void redraw(DistrictCard card) {
+        handCards.remove(card);
+        handCards.add(app.drawCard());
+        app.discardCard(card);
+    }
+
+    public void swapHandCards(Player other) {
+        ArrayList<DistrictCard> temp = handCards;
+        handCards = other.handCards;
+        other.handCards = temp;
     }
 
     public void verifyFirstCity() {
@@ -196,6 +166,10 @@ public abstract class Player {
         }
     }
 
+    /* Getters, Setters, and Helpers */
+
+    // abilityUsed
+
     public boolean isAbilityUsed() {
         return abilityUsed;
     }
@@ -204,17 +178,7 @@ public abstract class Player {
         this.abilityUsed = abilityUsed;
     }
 
-    public void swapHandCards(Player other) {
-        ArrayList<DistrictCard> temp = handCards;
-        handCards = other.handCards;
-        other.handCards = temp;
-    }
-
-    public void redraw(DistrictCard card) {
-        handCards.remove(card);
-        handCards.add(app.drawCard());
-        app.discardCard(card);
-    }
+    // alive
 
     public boolean isAlive() {
         return alive;
@@ -222,5 +186,70 @@ public abstract class Player {
 
     public void setAlive(boolean alive) {
         this.alive = alive;
+    }
+
+    // builtCount
+
+    public int getBuiltCount() {
+        return builtCount;
+    }
+
+    public void setBuiltCount(int builtCount) {
+        this.builtCount = builtCount;
+    }
+
+    // characterCard
+
+    public CharacterCard getCharacterCard() {
+        return characterCard;
+    }
+
+    public void setCharacterCard(CharacterCard characterCard) {
+        this.characterCard = characterCard;
+    }
+
+    // cityCards
+
+    public ArrayList<DistrictCard> getCityCards() {
+        return cityCards;
+    }
+
+    // faceUpCharactersNames
+
+    public ArrayList<String> getFaceUpCharactersNames() {
+        return faceUpCharactersNames;
+    }
+
+    // firstCity
+
+    public void setFirstCity(boolean firstCity) {
+        this.firstCity = firstCity;
+    }
+
+    // goldTokens
+    public void addGoldTokens(int goldTokens) {
+        this.goldTokens += goldTokens;
+    }
+
+    public int getGoldTokens() {
+        return goldTokens;
+    }
+
+    public void setGoldTokens(int goldTokens) {
+        this.goldTokens = goldTokens;
+    }
+
+    // handCards
+    public void addCard(DistrictCard card) {
+        handCards.add(card);
+    }
+
+    public ArrayList<DistrictCard> getHandCards() {
+        return handCards;
+    }
+
+    // playerNum
+    public int getPlayerNum() {
+        return playerNum;
     }
 }

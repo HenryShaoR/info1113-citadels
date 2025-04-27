@@ -11,6 +11,8 @@ public class ComputerPlayer extends Player {
         super(app, playerNum);
     }
 
+    /* Abstract Methods Implementations */
+
     @Override
     public int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards) {
         ArrayList<String> availableCharacters = new ArrayList<>();
@@ -19,11 +21,11 @@ public class ComputerPlayer extends Player {
         }
 
         for (CharacterCard card : faceUpCards) {
-            faceUpCharactersNames.add(card.getName());
+            getFaceUpCharactersNames().add(card.getName());
         }
 
         // Select Bishop if the city is almost built.
-        if (cityCards.size() > Const.BISHOP_THRESHOLD) {
+        if (getCityCards().size() > Const.BISHOP_THRESHOLD) {
             for (int i = 0; i < availableCharacters.size(); i++) {
                 if (availableCharacters.get(i).equals("Bishop")) {
                     return i;
@@ -34,13 +36,13 @@ public class ComputerPlayer extends Player {
         // Slow down the other player's process if the current player is falling behind
         float meanGold = 0, sdGold = 0, meanCitySize = 0, sdCitySize = 0;
         for (Player player : app.getPlayers()) {
-            if (player.playerNum != playerNum) {
+            if (player.getPlayerNum() != getPlayerNum()) {
                 meanGold += player.getGoldTokens();
                 meanCitySize += player.getCityCards().size();
             }
         }
         for (Player player : app.getPlayers()) {
-            if (player.playerNum != playerNum) {
+            if (player.getPlayerNum() != getPlayerNum()) {
                 sdGold += (float) Math.pow(player.getGoldTokens() - meanGold, 2);
                 sdCitySize += (float) Math.pow(player.getCityCards().size() - meanCitySize, 2);
             }
@@ -156,28 +158,16 @@ public class ComputerPlayer extends Player {
         return rand.nextInt(availableCharacters.size());
     }
 
-    private DistrictCard chooseCard(DistrictCard card1, DistrictCard card2, String colour) {
-        if (card1.getColour().equals(colour) && !card2.getColour().equals(colour)) {
-            app.discardCard(card2);
-            return card1;
-        }
-        if (card2.getColour().equals(colour) && !card1.getColour().equals(colour)) {
-            app.discardCard(card1);
-            return card2;
-        }
-        return null;
-    }
-
     @Override
     public void gainResources() {
         // Collect coins if the gold tokens are fewer than the threshold
         if (getGoldTokens() < Const.RESOURCE_THRESHOLD_LOWER || (getGoldTokens() < Const.RESOURCE_THRESHOLD_UPPER && rand.nextBoolean())) {
             addGoldTokens(2);
-            println("Player %s collected 2 gold.", playerNum);
+            println("Player %s collected 2 gold.", getPlayerNum());
             return;
         }
 
-        println("Player %s collected a card.", playerNum);
+        println("Player %s collected a card.", getPlayerNum());
         DistrictCard card1 = app.drawCard();
         DistrictCard card2 = app.drawCard();
 
@@ -267,42 +257,42 @@ public class ComputerPlayer extends Player {
                 do {
                     target = rand.nextInt(8) + 1;
                     // Redraw if the character cannot be in any player's hand
-                } while (faceUpCharactersNames.contains(characterNames.get(target - 1)));
+                } while (getFaceUpCharactersNames().contains(characterNames.get(target - 1)));
                 break;
             case "Thief":
                 do {
                     target = rand.nextInt(7) + 2;
                     // Redraw if the character cannot be in any player's hand
-                } while (faceUpCharactersNames.contains(characterNames.get(target - 1)));
+                } while (getFaceUpCharactersNames().contains(characterNames.get(target - 1)));
                 break;
             case "King":
                 extraCoinsFromCard = gainExtraCoinsFromCard("yellow");
                 if (extraCoinsFromCard > 0) {
-                    println("Player %d collected %d gold from King action", playerNum, extraCoinsFromCard);
+                    println("Player %d collected %d gold from King action", getPlayerNum(), extraCoinsFromCard);
                     addGoldTokens(extraCoinsFromCard);
                 }
                 break;
             case "Bishop":
                 extraCoinsFromCard = gainExtraCoinsFromCard("blue");
                 if (extraCoinsFromCard > 0) {
-                    println("Player %d collected %d gold from Bishop action", playerNum, extraCoinsFromCard);
+                    println("Player %d collected %d gold from Bishop action", getPlayerNum(), extraCoinsFromCard);
                     addGoldTokens(extraCoinsFromCard);
                 }
                 break;
             case "Merchant":
                 extraCoinsFromCard = gainExtraCoinsFromCard("gold") + 1;
-                println("Player %d collected %d gold from Merchant action", playerNum, extraCoinsFromCard);
+                println("Player %d collected %d gold from Merchant action", getPlayerNum(), extraCoinsFromCard);
                 addGoldTokens(extraCoinsFromCard);
                 break;
             case "Architect":
                 addCard(app.drawCard());
                 addCard(app.drawCard());
-                println("Player %d drew 2 cards for Architect action", playerNum);
+                println("Player %d drew 2 cards for Architect action", getPlayerNum());
                 break;
             case "Warlord":
                 extraCoinsFromCard = gainExtraCoinsFromCard("red");
                 if (extraCoinsFromCard > 0) {
-                    println("Player %d collected %d gold from Warlord action", playerNum, extraCoinsFromCard);
+                    println("Player %d collected %d gold from Warlord action", getPlayerNum(), extraCoinsFromCard);
                     addGoldTokens(extraCoinsFromCard);
                 }
                 break;
@@ -344,15 +334,15 @@ public class ComputerPlayer extends Player {
                             target = player;
                         }
                     }
-                    if (target.playerNum != playerNum) {
-                        getCharacterCard().takeAction(this, "swap " + target.playerNum);
+                    if (target.getPlayerNum() != getPlayerNum()) {
+                        getCharacterCard().useAbility(this, "swap " + target.getPlayerNum());
                     }
                 } else if (!cardIndexToRedraw.isEmpty()) {
                     StringBuilder allCardsToRedraw = new StringBuilder();
                     for (int i : cardIndexToRedraw) {
                         allCardsToRedraw.append(" ").append(i + 1);
                     }
-                    getCharacterCard().takeAction(this, "redraw" + allCardsToRedraw);
+                    getCharacterCard().useAbility(this, "redraw" + allCardsToRedraw);
                 }
                 break;
             case "Warlord":
@@ -361,7 +351,7 @@ public class ComputerPlayer extends Player {
                 int maxBuilding = -1;
                 for (Player player : app.getPlayers()) {
                     // Skip the current player and the Bishop (unless assassinated)
-                    if (player.playerNum == playerNum || (player.getCharacterCard().getName().equalsIgnoreCase("Bishop") && player.isAlive())) {
+                    if (player.getPlayerNum() == getPlayerNum() || (player.getCharacterCard().getName().equalsIgnoreCase("Bishop") && player.isAlive())) {
                         continue;
                     }
                     int building = player.getCityCards().size();
@@ -390,7 +380,7 @@ public class ComputerPlayer extends Player {
                         maxCardValue = cardValue;
                     }
                 }
-                getCharacterCard().takeAction(this, "destroy " + target.playerNum + " " + (targetCardIndex + 1));
+                getCharacterCard().useAbility(this, "destroy " + target.getPlayerNum() + " " + (targetCardIndex + 1));
             default:
                 break;
         }
@@ -413,7 +403,7 @@ public class ComputerPlayer extends Player {
             }
             if (affordableBestCard != null && mostExpensiveCard != null) {
                 // Build if the player can afford the most expensive card, or the most expensive card is too unreachable
-                if (mostExpensiveCard.getCost() == affordableBestCard.getCost() || mostExpensiveCard.getCost() - affordableBestCard.getCost() > Const.BUILD_THRESHOLD ) {
+                if (mostExpensiveCard.getCost() == affordableBestCard.getCost() || mostExpensiveCard.getCost() - affordableBestCard.getCost() > Const.BUILD_THRESHOLD) {
                     build(Integer.toString(affordableCardNum));
                 }
             }
@@ -426,13 +416,27 @@ public class ComputerPlayer extends Player {
         if (card == null || card.getCost() > getGoldTokens()) {
             return false;
         }
-        handCards.remove(card);
-        cityCards.add(card);
-        println("Player %d built a %s in their city.", playerNum, card.toString());
+        getHandCards().remove(card);
+        getCityCards().add(card);
+        println("Player %d built a %s in their city.", getPlayerNum(), card.toString());
         setBuiltCount(getBuiltCount() + 1);
         addGoldTokens(-card.getCost());
 
         verifyFirstCity();
         return true;
+    }
+
+    /* Helpers */
+
+    private DistrictCard chooseCard(DistrictCard card1, DistrictCard card2, String colour) {
+        if (card1.getColour().equals(colour) && !card2.getColour().equals(colour)) {
+            app.discardCard(card2);
+            return card1;
+        }
+        if (card2.getColour().equals(colour) && !card1.getColour().equals(colour)) {
+            app.discardCard(card1);
+            return card2;
+        }
+        return null;
     }
 }

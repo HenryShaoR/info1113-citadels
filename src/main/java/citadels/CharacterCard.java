@@ -13,17 +13,15 @@ public class CharacterCard extends Card {
         this.rank = rank;
     }
 
+    /* Abstract Methods Implementations */
+
     @Override
     public String toString() {
-        return name + ": " + ability;
+        return getName() + ": " + getAbility();
     }
 
-    public int getRank() {
-        return rank;
-    }
-    
     @Override
-    public boolean takeAction(Player player, String param) {
+    public boolean useAbility(Player player, String param) {
         String[] decomposed = param.split(" ");
         int playerIndex;
         switch (player.getCharacterCard().getName()) {
@@ -88,6 +86,7 @@ public class CharacterCard extends Card {
                 }
                 if (!decomposed[0].equalsIgnoreCase("destroy")) {
                     println("Unknown action %s, type 'action' for help.", decomposed[0]);
+                    return false;
                 }
                 if (decomposed.length != 3) {
                     println("Wrong number of arguments. Expected %d, Got %d.", 4, decomposed.length + 1);
@@ -146,6 +145,8 @@ public class CharacterCard extends Card {
                 }
 
                 target.destroyCard(card);
+                player.addGoldTokens(-card.getCost() + 1);
+                player.setAbilityUsed(true);
                 println("Destroyed %s from Player %d's City", card.toString(), target.getPlayerNum());
 
                 return true;
@@ -153,5 +154,11 @@ public class CharacterCard extends Card {
                 println("Your character does not have any special ability that requires 'action' command.");
                 return false;
         }
+    }
+
+    /* Getters */
+
+    public int getRank() {
+        return rank;
     }
 }
