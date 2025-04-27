@@ -161,7 +161,7 @@ public class CharacterCard extends Card {
                     return false;
                 }
 
-                target.destroyCard(card);
+                target.destroyCard(card, true);
                 player.addGoldTokens(-card.getCost() + ((hasGreatWall) ? 0 : 1));
                 player.setAbilityUsed(true);
                 println("Destroyed %s from Player %d's City", card.toString(), target.getPlayerNum());

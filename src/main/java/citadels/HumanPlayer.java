@@ -61,16 +61,39 @@ public class HumanPlayer extends Player {
             return;
         }
 
-        DistrictCard card1 = app.drawCard();
-        DistrictCard card2 = app.drawCard();
+        boolean hasObservatory = false, hasLibrary = false;
+        for (DistrictCard card : getCityCards()) {
+            if (card.getName().equals("Observatory")) {
+                println("You drew 3 cards for Observatory action.", getPlayerNum());
+                hasObservatory = true;
+            }
+            if (card.getName().equals("Library")) {
+                println("You kept all cards drawn for Library action.", getPlayerNum());
+                hasLibrary = true;
+            }
+        }
+
+        ArrayList<DistrictCard> cards = new ArrayList<>();
+        for (int i = 0; i < ((hasObservatory) ? 3 : 2); i++) {
+            if (hasLibrary) {
+                addCard(app.drawCard());
+            } else {
+                cards.add(app.drawCard());
+            }
+        }
+
+        if (hasLibrary) {
+            return;
+        }
 
         int cardNum;
 
         while (true) {
             do {
                 println("Pick one of the following cards: 'collect card <option>'.");
-                println("1. %s, cost: %d", card1.toString(), card1.getCost());
-                println("2. %s, cost: %d", card2.toString(), card2.getCost());
+                for (int i = 0; i < cards.size(); i++) {
+                    println("%d. %s, cost: %d", i + 1, cards.get(i).toString(), cards.get(i).getCost());
+                }
                 result = app.runCmd(input("Which card do you want to collect?\n> "));
             } while (result.isExecuted());
 
@@ -82,7 +105,7 @@ public class HumanPlayer extends Player {
                 }
                 input = input.substring("collect card ".length());
                 cardNum = Integer.parseInt(input);
-                if (cardNum < 1 || cardNum > 2) {
+                if (cardNum < 1 || cardNum > cards.size()) {
                     throw new NumberFormatException();
                 }
                 break;
@@ -91,15 +114,12 @@ public class HumanPlayer extends Player {
             }
         }
 
-        if (cardNum == 1) {
-            app.discardCard(card2);
-            println("You chose card %s", card1.toString());
-            addCard(card1);
-        } else {
-            app.discardCard(card1);
-            println("You chose card %s", card2.toString());
-            addCard(card2);
+        DistrictCard kept = cards.remove(cardNum - 1);
+        for (DistrictCard card : cards) {
+            app.discardCard(card);
         }
+        println("You chose card %s", kept.toString());
+        addCard(kept);
     }
 
     @Override
@@ -129,7 +149,7 @@ public class HumanPlayer extends Player {
 
                 if (target == 0) {
                     target = -1;
-                    println("[WARN: Unspecified Output] You chose to not to kill anyone.");
+                    println("You chose to not to kill anyone.");
                 }
                 println("You chose to kill the %s.", characterNames.get(target - 1));
                 break;
@@ -153,7 +173,7 @@ public class HumanPlayer extends Player {
 
                 if (target == 0) {
                     target = -1;
-                    println("[WARN: Unspecified Output] You chose to not to steal from anyone.");
+                    println("You chose to not to steal from anyone.");
                 }
                 println("You chose to steal from the %s.", characterNames.get(target - 1));
                 break;

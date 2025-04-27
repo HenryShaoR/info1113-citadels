@@ -167,83 +167,61 @@ public class ComputerPlayer extends Player {
             return;
         }
 
-        println("Player %s collected a card.", getPlayerNum());
+        boolean hasObservatory = false, hasLibrary = false;
+        for (DistrictCard card : getCityCards()) {
+            if (card.getName().equals("Observatory")) {
+                println("Player %d drew 3 cards for Observatory action.", getPlayerNum());
+                hasObservatory = true;
+            }
+            if (card.getName().equals("Library")) {
+                println("Player %d kept all cards drawn for Library action.", getPlayerNum());
+                hasLibrary = true;
+            }
+        }
+
         DistrictCard card1 = app.drawCard();
         DistrictCard card2 = app.drawCard();
-
-        // Get the purple card if there are any
-        if (card1.getColour().equals("purple") && !card2.getColour().equals("purple")) {
-            app.discardCard(card2);
-            addCard(card1);
-            return;
-        }
-        if (card2.getColour().equals("purple") && !card1.getColour().equals("purple")) {
-            app.discardCard(card1);
-            addCard(card2);
-            return;
-        }
-
-        // Get the card that will earn more character bonus points
-        DistrictCard keptCard = null;
-        switch (getCharacterCard().getName()) {
-            case "King":
-                keptCard = chooseCard(card1, card2, "yellow");
-                break;
-            case "Bishop":
-                keptCard = chooseCard(card1, card2, "blue");
-                break;
-            case "Merchant":
-                keptCard = chooseCard(card1, card2, "gold");
-                break;
-            case "Architect":
-                keptCard = chooseCard(card1, card2, "red");
-                break;
-        }
-        if (keptCard != null) {
-            addCard(keptCard);
-            return;
-        }
-
-        // Choose the card so that "at least one district of each type"
-        Set<String> types = new HashSet<>();
-        ArrayList<DistrictCard> allCards = new ArrayList<>();
-        allCards.addAll(getCityCards());
-        allCards.addAll(getHandCards());
-        for (DistrictCard card : allCards) {
-            types.add(card.getColour());
-        }
-
-        if (types.contains(card1.getColour()) && !types.contains(card2.getColour())) {
-            app.discardCard(card2);
-            addCard(card1);
-            return;
-        }
-        if (types.contains(card2.getColour()) && !types.contains(card1.getColour())) {
-            app.discardCard(card1);
-            addCard(card2);
-            return;
-        }
-
-        // Break tie by selecting the least-costing card
-        if (card1.getCost() != card2.getCost()) {
-            if (card1.getCost() < card2.getCost()) {
-                app.discardCard(card2);
+        if (hasObservatory) {
+            DistrictCard card3 = app.drawCard();
+            if (hasLibrary) {
                 addCard(card1);
-            } else {
-                app.discardCard(card1);
                 addCard(card2);
+                addCard(card3);
+                return;
             }
-            return;
+            DistrictCard kept;
+
+            if (keepCard1(card1, card2)) {
+                kept = card1;
+                app.discardCard(card2);
+            } else {
+                kept = card2;
+                app.discardCard(card1);
+            }
+
+            if (keepCard1(card3, kept)) {
+                addCard(card3);
+                app.discardCard(kept);
+            } else {
+                addCard(kept);
+                app.discardCard(card3);
+            }
+        } else {
+            if (hasLibrary) {
+                addCard(card1);
+                addCard(card2);
+                return;
+            }
+            if (keepCard1(card1, card2)) {
+                addCard(card1);
+                app.discardCard(card2);
+            } else {
+                addCard(card2);
+                app.discardCard(card1);
+            }
         }
 
-        // Break tie by random selection.
-        if (rand.nextBoolean()) {
-            app.discardCard(card2);
-            addCard(card1);
-        } else {
-            app.discardCard(card1);
-            addCard(card2);
-        }
+        println("Player %s collected a card.", getPlayerNum());
     }
 
     @Override
@@ -431,15 +409,67 @@ public class ComputerPlayer extends Player {
 
     /* Helpers */
 
-    private DistrictCard chooseCard(DistrictCard card1, DistrictCard card2, String colour) {
+    private boolean keepCard1(DistrictCard card1, DistrictCard card2) {
+        // Get the purple card if there are any
+        if (card1.getColour().equals("purple") && !card2.getColour().equals("purple")) {
+            return true;
+        }
+        if (card2.getColour().equals("purple") && !card1.getColour().equals("purple")) {
+            return false;
+        }
+
+        // Get the card that will earn more character bonus points
+        int keptCard = 0;
+        switch (getCharacterCard().getName()) {
+            case "King":
+                keptCard = chooseCard(card1, card2, "yellow");
+                break;
+            case "Bishop":
+                keptCard = chooseCard(card1, card2, "blue");
+                break;
+            case "Merchant":
+                keptCard = chooseCard(card1, card2, "gold");
+                break;
+            case "Architect":
+                keptCard = chooseCard(card1, card2, "red");
+                break;
+        }
+        if (keptCard != 0) {
+            return keptCard == 1;
+        }
+
+        // Choose the card so that "at least one district of each type"
+        Set<String> types = new HashSet<>();
+        ArrayList<DistrictCard> allCards = new ArrayList<>();
+        allCards.addAll(getCityCards());
+        allCards.addAll(getHandCards());
+        for (DistrictCard card : allCards) {
+            types.add(card.getColour());
+        }
+
+        if (types.contains(card1.getColour()) && !types.contains(card2.getColour())) {
+            return true;
+        }
+        if (types.contains(card2.getColour()) && !types.contains(card1.getColour())) {
+            return false;
+        }
+
+        // Break tie by selecting the least-costing card
+        if (card1.getCost() != card2.getCost()) {
+            return card1.getCost() < card2.getCost();
+        }
+
+        // Break tie by random selection.
+        return rand.nextBoolean();
+    }
+
+    private int chooseCard(DistrictCard card1, DistrictCard card2, String colour) {
         if (card1.getColour().equals(colour) && !card2.getColour().equals(colour)) {
-            app.discardCard(card2);
-            return card1;
+            return 1;
         }
         if (card2.getColour().equals(colour) && !card1.getColour().equals(colour)) {
-            app.discardCard(card1);
-            return card2;
+            return 2;
         }
-        return null;
+        return 0;
     }
 }

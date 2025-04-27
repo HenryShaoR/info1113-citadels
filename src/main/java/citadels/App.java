@@ -5,10 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.Random;
+import java.util.*;
 
 import static citadels.Util.*;
 
@@ -19,11 +16,12 @@ public class App {
     private final LinkedList<CharacterCard> characters = new LinkedList<>();
     private final ArrayList<String> characterNames = new ArrayList<>();
     private final ArrayList<DistrictCard> allDistrictCards = new ArrayList<>();
-    private final ArrayList<DistrictCard> destroyed = new ArrayList<>();
+    private final Stack<DistrictCard> destroyed = new Stack<>();
     private boolean debug = false;
     private int playerNum;
     private int characterNum = 0;
     private int crowedPlayer;
+    private int endCondition = 8;
     private Player currentPlayer;
     private CharacterCard currentCharacter;
     private boolean executable = false;
@@ -53,7 +51,7 @@ public class App {
 
     /* Input Processing */
 
-    public RunCmdReturn runCmd(String input, boolean defaultHelp) {
+    public RunCmdReturn runCmd(String input, boolean enableHelp) {
         ArrayList<DistrictCard> cards;
         boolean executed = true;
 
@@ -92,10 +90,12 @@ public class App {
                 }
                 break;
             case "help":
-                defaultHelp = true;
+                enableHelp = true;
             default:
                 String param;
                 int target = 1;
+                String originalInput = input;
+                input = input.toLowerCase();
                 if (input.startsWith("citadel") || input.startsWith("list") || input.startsWith("city")) {
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
@@ -188,6 +188,40 @@ public class App {
                     break;
                 }
 
+                if (input.startsWith("card") && !input.equals("cards")) {
+                    if (!executable) {
+                        println("You cannot perform purple card special abilities outside your turn.");
+                        executed = false;
+                        break;
+                    }
+                    if (input.contains(" ")) {
+                        String[] splitInput = input.split(" ", 3);
+                        String cardName = splitInput[1].replace("_", " ");
+                        param = "";
+                        if (splitInput.length == 3) {
+                            param = splitInput[2];
+                        }
+                        DistrictCard targetCard = null;
+                        for (DistrictCard card : currentPlayer.getCityCards()) {
+                            if (card.getName().equalsIgnoreCase(cardName)) {
+                                targetCard = card;
+                                break;
+                            }
+                        }
+                        if (targetCard == null) {
+                            println("Cannot find the card %s, because either the card name does not exists or you have not built it yet.", cardName);
+                            executed = false;
+                            break;
+                        }
+                        executed = targetCard.useAbility(currentPlayer, param);
+                    } else {
+                        println("Please specify a card to use its special ability.");
+                        println("Use 'card <purple_card_name (use underscore to replace space)> help' or 'card <purple card name> ?' to see how to perform the character's special ability.");
+                        executed = false;
+                    }
+                    break;
+                }
+
                 if (input.startsWith("save")) {
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
@@ -216,7 +250,7 @@ public class App {
                     break;
                 }
 
-                if (defaultHelp) {
+                if (enableHelp) {
                     println("Available commands:");
                     println("info : show information about a character or building");
                     println("t : processes turns");
@@ -227,6 +261,7 @@ public class App {
                     println("build <place in hand> : Builds a building into your city");
                     println("action : Gives info about your special action and how to perform it");
                     println("end : Ends your turn");
+                    println("card <purple_card_name (use underscore to replace space)>: Use your built purple card's special ability");
                 } else {
                     executed = false;
                 }
@@ -568,7 +603,7 @@ public class App {
         CSP();
         TP();
         for (Player player : players) {
-            if (player.getCityCards().size() >= 8) {
+            if (player.getCityCards().size() >= endCondition) {
                 return;
             }
         }
@@ -578,8 +613,16 @@ public class App {
 
     /* Getters, Setters, and Helpers */
 
+    public LinkedList<DistrictCard> getCardDeck() {
+        return districts;
+    }
+
     public void addDestroyed(DistrictCard card) {
-        destroyed.add(card);
+        destroyed.push(card);
+    }
+
+    public DistrictCard recoverLastDestroyed() {
+        return destroyed.pop();
     }
 
     public boolean isDestroyed(DistrictCard card) {
@@ -597,5 +640,9 @@ public class App {
 
     public ArrayList<Player> getPlayers() {
         return players;
+    }
+
+    public void setEndCondition(int endCondition) {
+        this.endCondition = endCondition;
     }
 }

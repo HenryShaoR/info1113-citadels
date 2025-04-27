@@ -72,6 +72,45 @@ public abstract class Player {
             println("You cannot afford to build this building.");
             return false;
         }
+
+        // Quarry special ability
+        boolean hasQuarry = false;
+        for (DistrictCard cityCard : getCityCards()) {
+            if (cityCard.getName().equals("Quarry")) {
+                hasQuarry = true;
+                break;
+            }
+        }
+
+        boolean alreadyBuilt = false;
+        for (DistrictCard cityCard : getCityCards()) {
+            if (cityCard.getName().equals(card.getName())) {
+                if (hasQuarry) {
+                    alreadyBuilt = true;
+                    break;
+                }
+                println("You cannot build duplicated districts.");
+                return false;
+            }
+        }
+
+        if (alreadyBuilt) {
+            ArrayList<String> builtDistrictsNames = new ArrayList<>();
+            boolean duplicationExists = false;
+            for (DistrictCard cityCard : getCityCards()) {
+                if (builtDistrictsNames.contains(cityCard.getName())) {
+                    duplicationExists = true;
+                    break;
+                }
+                builtDistrictsNames.add(cityCard.getName());
+            }
+
+            if (duplicationExists) {
+                println("You cannot use Quarry's special ability when there are duplicated districts already in the city.");
+                return false;
+            }
+        }
+
         getHandCards().remove(card);
         getCityCards().add(card);
         println("Built %s", card.toString());
@@ -105,6 +144,14 @@ public abstract class Player {
         }
         println(divider);
         printRow("Total costs to build the city", score);
+        // Museum ability
+        for (DistrictCard card : cityCards) {
+            if (card.getCardCountUnderMuseum() > 0) {
+                printRow("Ability of " + card.getName(), card.getCardCountUnderMuseum());
+                score += card.getCardCountUnderMuseum();
+            }
+        }
+
         for (DistrictCard card : cityCards) {
             // Score any extra points from your unique districts.
             switch (card.getName()) {
@@ -177,8 +224,15 @@ public abstract class Player {
         return score;
     }
 
-    public void destroyCard(DistrictCard card) {
-        app.addDestroyed(card);
+    public void destroyCard(DistrictCard card, boolean putback) {
+        if (card.getName().equals("Bell Tower") && card.isAbilityUsed()) {
+            println("Bell Tower is destroyed. Reverting the game end condition to 8 districts in a city");
+            app.setEndCondition(8);
+            card.setAbilityUsed(false);
+        }
+        if (putback) {
+            app.addDestroyed(card);
+        }
         cityCards.remove(card);
     }
 

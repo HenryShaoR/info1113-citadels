@@ -1,12 +1,17 @@
 package citadels;
 
+import java.util.Collections;
+import java.util.LinkedList;
 import java.util.Random;
 
+import static citadels.Util.input;
 import static citadels.Util.println;
 
 public class DistrictCard extends Card {
     private final String colour;
     private final int cost;
+    private boolean abilityUsed = false;
+    private int cardCountUnderMuseum = 0;
 
     public DistrictCard(App app, String[] args) {
         super(app, args[0], (args.length == 5) ? args[4] : "(This district has no special ability.)");
@@ -23,7 +28,14 @@ public class DistrictCard extends Card {
 
     @Override
     public boolean useAbility(Player player, String param) {
-        boolean executed = false;
+        int cardNum, playerNum;
+        DistrictCard targetCard;
+        Player targetPlayer;
+
+        if (abilityUsed) {
+            println("You cannot use the special ability of %s again.", getName());
+            return false;
+        }
 
         switch (getName()) {
             case "Haunted City":
@@ -33,50 +45,197 @@ public class DistrictCard extends Card {
             case "Map Room":
             case "Wishing Well":
                 println("The special ability will automatically apply at the end of the game");
-                break;
+                return false;
             case "Laboratory":
-                break;
+                if (param.equalsIgnoreCase("help") || param.equals("?")) {
+                    println("Use 'card %s <card number>' to use the special ability of %s.", getName(), getName());
+                    println(getAbility());
+                    return true;
+                }
+                try {
+                    cardNum = Integer.parseInt(param);
+                    if (cardNum < 1 || cardNum > player.getHandCards().size()) {
+                        throw new NumberFormatException();
+                    }
+                } catch (NumberFormatException e) {
+                    println("Invalid card number. Expected a number between 1 and %d, Got %s.", player.getHandCards().size(), param);
+                    return false;
+                }
+                DistrictCard removed = player.getHandCards().remove(cardNum - 1);
+                app.discardCard(removed);
+                player.addGoldTokens(1);
+                abilityUsed = true;
+                println("Player %d used %s's special ability: discarded 1 card to exchange 1 gold token.", player.getPlayerNum(), getName());
+                return true;
             case "Smithy":
-                break;
+                if (param.equalsIgnoreCase("help") || param.equals("?")) {
+                    println("Use 'card %s' to use the special ability of %s.", getName(), getName());
+                    println(getAbility());
+                    return true;
+                }
+                if (player.getGoldTokens() < 2) {
+                    println("You don't have enough gold tokens to use %s's special ability. Needs 2, you have %d.", getName(), player.getGoldTokens());
+                    return false;
+                }
+                player.addGoldTokens(-2);
+                for (int i = 0; i < 3; i++) {
+                    player.getHandCards().add(app.drawCard());
+                }
+                println("Player %d used %s's special ability: exchanged 2 gold tokens for 3 cards.", player.getPlayerNum(), getName());
+                abilityUsed = true;
+                return true;
             case "Observatory":
-                break;
-            case "Graveyard":
-                break;
             case "Library":
-                break;
+                println("The special ability will automatically apply when you draw cards.");
+                return false;
+            case "Graveyard":
+                if (param.equalsIgnoreCase("help") || param.equals("?")) {
+                    println("Use 'card %s' to use the special ability of %s.", getName(), getName());
+                    println(getAbility());
+                    return true;
+                }
+                if (player.getCharacterCard().getName().equals("Warlord")) {
+                    println("You cannot use %s's special ability when you are the Warlord.", getName());
+                    return false;
+                }
+                if (player.getGoldTokens() < 1) {
+                    println("You don't have enough gold tokens to use %s's special ability. Needs 1, you have %d.", getName(), player.getGoldTokens());
+                    return false;
+                }
+                DistrictCard recoveredCard = app.recoverLastDestroyed();
+                if (recoveredCard == null) {
+                    println("Warlord hasn't destroyed any districts yet. Fail to execute the special ability.");
+                    return false;
+                }
+                player.addGoldTokens(-1);
+                player.addCard(recoveredCard);
+                println("Player %d used %s's special ability: use 1 gold token to take the destroyed district.", player.getPlayerNum(), getName());
+                abilityUsed = true;
+                return true;
             case "Great Wall":
                 println("The special ability will automatically apply when the Warlord tries to destroy your city.");
-                break;
+                return false;
             case "Lighthouse":
-                break;
+                if (param.equalsIgnoreCase("help") || param.equals("?")) {
+                    println("Use 'card %s' to use the special ability of %s.", getName(), getName());
+                    println(getAbility());
+                    return true;
+                }
+                LinkedList<DistrictCard>  cards = app.getCardDeck();
+                for (int i = 0; i < cards.size(); i++) {
+                    println("%d. %s, cost: %d", i + 1, cards.get(i).toString(), cards.get(i).getCost());
+                }
+                while (true) {
+                    String input = input("Choose a card to draw [1, %d]:\n> ", cards.size());
+                    try {
+                        cardNum = Integer.parseInt(input);
+                        if (cardNum < 1 || cardNum > cards.size()) {
+                            throw new NumberFormatException();
+                        }
+                        break;
+                    } catch (NumberFormatException e) {
+                        // Handled on the next line
+                    }
+                    println("Invalid card number. Expected a number between 1 and %d, Got %s.", cards.size(), input);
+                }
+                player.addCard(cards.remove(cardNum - 1));
+                Collections.shuffle(cards);
+                println("Player %d used %s's special ability: take 1 card from the deck and shuffle the remaining cards.", player.getPlayerNum(), getName());
+                abilityUsed = true;
+                return true;
             case "Armory":
-                break;
+                if (param.equalsIgnoreCase("help") || param.equals("?")) {
+                    println("Use 'card %s <player number> <card number>' to use the special ability of %s.", getName(), getName());
+                    println(getAbility());
+                    return true;
+                }
+                String[] params = param.split(" ");
+                if (params.length != 2) {
+                    println("Incorrect parameters count. Expect 4, Got %d", params.length + 2);
+                    return false;
+                }
+                try {
+                    playerNum = Integer.parseInt(params[0]);
+                    if (playerNum < 1 || playerNum > app.getPlayers().size()) {
+                        throw new NumberFormatException();
+                    }
+                    if (playerNum == player.getPlayerNum()) {
+                        println("You cannot destroy your own city.");
+                        return false;
+                    }
+                    targetPlayer = app.getPlayers().get(playerNum - 1);
+                } catch (NumberFormatException e) {
+                    println("Invalid player number input. Expect [1, %d], Got %d", app.getPlayers().size(), params[0]);
+                    return false;
+                }
+
+                try {
+                    cardNum = Integer.parseInt(params[1]);
+                    if (cardNum < 1 || cardNum > targetPlayer.getCityCards().size()) {
+                        throw new NumberFormatException();
+                    }
+                    targetCard = targetPlayer.getCityCards().get(cardNum - 1);
+                } catch (NumberFormatException e) {
+                    println("Invalid card number input. Expect [1, %d], Got %d", targetPlayer.getCityCards().size(), params[1]);
+                    return false;
+                }
+                targetPlayer.destroyCard(targetCard, false);
+                player.destroyCard(this, false);
+                println("Player %d used %s's special ability: destroyed Armory to destroy Player %d's %s card in their city.", player.getPlayerNum(), getName(), playerNum, targetCard.getName());
+                abilityUsed = true;
+                return true;
             case "Museum":
-                break;
+                if (param.equalsIgnoreCase("help") || param.equals("?")) {
+                    println("Use 'card %s <card number>' to use the special ability of %s.", getName(), getName());
+                    println(getAbility());
+                    return true;
+                }
+                try {
+                    cardNum = Integer.parseInt(param);
+                    if (cardNum < 1 || cardNum > player.getHandCards().size()) {
+                        throw new NumberFormatException();
+                    }
+                    targetCard = player.getHandCards().get(cardNum - 1);
+                } catch (NumberFormatException e) {
+                    println("Invalid player number input. Expect [1, %d], Got %d", app.getPlayers().size(), param);
+                    return false;
+                }
+                cardCountUnderMuseum++;
+                player.destroyCard(targetCard, false);
+                println("Player %d used %s's special ability: place one district card from the hand face down under the museum.", player.getPlayerNum(), getName());
+                return true;
             case "Quarry":
-                break;
+                println("The special ability will automatically apply when you build a duplicate city.");
+                return false;
             case "Poor House":
                 println("The special ability will automatically apply when you have no gold at the end of your turn.");
-                break;
+                return false;
             case "Bell Tower":
-                break;
+                if (param.equalsIgnoreCase("help") || param.equals("?")) {
+                    println("Use 'card %s' to use the special ability of %s.", getName(), getName());
+                    println(getAbility());
+                    return true;
+                }
+                app.setEndCondition(7);
+                println("Player %d used %s's special ability: the game will end when the first player reaches 7 cards.", player.getPlayerNum(), getName());
+                abilityUsed = true;
+                return true;
             case "Factory":
                 println("The special ability will automatically apply when you build another purple district.");
-                break;
+                return false;
             case "Park":
-                println("The special ability will automatically apply when you have no cards at the end of your turn.");
-                break;
+                println("The special ability will automatically apply when you have no cards in your hand at the end of your turn.");
+                return false;
             case "Hospital":
                 println("The special ability will automatically apply when you are assassinated.");
-                break;
+                return false;
             case "Throne Room":
                 println("The special ability will automatically apply when the Crown switches players.");
-                break;
+                return false;
             default:
                 println("The %s Card %s does not have any special ability.", getColour(), getName());
                 return false;
         }
-        return executed;
     }
 
     /* Getters and Helpers */
@@ -102,5 +261,17 @@ public class DistrictCard extends Card {
         } else {
             return new Random().nextBoolean();
         }
+    }
+
+    public int getCardCountUnderMuseum() {
+        return cardCountUnderMuseum;
+    }
+
+    public boolean isAbilityUsed() {
+        return abilityUsed;
+    }
+
+    public void setAbilityUsed(boolean abilityUsed) {
+        this.abilityUsed = abilityUsed;
     }
 }
