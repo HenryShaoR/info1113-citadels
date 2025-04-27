@@ -127,7 +127,7 @@ public class HumanPlayer extends Player {
 
                 if (target == 0) {
                     target = -1;
-                    println("[WARN: Unspecified Output] You chose to not to kill anyone.");
+                    println("You chose to not to kill anyone.");
                 }
                 println("You chose to kill the %s.", characterNames.get(target - 1));
                 break;
@@ -151,7 +151,7 @@ public class HumanPlayer extends Player {
 
                 if (target == 0) {
                     target = -1;
-                    println("[WARN: Unspecified Output] You chose to not to steal from anyone.");
+                    println("You chose to not to steal from anyone.");
                 }
                 println("You chose to steal from the %s.", characterNames.get(target - 1));
                 break;

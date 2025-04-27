@@ -177,7 +177,7 @@ public class ComputerPlayer extends Player {
             return;
         }
 
-        println("[WARN: Unspecified Output] Player %s collected a card.", playerNum);
+        println("Player %s collected a card.", playerNum);
         DistrictCard card1 = app.drawCard();
         DistrictCard card2 = app.drawCard();
 
@@ -260,7 +260,6 @@ public class ComputerPlayer extends Player {
     public int useAbility(ArrayList<String> characterNames) {
         int target = -1;
         int extraCoinsFromCard;
-        ArrayList<Player> players = app.getPlayers();
         switch (getCharacterCard().getName()) {
             // Since the player does not know the character cards of other players, they cannot steal from/kill
             // any given target. Thus, randomly steal/kill someone
@@ -346,14 +345,14 @@ public class ComputerPlayer extends Player {
                         }
                     }
                     if (target.playerNum != playerNum) {
-                        takeAction("swap " + target.playerNum);
+                        getCharacterCard().takeAction(this, "swap " + target.playerNum);
                     }
                 } else if (!cardIndexToRedraw.isEmpty()) {
                     StringBuilder allCardsToRedraw = new StringBuilder();
                     for (int i : cardIndexToRedraw) {
                         allCardsToRedraw.append(" ").append(i + 1);
                     }
-                    takeAction("redraw" + allCardsToRedraw);
+                    getCharacterCard().takeAction(this, "redraw" + allCardsToRedraw);
                 }
                 break;
             case "Warlord":
@@ -391,7 +390,7 @@ public class ComputerPlayer extends Player {
                         maxCardValue = cardValue;
                     }
                 }
-                takeAction("destroy " + target.playerNum + " " + (targetCardIndex + 1));
+                getCharacterCard().takeAction(this, "destroy " + target.playerNum + " " + (targetCardIndex + 1));
             default:
                 break;
         }

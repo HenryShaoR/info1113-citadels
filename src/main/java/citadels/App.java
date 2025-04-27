@@ -19,6 +19,7 @@ public class App {
     private final LinkedList<CharacterCard> characters = new LinkedList<>();
     private final ArrayList<String> characterNames = new ArrayList<>();
     private final ArrayList<DistrictCard> allDistrictCards = new ArrayList<>();
+    private final ArrayList<DistrictCard> destroyed = new ArrayList<>();
     private boolean debug = false;
     private int playerNum;
     private int characterNum = 0;
@@ -60,8 +61,15 @@ public class App {
     }
 
     public void discardCard(DistrictCard card) {
-//        randInsert(districts, card);
         districts.add(card);
+    }
+
+    public void addDestroyed(DistrictCard card) {
+        destroyed.add(card);
+    }
+
+    public boolean isDestroyed(DistrictCard card) {
+        return destroyed.contains(card);
     }
 
     public RunCmdReturn runCmd(String input, boolean defaultHelp) {
@@ -99,7 +107,7 @@ public class App {
                 if (debug) {
                     println("Enabled debug mode. You can now see all player’s hands.");
                 } else {
-                    println("[WARN: Unspecified Output] Disabled debug mode. You cannot see any player’s hands.");
+                    println("Disabled debug mode. You cannot see any player’s hands.");
                 }
                 break;
             case "help":
@@ -157,7 +165,7 @@ public class App {
                     }
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
-                        executed = currentPlayer.takeAction(param);
+                        executed = currentPlayer.getCharacterCard().takeAction(currentPlayer, param);
                     } else {
                         switch (currentCharacter.getName()) {
                             case "Assassin":
@@ -263,8 +271,8 @@ public class App {
                     String[] data = line.split("\t");
                     int quantity = Integer.parseInt(data[1]);
                     for (int i = 0; i < quantity; i++) {
-                        districts.add(new DistrictCard(data));
-                        allDistrictCards.add(new DistrictCard(data));
+                        districts.add(new DistrictCard(this, data));
+                        allDistrictCards.add(new DistrictCard(this, data));
                     }
                 }
             }
@@ -281,7 +289,7 @@ public class App {
                 int i = 0;
                 while ((line = reader.readLine()) != null) {
                     String[] data = line.split("\t");
-                    characters.add(new CharacterCard(data[0], data[1], ++i));
+                    characters.add(new CharacterCard(this, data[0], data[1], ++i));
                     characterNames.add(data[0]);
                     characterNum++;
                 }
@@ -510,7 +518,7 @@ public class App {
     private void findWinner() {
         int winner = -1, maxScore = -1;
         for (int i = 0; i < playerNum; i++) {
-            int score = players.get(i).calculateScore(i);
+            int score = players.get(i).calculateScore();
             if (score > maxScore || (score == maxScore && players.get(i).getCharacterCard().getRank() > players.get(winner).getCharacterCard().getRank())) {
                 winner = i;
                 maxScore = score;
