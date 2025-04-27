@@ -25,7 +25,7 @@ public class App {
     private int crowedPlayer;
     private Player currentPlayer;
     private CharacterCard currentCharacter;
-    private String currentPhase = "Selection";
+    private boolean executable = false;
 
 
     public App() {
@@ -150,8 +150,10 @@ public class App {
                 }
 
                 if (input.startsWith("action")) {
-                    if (currentPhase.equals("selection")) {
-                        println("You cannot perform actions in Character Selection Phase.");
+                    if (!executable) {
+                        println("You cannot perform actions outside your turn.");
+                        executed = false;
+                        break;
                     }
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
@@ -166,7 +168,7 @@ public class App {
                             case "Magician":
                                 println("You can use:");
                                 println("1. 'action swap <player number>'  to swap their hand with the given player.");
-                                println("2. 'action  redraw <id1,id2,id3,…>' to choose to discard the given number of district cards from their hand and redraw them from the deck, where id1, id2 etc are the positions of the cards in your hand.");
+                                println("2. 'action  redraw <id1,id2,id3,...>' to choose to discard the given number of district cards from their hand and redraw them from the deck, where id1, id2 etc are the positions of the cards in your hand.");
                                 break;
                             case "Warlord":
                                 println("You can use:");
@@ -182,8 +184,10 @@ public class App {
                 }
 
                 if (input.startsWith("build")) {
-                    if (currentPhase.equals("selection")) {
-                        println("You cannot build in Character Selection Phase.");
+                    if (!executable) {
+                        println("You cannot build outside your turn.");
+                        executed = false;
+                        break;
                     }
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
@@ -339,7 +343,6 @@ public class App {
      * Character Selection Phase
      */
     private void CSP() {
-        currentPhase = "selection";
         println("================================");
         println("SELECTION PHASE");
         println("================================");
@@ -416,7 +419,6 @@ public class App {
      * Turn Phase
      */
     private void TP() {
-        currentPhase = "turn";
         println("Character choosing is over, action round will now begin.");
         println("================================");
         println("TURN PHASE");
@@ -462,6 +464,7 @@ public class App {
 
                     // If it is the human player
                     if (j == 0) {
+                        executable = true;
                         println("\nYour turn.");
                     }
 
@@ -480,6 +483,8 @@ public class App {
 
                     // Prompt for more user inputs
                     currentPlayer.moreActions();
+
+                    executable = false;
 
                     // Debug statements
                     if (j != 0 && debug) {
