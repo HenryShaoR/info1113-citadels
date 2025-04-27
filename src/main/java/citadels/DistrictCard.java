@@ -1,6 +1,6 @@
 package citadels;
 
-import java.util.HashMap;
+import java.util.Random;
 
 public class DistrictCard extends Card {
     private final String name;
@@ -40,13 +40,18 @@ public class DistrictCard extends Card {
     }
 
     public boolean betterColourThan(DistrictCard other) {
-        HashMap<String, Integer> colourMap = new HashMap<>();
-         colourMap.put("red", 0);
-         colourMap.put("yellow", 1);
-         colourMap.put("green", 2);
-         colourMap.put("blue", 3);
-         colourMap.put("purple", 4);
-         return colourMap.get(colour) > colourMap.get(other.colour);
+        if (colour.equals("purple")) {
+            if (other.colour.equals("purple")) {
+                return new Random().nextBoolean();
+            } else {
+                return true;
+            }
+        }
+        if (other.colour.equals("purple")) {
+            return false;
+        } else {
+            return new Random().nextBoolean();
+        }
     }
 
     public boolean isDestroyed() {

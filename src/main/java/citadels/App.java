@@ -151,7 +151,7 @@ public class App {
                 if (input.startsWith("action")) {
                     if (input.contains(" ")) {
                         param = input.split(" ", 2)[1];
-                        executed = currentPlayer.useAbility(param);
+                        executed = currentPlayer.takeAction(param);
                     } else {
                         switch (currentCharacter.getName()) {
                             case "Assassin":
@@ -305,8 +305,9 @@ public class App {
 
         println("Adding characters...");
         crowedPlayer = rand.nextInt(playerNum);
-        players.add(new HumanPlayer(this));
-        for (int i = 1; i < playerNum; i++) {
+//        players.add(new HumanPlayer(this));
+//        for (int i = 1; i < playerNum; i++) {
+        for (int i = 0; i < playerNum; i++) {
             players.add(new ComputerPlayer(this, i + 1));
         }
 

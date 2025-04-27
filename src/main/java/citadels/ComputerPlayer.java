@@ -211,53 +211,82 @@ public class ComputerPlayer extends Player {
     }
 
     @Override
-    public boolean useAbility(String param) {String[] decomposed = param.split(" ");
-        int playerIndex;
+    public void moreActions() {
+        // Special abilities
         switch (getCharacterCard().getName()) {
             case "Magician":
-                if (decomposed[0].equalsIgnoreCase("swap")) {
-                    playerIndex = Integer.parseInt(decomposed[1]) - 1;
-                    swapHandCards(app.getPlayers().get(playerIndex));
-                    setAbilityUsed(true);
-                    return true;
+                ArrayList<Integer> cardIndexToRedraw = new ArrayList<>();
+                for (int i = 0; i < getHandCards().size(); i++) {
+                    DistrictCard card = getHandCards().get(i);
+                    if (card.getCost() < Const.REDRAW_THRESHOLD && !card.getColour().equals("purple")) {
+                        cardIndexToRedraw.add(i);
+                    }
                 }
-
-                Set<DistrictCard> cardsToRedraw = new HashSet<>();
-                for (int i = 1; i < decomposed.length; i++) {
-                    int cardIndex;
-                    cardIndex = Integer.parseInt(decomposed[1]) - 1;
-                    cardsToRedraw.add(getHandCards().get(cardIndex));
+                // Swap with others if most of the cards are bad
+                if ((float) cardIndexToRedraw.size() / getHandCards().size() > Const.SWAP_THRESHOLD) {
+                    // Swap with the player has the most-valued city
+                    Player target = app.getPlayers().get(0);
+                    int maxValue = -1;
+                    for (Player player : app.getPlayers()) {
+                        int value = 0;
+                        for (DistrictCard card : player.getCityCards()) {
+                            value += card.getCost();
+                        }
+                        // Find the player with the most-valued city,
+                        // Break tie by gold count and random
+                        if (value > maxValue ||
+                                (value == maxValue && player.getGoldTokens() > target.getGoldTokens() ||
+                                        (value == maxValue && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean()))) {
+                            maxValue = value;
+                            target = player;
+                        }
+                    }
+                    if (target.playerNum != playerNum) {
+                        takeAction("action swap " + target.playerNum);
+                    }
+                } else if (!cardIndexToRedraw.isEmpty()) {
+                    StringBuilder allCardsToRedraw = new StringBuilder();
+                    for (int i : cardIndexToRedraw) {
+                        allCardsToRedraw.append(" ").append(i + 1);
+                    }
+                    takeAction("action redraw" + allCardsToRedraw);
                 }
-                for (DistrictCard card : cardsToRedraw) {
-                    handCards.remove(card);
-                    handCards.add(app.drawCard());
-                    app.discardCard(card);
-                }
-                setAbilityUsed(true);
-                return true;
+                break;
             case "Warlord":
-                Player target;
-                playerIndex = Integer.parseInt(decomposed[1]) - 1;
-                target = app.getPlayers().get(playerIndex);
-
-                int cardIndex;
-                DistrictCard card;
-
-                cardIndex = Integer.parseInt(decomposed[2]) - 1;
-                card = target.getCityCards().get(cardIndex);
-                
-                card.setDestroyed(true);
-                println("Destroyed %s", card.toString());
-
-                return true;
+                // Destroy the most-valued building in the city built by the player with the most city
+                Player target = app.getPlayers().get(0);
+                int maxBuilding = -1;
+                for (Player player : app.getPlayers()) {
+                    // Skip the current player and the merchant (unless assassinated)
+                    if (player.playerNum == playerNum || (player.getCharacterCard().getName().equalsIgnoreCase("Merchant") && player.isAlive())) {
+                        continue;
+                    }
+                    int building = player.getCityCards().size();
+                    if (building > maxBuilding ||
+                            (building == maxBuilding && player.getGoldTokens() > target.getGoldTokens()) ||
+                            (building == maxBuilding && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean())) {
+                        target = player;
+                        maxBuilding = building;
+                    }
+                }
+                int targetCardIndex = 0, maxCardValue = -1;
+                for (int i = 0; i < target.getCityCards().size(); i++) {
+                    DistrictCard card = target.getCityCards().get(i);
+                    int cardValue = card.getCost();
+                    if (card.getAbility().contains("worth 8 points")) {
+                        cardValue = 8;
+                    }
+                    if (cardValue > maxCardValue || (cardValue == maxCardValue && card.betterColourThan(target.getCityCards().get(targetCardIndex)))) {
+                        targetCardIndex = i;
+                        maxCardValue = cardValue;
+                    }
+                }
+                takeAction("action destroy " + target.playerNum + " " + (targetCardIndex + 1));
             default:
-                println("Your character does not have any special ability that requires 'action' command.");
-                return false;
+                break;
         }
-    }
 
-    @Override
-    public void moreActions() {
+        // Build actions
         for (int i = 0; i < ((getCharacterCard().getName().equals("Architect")) ? 3 : 1); i++) {
             DistrictCard affordableBestCard = null;
             DistrictCard mostExpensiveCard = null;
@@ -275,7 +304,7 @@ public class ComputerPlayer extends Player {
             }
             if (affordableBestCard != null && mostExpensiveCard != null) {
                 // Build if the player can afford the most expensive card, or the most expensive card is too unreachable
-                if (mostExpensiveCard.getCost() != affordableBestCard.getCost() || mostExpensiveCard.getCost() - affordableBestCard.getCost() > Const.BUILD_THRESHOLD ) {
+                if (mostExpensiveCard.getCost() == affordableBestCard.getCost() || mostExpensiveCard.getCost() - affordableBestCard.getCost() > Const.BUILD_THRESHOLD ) {
                     build(Integer.toString(affordableCardNum));
                 }
             }
