@@ -390,7 +390,7 @@ public class App implements GameObject{
             file.write(game.toString());
             println("\nSuccessfully saved to '%s'.\n\n\n", filename);
         } catch (IOException e) {
-            println("\nCannot save to '%s'. Check if the filename is valid and if you have the permission to access the file.\n", filename);
+            println("\nCannot save to '%s'. Check if the filename is valid and if you have the permission to access the file.\n\n\n", filename);
         }
     }
 
@@ -402,7 +402,7 @@ public class App implements GameObject{
             }
             loadJSON(loadJSONObject(file));
         } catch (FileNotFoundException e) {
-            println("\nCannot load '%s'. File not found\n", filename);
+            println("\nCannot load '%s'. File not found\n\n\n", filename);
             return;
         }
 
