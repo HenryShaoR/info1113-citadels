@@ -210,13 +210,14 @@ public class App {
                         }
                         if (targetCard == null) {
                             println("Cannot find the card %s, because either the card name does not exists or you have not built it yet.", cardName);
+                            println("Tip: replace spaces in your card name with underscores (_).");
                             executed = false;
                             break;
                         }
                         executed = targetCard.useAbility(currentPlayer, param);
                     } else {
                         println("Please specify a card to use its special ability.");
-                        println("Use 'card <purple_card_name (use underscore to replace space)> help' or 'card <purple card name> ?' to see how to perform the character's special ability.");
+                        println("Use 'card <purple_card_name> help' or 'card <purple_card_name> ?' to see how to perform the character's special ability.");
                         executed = false;
                     }
                     break;
@@ -251,17 +252,20 @@ public class App {
                 }
 
                 if (enableHelp) {
+                    println("\n\n====================================================================================");
                     println("Available commands:");
-                    println("info : show information about a character or building");
-                    println("t : processes turns");
-                    println("all : shows all current game info");
+                    println("t          : processes turn");
+                    println("end        : Ends your turn");
+                    println("cls        : clear the screen");
+                    println("hand       : shows cards in hand");
+                    println("gold [p]   : shows gold of a player");
+                    println("all        : shows all current game info");
                     println("citadel/list/city : shows districts built by a player");
-                    println("hand : shows cards in hand");
-                    println("gold [p] : shows gold of a player");
                     println("build <place in hand> : Builds a building into your city");
-                    println("action : Gives info about your special action and how to perform it");
-                    println("end : Ends your turn");
-                    println("card <purple_card_name (use underscore to replace space)>: Use your built purple card's special ability");
+                    println("info       : show information about a character or building");
+                    println("action     : Gives info about your special action and how to perform it");
+                    println("card <purple_card_name> {parameters}: Use your built purple card's special ability");
+                    println("====================================================================================\n\n");
                 } else {
                     executed = false;
                 }
