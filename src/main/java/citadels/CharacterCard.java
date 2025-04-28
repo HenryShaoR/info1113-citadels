@@ -1,12 +1,14 @@
 package citadels;
 
+import processing.data.JSONObject;
+
 import java.util.HashSet;
 import java.util.Set;
 
 import static citadels.Util.println;
 
 public class CharacterCard extends Card {
-    private final int rank;
+    private int rank;
 
     public CharacterCard(App app, String name, String ability, int rank) {
         super(app, name, ability);
@@ -171,6 +173,31 @@ public class CharacterCard extends Card {
                 println("Your character does not have any special ability that requires 'action' command.");
                 return false;
         }
+    }
+
+    @Override
+    public void loadJSON(JSONObject obj) {
+        setAbility(obj.getString("ability"));
+        setName(obj.getString("name"));
+
+        rank = obj.getInt("rank");
+    }
+
+    @Override
+    public JSONObject exportJSON() {
+        JSONObject card = new JSONObject();
+
+        card.setString("name", getName());
+        card.setString("ability", getAbility());
+
+        card.setInt("rank", rank);
+
+        return card;
+    }
+
+    @Override
+    public CharacterCard generateStub() {
+        return new CharacterCard(app, "", "", 0);
     }
 
     /* Getters */

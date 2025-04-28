@@ -1,19 +1,21 @@
 package citadels;
 
 
+import processing.data.JSONObject;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Set;
 
-import static citadels.Util.println;
+import static citadels.Util.*;
 
-public abstract class Player {
+public abstract class Player implements GameObject{
     protected final App app;
-    private final ArrayList<DistrictCard> cityCards = new ArrayList<>();
     private final int playerNum;
-    private final ArrayList<String> faceUpCharactersNames = new ArrayList<>();
+    private final ArrayList<DistrictCard> cityCards = new ArrayList<>();
     private ArrayList<DistrictCard> handCards = new ArrayList<>();
+    private ArrayList<String> faceUpCharactersNames = new ArrayList<>();
     private CharacterCard characterCard;
     private int goldTokens = 0;
     private int builtCount = 0;
@@ -41,6 +43,49 @@ public abstract class Player {
      * @return -1 is the player did not use the ability, otherwise return the target player number.
      */
     public abstract int useAbility(ArrayList<String> characterNames);
+
+    /* Object Saver and Loader */
+
+    @Override
+    public void loadJSON(JSONObject obj) {
+        loadJSONArray(obj.getJSONArray("cityCards"), cityCards, app.getStubDistrictCard());
+        loadJSONArray(obj.getJSONArray("handCards"), handCards, app.getStubDistrictCard());
+        faceUpCharactersNames = arrayParse(obj.getString("faceUpCharactersNames"));
+
+        JSONObject character = obj.getJSONObject("characterCard");
+        if (character != null) {
+            characterCard = app.getCharacters().get(character.getInt("rank") - 1);
+        }
+
+        goldTokens = obj.getInt("goldTokens");
+        builtCount = obj.getInt("builtCount");
+        abilityUsed = obj.getBoolean("abilityUsed");
+        firstCity = obj.getBoolean("firstCity");
+        alive = obj.getBoolean("alive");
+    }
+
+    @Override
+    public JSONObject exportJSON() {
+        JSONObject player = new JSONObject();
+
+        player.setInt("playerNum", playerNum);
+
+        player.setJSONArray("cityCards", toJSONArray(cityCards));
+        player.setJSONArray("handCards", toJSONArray(handCards));
+        player.setString("faceUpCharactersNames", arrayStringify(faceUpCharactersNames));
+
+        if (characterCard != null) {
+            player.setJSONObject("characterCard", characterCard.exportJSON());
+        }
+
+        player.setInt("goldTokens", goldTokens);
+        player.setInt("builtCount", builtCount);
+        player.setBoolean("abilityUsed", abilityUsed);
+        player.setBoolean("firstCity", firstCity);
+        player.setBoolean("alive", alive);
+
+        return player;
+    }
 
     /* Core Methods */
 
@@ -336,6 +381,10 @@ public abstract class Player {
 
     public ArrayList<String> getFaceUpCharactersNames() {
         return faceUpCharactersNames;
+    }
+
+    public void setFaceUpCharactersNames(ArrayList<String> faceUpCharactersNames) {
+        this.faceUpCharactersNames = faceUpCharactersNames;
     }
 
     // firstCity

@@ -1,9 +1,9 @@
 package citadels;
 
-abstract public class Card {
+abstract public class Card implements GameObject{
     protected final App app;
-    private final String name;
-    private final String ability;
+    private String ability;
+    private String name;
 
     public Card(App app, String name, String ability) {
         this.app = app;
@@ -22,12 +22,21 @@ abstract public class Card {
      */
     abstract public boolean useAbility(Player player, String param);
 
-    /* Getters */
+    /* Getters and Setters*/
+
+    public String getAbility() {
+        return ability;
+    }
+
+    public void setAbility(String ability) {
+        this.ability = ability;
+    }
+
     public String getName() {
         return name;
     }
 
-    public String getAbility() {
-        return ability;
+    public void setName(String name) {
+        this.name = name;
     }
 }

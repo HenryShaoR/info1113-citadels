@@ -1,30 +1,41 @@
 package citadels;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import processing.data.*;
+
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static citadels.Util.*;
+import static processing.core.PApplet.loadJSONObject;
 
-public class App {
+public class App implements GameObject{
     private final Random rand = new Random();
-    private final ArrayList<Player> players = new ArrayList<>();
-    private final LinkedList<DistrictCard> districts = new LinkedList<>();
-    private final LinkedList<CharacterCard> characters = new LinkedList<>();
     private final ArrayList<String> characterNames = new ArrayList<>();
-    private final ArrayList<DistrictCard> allDistrictCards = new ArrayList<>();
+    private final ArrayList<DistrictCard> districts = new ArrayList<>();
+    private final LinkedList<CharacterCard> characters = new LinkedList<>();
+    private final LinkedList<DistrictCard> deck = new LinkedList<>();
+    private final ArrayList<Player> players = new ArrayList<>();
     private final Stack<DistrictCard> destroyed = new Stack<>();
+    private final CharacterCard stubCharacterCard = new CharacterCard(this, "", "", 0);
+    private final DistrictCard stubDistrictCard = new DistrictCard(this, new String[]{"", "", "", "0"});
+    private final ComputerPlayer stubComputerPlayer = new ComputerPlayer(this, 0);
+    private LinkedList<CharacterCard> remainingCharacterCards = new LinkedList<>();
+    private ArrayList<CharacterCard> faceUpCards = new ArrayList<>();
     private boolean debug = false;
+    private boolean executable = false;
+    private boolean abilityUsed = false;
+    private boolean resourceCollected = false;
+    private int startingIndex = 0;
     private int playerNum;
     private int characterNum = 0;
     private int crowedPlayer;
     private int endCondition = 8;
+    private String currentPhase = "init";
     private Player currentPlayer;
     private CharacterCard currentCharacter;
-    private boolean executable = false;
+    private CharacterCard faceDownCard;
+
 
 
     public App() {
@@ -94,7 +105,6 @@ public class App {
             default:
                 String param;
                 int target = 1;
-                String originalInput = input;
                 input = input.toLowerCase();
                 if (input.startsWith("citadel") || input.startsWith("list") || input.startsWith("city")) {
                     if (input.contains(" ")) {
@@ -127,7 +137,7 @@ public class App {
 
                     ArrayList<Card> allCards = new ArrayList<>();
                     allCards.addAll(characters);
-                    allCards.addAll(allDistrictCards);
+                    allCards.addAll(districts);
 
                     for (Card card : allCards) {
                         if (card.getName().equalsIgnoreCase(param)) {
@@ -232,7 +242,8 @@ public class App {
                     if (!param.endsWith(".json")) {
                         param += ".json";
                     }
-                    println("Saving to %s...", param);
+                    println("Saving to '%s'...", param);
+                    save(param);
                     break;
                 }
 
@@ -247,6 +258,7 @@ public class App {
                         param += ".json";
                     }
                     println("Loading from %s...", param);
+                    load(param);
                     break;
                 }
 
@@ -274,6 +286,148 @@ public class App {
         return runCmd(input, false);
     }
 
+    /* Game Saver and Loader */
+
+    @Override
+    public void loadJSON(JSONObject obj) {
+        if (players.isEmpty()) {
+            players.add(new HumanPlayer(this));
+        }
+
+        loadJSONArray(obj.getJSONArray("characters"), characters, stubCharacterCard);
+        loadJSONArray(obj.getJSONArray("deck"), deck, stubDistrictCard);
+        loadJSONArray(obj.getJSONArray("players"), players, stubComputerPlayer);
+        loadJSONArray(obj.getJSONArray("destroyed"), destroyed, stubDistrictCard);
+        loadJSONArray(obj.getJSONArray("remainingCharacterCards"), remainingCharacterCards, stubCharacterCard);
+        loadJSONArray(obj.getJSONArray("faceUpCards"), faceUpCards, stubCharacterCard);
+
+        debug = obj.getBoolean("debug");
+        executable = obj.getBoolean("executable");
+        abilityUsed = obj.getBoolean("abilityUsed");
+        resourceCollected = obj.getBoolean("resourceCollected");
+        startingIndex = obj.getInt("startingIndex");
+        playerNum = obj.getInt("playerNum");
+        crowedPlayer = obj.getInt("crowedPlayer");
+        endCondition = obj.getInt("endCondition");
+
+        currentPhase = obj.getString("currentPhase");
+
+        JSONObject currentPlayer = obj.getJSONObject("currentPlayer");
+        JSONObject currentCharacter = obj.getJSONObject("currentCharacter");
+        JSONObject faceDownCard = obj.getJSONObject("faceDownCard");
+
+        if (currentPlayer != null) {
+            int currentPlayerNum = currentPlayer.getInt("playerNum");
+            for (Player player : players) {
+                if (player.getPlayerNum() == currentPlayerNum) {
+                    this.currentPlayer = player;
+                }
+            }
+        }
+
+        if (currentCharacter != null) {
+            int currentCharacterRank = currentCharacter.getInt("rank");
+            for (CharacterCard card : characters) {
+                if (card.getRank() == currentCharacterRank) {
+                    this.currentCharacter = card;
+                }
+            }
+        }
+
+        if (faceDownCard != null) {
+            int faceDownCardNum = faceDownCard.getInt("playerNum");
+            for (CharacterCard card : characters) {
+                if (card.getRank() == faceDownCardNum) {
+                    this.faceDownCard = card;
+                }
+            }
+        }
+    }
+
+    @Override
+    public JSONObject exportJSON() {
+        JSONObject game = new JSONObject();
+
+        game.setJSONArray("characters", toJSONArray(characters));
+        game.setJSONArray("deck", toJSONArray(deck));
+        game.setJSONArray("players", toJSONArray(players));
+        game.setJSONArray("destroyed", toJSONArray(destroyed));
+        game.setJSONArray("remainingCharacterCards", toJSONArray(remainingCharacterCards));
+        game.setJSONArray("faceUpCards", toJSONArray(faceUpCards));
+
+        game.setBoolean("debug", debug);
+        game.setBoolean("executable", executable);
+        game.setBoolean("abilityUsed", abilityUsed);
+        game.setBoolean("resourceCollected", resourceCollected);
+        game.setInt("startingIndex", startingIndex);
+        game.setInt("playerNum", playerNum);
+        game.setInt("crowedPlayer", crowedPlayer);
+        game.setInt("endCondition", endCondition);
+
+        game.setString("currentPhase", currentPhase);
+
+        if (currentPlayer != null) {
+            game.setJSONObject("currentPlayer", currentPlayer.exportJSON());
+        }
+        if (currentCharacter != null) {
+            game.setJSONObject("currentCharacter", currentCharacter.exportJSON());
+        }
+        if (faceDownCard != null) {
+            game.setJSONObject("currentCharacter", faceDownCard.exportJSON());
+        }
+
+        return game;
+    }
+
+    private void save(String filename) {
+        JSONObject game = exportJSON();
+
+        try (FileWriter file = new FileWriter(filename)) {
+            file.write(game.toString());
+            println("Successfully saved to '%s'.", filename);
+        } catch (IOException e) {
+            println("Cannot save to '%s'", filename);
+            e.printStackTrace(System.err);
+        }
+    }
+
+    private void load(String filename) {
+        loadJSON(loadJSONObject(new File(filename)));
+        println("Game loaded from '%s'.", filename);
+
+        // Move to the correct stage of the game
+        switch (currentPhase) {
+            case "init":
+                if (playerNum == 0) {
+                    while (true) {
+                        try {
+                            initialize();
+                            break;
+                        } catch (IndexOutOfBoundsException e) {
+                            println("Fail to Run Command. Game is not Initialised Yet.");
+                        }
+                    }
+                }
+                // Skip the init if the game has initialised but hasn't proceeded to the CSP yet.
+            case "selection":
+                CSP();
+            case "turn":
+                TP();
+                for (Player player : players) {
+                    if (player.getCityCards().size() >= endCondition) {
+                        return;
+                    }
+                }
+                println("Everyone is done, new round!");
+                newRound();
+        }
+    }
+
+    @Override
+    public App generateStub() {
+        throw new RuntimeException("Cannot generate stub for App");
+    }
+
     /* Initialisation Methods */
 
     private void readFiles() throws RuntimeException {
@@ -287,8 +441,8 @@ public class App {
                     String[] data = line.split("\t");
                     int quantity = Integer.parseInt(data[1]);
                     for (int i = 0; i < quantity; i++) {
+                        deck.add(new DistrictCard(this, data));
                         districts.add(new DistrictCard(this, data));
-                        allDistrictCards.add(new DistrictCard(this, data));
                     }
                 }
             }
@@ -336,7 +490,7 @@ public class App {
         } while (true);
 
         println("Shuffling deck...");
-        Collections.shuffle(districts);
+        Collections.shuffle(deck);
 
         println("Adding characters...");
         crowedPlayer = rand.nextInt(playerNum);
@@ -350,7 +504,7 @@ public class App {
         for (Player player : players) {
             player.addGoldTokens(2);
             for (int i = 0; i < 4; i++) {
-                player.addCard(districts.poll());
+                player.addCard(deck.poll());
             }
         }
 
@@ -361,6 +515,8 @@ public class App {
         do {
             input = runCmd(input("Press t to process turns\n> "), true).getInput();
         } while (!input.equals("t"));
+        // set the starting index for the selection phase
+        startingIndex = crowedPlayer;
     }
 
     /* Gameplay Methods */
@@ -372,44 +528,45 @@ public class App {
         println("================================");
         println("SELECTION PHASE");
         println("================================");
-        int faceUpCount = Math.max(0, 6 - playerNum);
-        CharacterCard faceDownCard;
-        ArrayList<CharacterCard> faceUpCards;
-        LinkedList<CharacterCard> remainingCards;
-        while (true) {
-            remainingCards = new LinkedList<>(characters);
-            Collections.shuffle(remainingCards);
-            // Discard a card facing down
-            faceDownCard = remainingCards.poll();
-            println("A mystery character was removed.");
-            // Discard cards facing up
-            faceUpCards = new ArrayList<>();
-            boolean removedKing = false;
-            for (int i = 0; i < faceUpCount; i++) {
-                CharacterCard faceUpCard = remainingCards.poll();
-                assert faceUpCard != null;
-                println("%s was removed.", faceUpCard.getName());
-                // Cannot discard king
-                if (faceUpCard.getName().equals("King")) {
-                    println("The King cannot be visibly removed, trying again..");
-                    removedKing = true;
+        // Only shuffle if it is not directly from loading another game
+        if (!currentPhase.equals("selection")) {
+            int faceUpCount = Math.max(0, 6 - playerNum);
+            while (true) {
+                remainingCharacterCards = new LinkedList<>(characters);
+                Collections.shuffle(remainingCharacterCards);
+                // Discard a card facing down
+                faceDownCard = remainingCharacterCards.poll();
+                println("A mystery character was removed.");
+                // Discard cards facing up
+                faceUpCards = new ArrayList<>();
+                boolean removedKing = false;
+                for (int i = 0; i < faceUpCount; i++) {
+                    CharacterCard faceUpCard = remainingCharacterCards.poll();
+                    assert faceUpCard != null;
+                    println("%s was removed.", faceUpCard.getName());
+                    // Cannot discard king
+                    if (faceUpCard.getName().equals("King")) {
+                        println("The King cannot be visibly removed, trying again..");
+                        removedKing = true;
+                        break;
+                    }
+                    // Move the cards into the facing up pile
+                    faceUpCards.add(faceUpCard);
+                }
+                // Print a new line to separate each attempt
+                print("\n");
+                if (!removedKing) {
                     break;
                 }
-                // Move the cards into the facing up pile
-                faceUpCards.add(faceUpCard);
             }
-            // Print a new line to separate each attempt
-            print("\n");
-            if (!removedKing) {
-                break;
-            }
+            currentPhase = "selection";
         }
         // Begin to select the character one by one, starting from the crowned player
-        int currentPlayer = crowedPlayer;
+        int currentPlayer = startingIndex;
         do {
             // Handle the 7th player
-            if (remainingCards.size() == 1) {
-                remainingCards.add(faceDownCard);
+            if (remainingCharacterCards.size() == 1) {
+                remainingCharacterCards.add(faceDownCard);
                 faceDownCard = null;
             }
 
@@ -419,11 +576,11 @@ public class App {
             players.get(currentPlayer).setAlive(true);
 
             // Choose a character
-            final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCards, faceUpCards);
-            players.get(currentPlayer).setCharacterCard(remainingCards.get(chosenCardIndex));
+            final int chosenCardIndex = players.get(currentPlayer).chooseCharacterCard(remainingCharacterCards, faceUpCards);
+            players.get(currentPlayer).setCharacterCard(remainingCharacterCards.get(chosenCardIndex));
 
             // Prepare to move to the next player
-            remainingCards.remove(chosenCardIndex);
+            remainingCharacterCards.remove(chosenCardIndex);
             RunCmdReturn result = runCmd(input("Player %d chose a character.\n> ", currentPlayer + 1));
 
             // Prompt for moving to the next player
@@ -437,14 +594,17 @@ public class App {
             }
 
             // Move to the next player
-            currentPlayer = (currentPlayer + 1) % playerNum;
+            startingIndex = currentPlayer = (currentPlayer + 1) % playerNum;
         } while (currentPlayer != crowedPlayer);
+        // Reset the starting index to prepare for the turn phase
+        startingIndex = 0;
     }
 
     /**
      * Turn Phase
      */
     private void TP() {
+        currentPhase = "turn";
         println("Character choosing is over, action round will now begin.");
         println("================================");
         println("TURN PHASE");
@@ -453,7 +613,7 @@ public class App {
         for (int i = 0; i < characterNum; i++) {
             actions.add(new ArrayList<>());
         }
-        for (int i = 0; i < characterNum; i++) {
+        for (int i = startingIndex; i < characterNum; i++, startingIndex++) {
             currentCharacter = characters.get(i);
             println("%d: %s", i + 1, characters.get(i).getName());
             boolean playerFound = false;
@@ -526,17 +686,23 @@ public class App {
                     }
 
                     // Use special ability
-                    int targetNum = currentPlayer.useAbility(characterNames);
-
-                    // Handle the special ability
-                    if (targetNum != -1 && currentCharacter.getName().equals("Assassin")) {
-                        actions.get(targetNum - 1).add("assassinated");
-                    } else if (targetNum != -1 && currentCharacter.getName().equals("Thief")) {
-                        actions.get(targetNum - 1).add("stolen");
+                    if (!abilityUsed) {
+                        int targetNum;
+                        targetNum = currentPlayer.useAbility(characterNames);
+                        // Handle the special ability
+                        if (targetNum != -1 && currentCharacter.getName().equals("Assassin")) {
+                            actions.get(targetNum - 1).add("assassinated");
+                        } else if (targetNum != -1 && currentCharacter.getName().equals("Thief")) {
+                            actions.get(targetNum - 1).add("stolen");
+                        }
+                        abilityUsed = true;
                     }
 
                     // Gain resources
-                    currentPlayer.gainResources();
+                    if (!resourceCollected) {
+                        currentPlayer.gainResources();
+                        resourceCollected = true;
+                    }
 
                     // Prompt for more user inputs
                     currentPlayer.moreActions();
@@ -564,7 +730,7 @@ public class App {
                         }
                     }
 
-                    executable = false;
+                    resourceCollected = abilityUsed = executable = false;
 
                     // Debug statements
                     if (j != 0 && debug) {
@@ -585,6 +751,8 @@ public class App {
             }
             print("\n");
         }
+        // Reset the starting index to prepare for the selection phase
+        startingIndex = crowedPlayer;
     }
 
     private void findWinner() {
@@ -614,7 +782,11 @@ public class App {
     /* Getters, Setters, and Helpers */
 
     public LinkedList<DistrictCard> getCardDeck() {
-        return districts;
+        return deck;
+    }
+
+    public LinkedList<CharacterCard> getCharacters() {
+        return characters;
     }
 
     public void addDestroyed(DistrictCard card) {
@@ -630,12 +802,12 @@ public class App {
     }
 
     public void discardCard(DistrictCard card) {
-        districts.add(card);
+        deck.add(card);
     }
 
     public DistrictCard drawCard() {
         // TODO: no more cards case.
-        return districts.poll();
+        return deck.poll();
     }
 
     public ArrayList<Player> getPlayers() {
@@ -644,5 +816,9 @@ public class App {
 
     public void setEndCondition(int endCondition) {
         this.endCondition = endCondition;
+    }
+
+    public DistrictCard getStubDistrictCard() {
+        return stubDistrictCard;
     }
 }
