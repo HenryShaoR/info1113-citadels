@@ -67,13 +67,13 @@ public class CharacterCard extends Card {
                 for (int i = 1; i < decomposed.length; i++) {
                     int cardIndex;
                     try {
-                        cardIndex = Integer.parseInt(decomposed[1]) - 1;
+                        cardIndex = Integer.parseInt(decomposed[i]) - 1;
                         if (cardIndex < 0 || cardIndex >= player.getHandCards().size()) {
                             throw new NumberFormatException();
                         }
                         cardsToRedraw.add(player.getHandCards().get(cardIndex));
                     } catch (NumberFormatException e) {
-                        println("Invalid card ID. Expected a number between 1 and %d, Got %s.", player.getHandCards().size(), decomposed[i]);
+                        println("Invalid card ID. Expected a number between 1 and %d, Got %s at Position %d.", player.getHandCards().size(), decomposed[i], i);
                         return false;
                     }
                 }

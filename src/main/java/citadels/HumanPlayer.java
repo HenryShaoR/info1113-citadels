@@ -50,16 +50,6 @@ public class HumanPlayer extends Player {
     public void gainResources() {
         String input;
         RunCmdReturn result;
-        do {
-            input = app.runCmd(input("\nCollect 2 gold or draw two cards and pick one [golds/cards]:\n> ")).getInput();
-        } while (!input.equalsIgnoreCase("golds") && !input.equalsIgnoreCase("cards"));
-
-        // input option modified to "golds" to distinguish between the "gold" command
-        if (input.equalsIgnoreCase("golds")) {
-            addGoldTokens(2);
-            println("Player 1 received 2 gold.");
-            return;
-        }
 
         boolean hasObservatory = false, hasLibrary = false;
         for (DistrictCard card : getCityCards()) {
@@ -71,6 +61,17 @@ public class HumanPlayer extends Player {
                 println("You kept all cards drawn for Library action.", getPlayerNum());
                 hasLibrary = true;
             }
+        }
+
+        do {
+            input = app.runCmd(input("Collect 2 gold or draw %d cards and %s [golds/cards]:\n> ", hasObservatory? 3 : 2, hasLibrary? "keep all" : "pick one")).getInput();
+        } while (!input.equalsIgnoreCase("golds") && !input.equalsIgnoreCase("cards"));
+
+        // input option modified to "golds" to distinguish between the "gold" command
+        if (input.equalsIgnoreCase("golds")) {
+            addGoldTokens(2);
+            println("Player 1 received 2 gold.");
+            return;
         }
 
         ArrayList<DistrictCard> cards = new ArrayList<>();
