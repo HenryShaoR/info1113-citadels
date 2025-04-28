@@ -69,6 +69,14 @@ public class App implements GameObject {
             case "t":
             case "end":
                 break;
+            case "cls":
+                for (int i = 0; i < 100; i++) {
+                    println("");
+                }
+                break;
+            case "exit":
+            case "quit":
+                System.exit(0);
             case "hand":
                 println("You have %d gold. Cards in hand:", players.get(0).getGoldTokens());
                 cards = players.get(0).getHandCards();
@@ -266,14 +274,14 @@ public class App implements GameObject {
                     println("\n\n====================================================================================");
                     println("Available commands:");
                     println("t          : processes turn");
-                    println("end        : Ends your turn");
+                    println("end        : ends your turn");
                     println("cls        : clear the screen");
                     println("hand       : shows cards in hand");
                     println("gold [p]   : shows gold of a player");
                     println("all        : shows all current game info");
                     println("citadel/list/city : shows districts built by a player");
                     println("build <place in hand> : Builds a building into your city");
-                    println("info       : show information about a character or building");
+                    println("exit/quit  : leave the game; all unsaved progress will be lost");
                     println("action     : Gives info about your special action and how to perform it");
                     println("card <purple_card_name> {parameters}: Use your built purple card's special ability");
                     println("====================================================================================\n\n");
