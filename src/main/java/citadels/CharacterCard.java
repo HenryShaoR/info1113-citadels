@@ -176,14 +176,6 @@ public class CharacterCard extends Card {
     }
 
     @Override
-    public void loadJSON(JSONObject obj) {
-        setAbility(obj.getString("ability"));
-        setName(obj.getString("name"));
-
-        rank = obj.getInt("rank");
-    }
-
-    @Override
     public JSONObject exportJSON() {
         JSONObject card = new JSONObject();
 
@@ -193,6 +185,14 @@ public class CharacterCard extends Card {
         card.setInt("rank", rank);
 
         return card;
+    }
+
+    @Override
+    public void loadJSON(JSONObject obj) {
+        setAbility(obj.getString("ability"));
+        setName(obj.getString("name"));
+
+        rank = obj.getInt("rank");
     }
 
     @Override

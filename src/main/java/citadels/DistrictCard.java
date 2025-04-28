@@ -242,17 +242,6 @@ public class DistrictCard extends Card {
     }
 
     @Override
-    public void loadJSON(JSONObject obj) {
-        setAbility(obj.getString("ability"));
-        setName(obj.getString("name"));
-
-        colour = obj.getString("colour");
-        cost = obj.getInt("cost");
-        cardCountUnderMuseum = obj.getInt("cardCountUnderMuseum");
-        abilityUsed = obj.getBoolean("abilityUsed");
-    }
-
-    @Override
     public JSONObject exportJSON() {
         JSONObject card = new JSONObject();
 
@@ -265,6 +254,17 @@ public class DistrictCard extends Card {
         card.setBoolean("abilityUsed", abilityUsed);
 
         return card;
+    }
+
+    @Override
+    public void loadJSON(JSONObject obj) {
+        setAbility(obj.getString("ability"));
+        setName(obj.getString("name"));
+
+        colour = obj.getString("colour");
+        cost = obj.getInt("cost");
+        cardCountUnderMuseum = obj.getInt("cardCountUnderMuseum");
+        abilityUsed = obj.getBoolean("abilityUsed");
     }
 
     @Override

@@ -47,27 +47,6 @@ public abstract class Player implements GameObject {
     /* Object Saver and Loader */
 
     @Override
-    public void loadJSON(JSONObject obj) {
-        loadJSONArray(obj.getJSONArray("cityCards"), cityCards, app.getStubDistrictCard());
-        loadJSONArray(obj.getJSONArray("handCards"), handCards, app.getStubDistrictCard());
-        faceUpCharactersNames = arrayParse(obj.getString("faceUpCharactersNames"));
-
-        JSONObject character = obj.getJSONObject("characterCard");
-        if (character != null) {
-            characterCard = app.getCharacters().get(character.getInt("rank") - 1);
-        } else {
-            characterCard = null;
-        }
-
-        playerNum = obj.getInt("playerNum");
-        goldTokens = obj.getInt("goldTokens");
-        builtCount = obj.getInt("builtCount");
-        abilityUsed = obj.getBoolean("abilityUsed");
-        firstCity = obj.getBoolean("firstCity");
-        alive = obj.getBoolean("alive");
-    }
-
-    @Override
     public JSONObject exportJSON() {
         JSONObject player = new JSONObject();
 
@@ -89,6 +68,27 @@ public abstract class Player implements GameObject {
         player.setBoolean("alive", alive);
 
         return player;
+    }
+
+    @Override
+    public void loadJSON(JSONObject obj) {
+        loadJSONArray(obj.getJSONArray("cityCards"), cityCards, app.getStubDistrictCard());
+        loadJSONArray(obj.getJSONArray("handCards"), handCards, app.getStubDistrictCard());
+        faceUpCharactersNames = arrayParse(obj.getString("faceUpCharactersNames"));
+
+        JSONObject character = obj.getJSONObject("characterCard");
+        if (character != null) {
+            characterCard = app.getCharacters().get(character.getInt("rank") - 1);
+        } else {
+            characterCard = null;
+        }
+
+        playerNum = obj.getInt("playerNum");
+        goldTokens = obj.getInt("goldTokens");
+        builtCount = obj.getInt("builtCount");
+        abilityUsed = obj.getBoolean("abilityUsed");
+        firstCity = obj.getBoolean("firstCity");
+        alive = obj.getBoolean("alive");
     }
 
     /* Core Methods */

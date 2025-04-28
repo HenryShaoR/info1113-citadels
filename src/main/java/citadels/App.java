@@ -291,6 +291,96 @@ public class App implements GameObject {
 
     /* Game Saver and Loader */
 
+    private void save(String filename) {
+        JSONObject game = exportJSON();
+
+        try (FileWriter file = new FileWriter(filename)) {
+            file.write(game.toString());
+            println("\nSuccessfully saved to '%s'.\n\n\n", filename);
+        } catch (IOException e) {
+            println("\nCannot save to '%s'. Check if the filename is valid and if you have the permission to access the file.\n\n\n", filename);
+        }
+    }
+
+    private void load(String filename) {
+        try {
+            File file = new File(filename);
+            if (!file.exists()) {
+                throw new FileNotFoundException(filename);
+            }
+            loadJSON(loadJSONObject(file));
+        } catch (FileNotFoundException e) {
+            println("\nCannot load '%s'. File not found\n\n\n", filename);
+            return;
+        }
+
+        println("\nGame loaded from '%s'.\n\n\n", filename);
+
+        // Move to the correct stage of the game
+        switch (currentPhase) {
+            case "init":
+                if (playerNum == 0) {
+                    while (true) {
+                        try {
+                            initialize();
+                            break;
+                        } catch (IndexOutOfBoundsException e) {
+                            println("Fail to Run Command. Game is not Initialised Yet.");
+                        }
+                    }
+                }
+                // Skip the init if the game has initialised but hasn't proceeded to the CSP yet.
+            case "selection":
+                CSP();
+            case "turn":
+                TP();
+                for (Player player : players) {
+                    if (player.getCityCards().size() >= endCondition) {
+                        return;
+                    }
+                }
+                println("Everyone is done, new round!");
+                newRound();
+                findWinner();
+                System.exit(0);
+        }
+    }
+
+    @Override
+    public JSONObject exportJSON() {
+        JSONObject game = new JSONObject();
+
+        game.setJSONArray("characters", toJSONArray(characters));
+        game.setJSONArray("deck", toJSONArray(deck));
+        game.setJSONArray("players", toJSONArray(players));
+        game.setJSONArray("destroyed", toJSONArray(destroyed));
+        game.setJSONArray("remainingCharacterCards", toJSONArray(remainingCharacterCards));
+        game.setJSONArray("faceUpCards", toJSONArray(faceUpCards));
+
+        game.setBoolean("debug", debug);
+        game.setBoolean("executable", executable);
+        game.setBoolean("abilityUsed", abilityUsed);
+        game.setBoolean("resourceCollected", resourceCollected);
+        game.setInt("startingIndex", startingIndex);
+        game.setInt("playerNum", playerNum);
+        game.setInt("crowedPlayer", crowedPlayer);
+        game.setInt("endCondition", endCondition);
+
+        game.setString("currentPhase", currentPhase);
+
+        if (currentPlayer != null) {
+            game.setJSONObject("currentPlayer", currentPlayer.exportJSON());
+        }
+        if (currentCharacter != null) {
+            game.setJSONObject("currentCharacter", currentCharacter.exportJSON());
+        }
+        if (faceDownCard != null) {
+            game.setJSONObject("faceDownCard", faceDownCard.exportJSON());
+        }
+
+        return game;
+    }
+
     @Override
     public void loadJSON(JSONObject obj) {
         // If the game is not initialised yet, always put the human player as the first player.
@@ -352,96 +442,6 @@ public class App implements GameObject {
             }
         } else {
             this.faceDownCard = null;
-        }
-    }
-
-    @Override
-    public JSONObject exportJSON() {
-        JSONObject game = new JSONObject();
-
-        game.setJSONArray("characters", toJSONArray(characters));
-        game.setJSONArray("deck", toJSONArray(deck));
-        game.setJSONArray("players", toJSONArray(players));
-        game.setJSONArray("destroyed", toJSONArray(destroyed));
-        game.setJSONArray("remainingCharacterCards", toJSONArray(remainingCharacterCards));
-        game.setJSONArray("faceUpCards", toJSONArray(faceUpCards));
-
-        game.setBoolean("debug", debug);
-        game.setBoolean("executable", executable);
-        game.setBoolean("abilityUsed", abilityUsed);
-        game.setBoolean("resourceCollected", resourceCollected);
-        game.setInt("startingIndex", startingIndex);
-        game.setInt("playerNum", playerNum);
-        game.setInt("crowedPlayer", crowedPlayer);
-        game.setInt("endCondition", endCondition);
-
-        game.setString("currentPhase", currentPhase);
-
-        if (currentPlayer != null) {
-            game.setJSONObject("currentPlayer", currentPlayer.exportJSON());
-        }
-        if (currentCharacter != null) {
-            game.setJSONObject("currentCharacter", currentCharacter.exportJSON());
-        }
-        if (faceDownCard != null) {
-            game.setJSONObject("faceDownCard", faceDownCard.exportJSON());
-        }
-
-        return game;
-    }
-
-    private void save(String filename) {
-        JSONObject game = exportJSON();
-
-        try (FileWriter file = new FileWriter(filename)) {
-            file.write(game.toString());
-            println("\nSuccessfully saved to '%s'.\n\n\n", filename);
-        } catch (IOException e) {
-            println("\nCannot save to '%s'. Check if the filename is valid and if you have the permission to access the file.\n\n\n", filename);
-        }
-    }
-
-    private void load(String filename) {
-        try {
-            File file = new File(filename);
-            if (!file.exists()) {
-                throw new FileNotFoundException(filename);
-            }
-            loadJSON(loadJSONObject(file));
-        } catch (FileNotFoundException e) {
-            println("\nCannot load '%s'. File not found\n\n\n", filename);
-            return;
-        }
-
-        println("\nGame loaded from '%s'.\n\n\n", filename);
-
-        // Move to the correct stage of the game
-        switch (currentPhase) {
-            case "init":
-                if (playerNum == 0) {
-                    while (true) {
-                        try {
-                            initialize();
-                            break;
-                        } catch (IndexOutOfBoundsException e) {
-                            println("Fail to Run Command. Game is not Initialised Yet.");
-                        }
-                    }
-                }
-                // Skip the init if the game has initialised but hasn't proceeded to the CSP yet.
-            case "selection":
-                CSP();
-            case "turn":
-                TP();
-                for (Player player : players) {
-                    if (player.getCityCards().size() >= endCondition) {
-                        return;
-                    }
-                }
-                println("Everyone is done, new round!");
-                newRound();
-                findWinner();
-                System.exit(0);
         }
     }
 
