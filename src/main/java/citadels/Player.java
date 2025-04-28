@@ -94,7 +94,7 @@ public abstract class Player implements GameObject {
     /* Core Methods */
 
     public boolean build(String targetNum) {
-        if (getBuiltCount() >= 3 || (getBuiltCount() >= 1 && !getCharacterCard().getName().equalsIgnoreCase("Architect"))) {
+        if (getBuiltCount() >= 3 || (getBuiltCount() >= 1 && !getCharacterCard().getName().equals("Architect"))) {
             println("You cannot build any more buildings in this turn.");
             return false;
         }

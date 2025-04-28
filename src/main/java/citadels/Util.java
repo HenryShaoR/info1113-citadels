@@ -57,10 +57,9 @@ public class Util {
      * @param resultArray the result array that the jsonArray will be loaded into.
      * @param stub the stub object to be used to generate objects if the resultArray is smaller than the jsonArray.
      * @param <T> the type of the GameObject in the resultArray.
-     * @param <C> the type of the AbstractList<T> resultArray.
      */
     @SuppressWarnings("unchecked")
-    public static <T extends GameObject, C extends AbstractList<T>> void loadJSONArray(JSONArray jsonArray, C resultArray, T stub) {
+    public static <T extends GameObject> void loadJSONArray(JSONArray jsonArray, AbstractList<T> resultArray, T stub) {
         while (jsonArray.size() > resultArray.size()) {
             resultArray.add((T) stub.generateStub());
         }
