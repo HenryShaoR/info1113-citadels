@@ -13,25 +13,25 @@ public class Util {
 
     /* IO Methods */
 
-    static public void print(String format, Object... args) {
+    public static void print(String format, Object... args) {
         System.out.printf(format, args);
     }
 
-    static public void println(String format, Object... args) {
+    public static void println(String format, Object... args) {
         System.out.printf(format + "\n", args);
     }
 
-    static public String input(String format, Object... args) {
+    public static String input(String format, Object... args) {
         print(format, args);
         return scanner.nextLine();
     }
 
-    static public String input(String prompt) {
+    public static String input(String prompt) {
         Util.print(prompt);
         return scanner.nextLine();
     }
 
-    static public String input() {
+    public static String input() {
         return input("> ");
     }
 
@@ -43,7 +43,7 @@ public class Util {
      * @return the converted JSONArray.
      * @param <T> objects GameObject type.
      */
-    static public <T extends GameObject> JSONArray toJSONArray(AbstractList<T> objects) {
+    public static <T extends GameObject> JSONArray toJSONArray(AbstractList<T> objects) {
         JSONArray array = new JSONArray();
         for (GameObject obj : objects) {
             array.append(obj.exportJSON());
@@ -60,7 +60,7 @@ public class Util {
      * @param <C> the type of the AbstractList<T> resultArray.
      */
     @SuppressWarnings("unchecked")
-    static public <T extends GameObject, C extends AbstractList<T>> void loadJSONArray(JSONArray jsonArray, C resultArray, T stub) {
+    public static <T extends GameObject, C extends AbstractList<T>> void loadJSONArray(JSONArray jsonArray, C resultArray, T stub) {
         while (jsonArray.size() > resultArray.size()) {
             resultArray.add((T) stub.generateStub());
         }
@@ -79,7 +79,7 @@ public class Util {
      * @param strings the strings to be converted into a string.
      * @return the converted string.
      */
-    static public String arrayStringify(ArrayList<String> strings) {
+    public static String arrayStringify(ArrayList<String> strings) {
         return strings.toString();
     }
 
@@ -88,7 +88,7 @@ public class Util {
      * @param string the string to be converted into an array of strings.
      * @return the converted array of strings.
      */
-    static public ArrayList<String> arrayParse(String string) {
+    public static ArrayList<String> arrayParse(String string) {
         return new ArrayList<>(Arrays.asList(string.substring(1, string.length() - 1).split(", ")));
     }
 }
