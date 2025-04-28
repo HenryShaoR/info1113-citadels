@@ -386,13 +386,22 @@ public class App implements GameObject{
             file.write(game.toString());
             println("\nSuccessfully saved to '%s'.\n\n\n", filename);
         } catch (IOException e) {
-            println("Cannot save to '%s'", filename);
-            e.printStackTrace(System.err);
+            println("\nCannot save to '%s'. Check if the filename is valid and if you have the permission to access the file.\n", filename);
         }
     }
 
     private void load(String filename) {
-        loadJSON(loadJSONObject(new File(filename)));
+        try {
+            File file = new File(filename);
+            if (!file.exists()) {
+                throw new FileNotFoundException(filename);
+            }
+            loadJSON(loadJSONObject(file));
+        } catch (FileNotFoundException e) {
+            println("\nCannot load '%s'. File not found\n", filename);
+            return;
+        }
+
         println("\nGame loaded from '%s'.\n\n\n", filename);
 
         // Move to the correct stage of the game
