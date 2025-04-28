@@ -294,6 +294,8 @@ public class App implements GameObject{
 
     @Override
     public void loadJSON(JSONObject obj) {
+        // If the game is not initialised yet, always put the human player as the first player.
+        // Then edit the human player and edit/add computer players later.
         if (players.isEmpty()) {
             players.add(new HumanPlayer(this));
         }
@@ -327,6 +329,8 @@ public class App implements GameObject{
                     this.currentPlayer = player;
                 }
             }
+        } else {
+            this.currentPlayer = null;
         }
 
         if (currentCharacter != null) {
@@ -336,6 +340,8 @@ public class App implements GameObject{
                     this.currentCharacter = card;
                 }
             }
+        } else {
+            this.currentCharacter = null;
         }
 
         if (faceDownCard != null) {
@@ -345,6 +351,8 @@ public class App implements GameObject{
                     this.faceDownCard = card;
                 }
             }
+        } else {
+            this.faceDownCard = null;
         }
     }
 

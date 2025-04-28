@@ -55,6 +55,8 @@ public abstract class Player implements GameObject{
         JSONObject character = obj.getJSONObject("characterCard");
         if (character != null) {
             characterCard = app.getCharacters().get(character.getInt("rank") - 1);
+        } else {
+            characterCard = null;
         }
 
         playerNum = obj.getInt("playerNum");
