@@ -306,9 +306,7 @@ public class ComputerPlayer extends Player {
                         }
                         // Find the player with the most-valued city,
                         // Break tie by gold count and random
-                        if (value > maxValue ||
-                                (value == maxValue && player.getGoldTokens() > target.getGoldTokens() ||
-                                        (value == maxValue && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean()))) {
+                        if (value > maxValue || (value == maxValue && player.getGoldTokens() > target.getGoldTokens() || (value == maxValue && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean()))) {
                             maxValue = value;
                             target = player;
                         }
@@ -334,9 +332,7 @@ public class ComputerPlayer extends Player {
                         continue;
                     }
                     int building = player.getCityCards().size();
-                    if (building > maxBuilding ||
-                            (building == maxBuilding && player.getGoldTokens() > target.getGoldTokens()) ||
-                            (building == maxBuilding && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean())) {
+                    if (building > maxBuilding || (building == maxBuilding && player.getGoldTokens() > target.getGoldTokens()) || (building == maxBuilding && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean())) {
                         target = player;
                         maxBuilding = building;
                     }
@@ -363,12 +359,12 @@ public class ComputerPlayer extends Player {
                     if (card.getAbility().contains("worth 8 points")) {
                         cardValue = 8;
                     }
-                        if (card.getCost() <= getGoldTokens() - ((hasGreatWall) ? 0 : 1)) {
-                            if (cardValue > maxCardValue || (cardValue == maxCardValue && card.betterColourThan(target.getCityCards().get(targetCardIndex)))) {
-                                targetCardIndex = i;
-                                maxCardValue = cardValue;
-                            }
+                    if (card.getCost() <= getGoldTokens() - ((hasGreatWall) ? 0 : 1)) {
+                        if (cardValue > maxCardValue || (cardValue == maxCardValue && card.betterColourThan(target.getCityCards().get(targetCardIndex)))) {
+                            targetCardIndex = i;
+                            maxCardValue = cardValue;
                         }
+                    }
                 }
                 getCharacterCard().useAbility(this, "destroy " + target.getPlayerNum() + " " + (targetCardIndex + 1));
             default:

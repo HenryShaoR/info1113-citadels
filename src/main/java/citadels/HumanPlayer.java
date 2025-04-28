@@ -65,7 +65,7 @@ public class HumanPlayer extends Player {
         }
 
         do {
-            input = app.runCmd(input("Collect 2 gold or draw %d cards and %s [golds/cards]:\n> ", hasObservatory? 3 : 2, hasLibrary? "keep all" : "pick one")).getInput();
+            input = app.runCmd(input("Collect 2 gold or draw %d cards and %s [golds/cards]:\n> ", hasObservatory ? 3 : 2, hasLibrary ? "keep all" : "pick one")).getInput();
         } while (!input.equalsIgnoreCase("golds") && !input.equalsIgnoreCase("cards"));
 
         // input option modified to "golds" to distinguish between the "gold" command

@@ -1,6 +1,6 @@
 package citadels;
 
-import processing.data.*;
+import processing.data.JSONObject;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -124,7 +124,7 @@ public class DistrictCard extends Card {
                     println(getAbility());
                     return true;
                 }
-                LinkedList<DistrictCard>  cards = app.getCardDeck();
+                LinkedList<DistrictCard> cards = app.getCardDeck();
                 for (int i = 0; i < cards.size(); i++) {
                     println("%d. %s, cost: %d", i + 1, cards.get(i).toString(), cards.get(i).getCost());
                 }
@@ -269,7 +269,7 @@ public class DistrictCard extends Card {
 
     @Override
     public DistrictCard generateStub() {
-        return new DistrictCard(app, new String[] { "", "", "", "0" });
+        return new DistrictCard(app, new String[]{"", "", "", "0"});
     }
 
     /* Getters and Helpers */

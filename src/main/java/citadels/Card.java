@@ -1,6 +1,6 @@
 package citadels;
 
-abstract public class Card implements GameObject{
+abstract public class Card implements GameObject {
     protected final App app;
     private String ability;
     private String name;

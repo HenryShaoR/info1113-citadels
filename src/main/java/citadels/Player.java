@@ -10,7 +10,7 @@ import java.util.Set;
 
 import static citadels.Util.*;
 
-public abstract class Player implements GameObject{
+public abstract class Player implements GameObject {
     protected final App app;
     private final ArrayList<DistrictCard> cityCards = new ArrayList<>();
     private ArrayList<DistrictCard> handCards = new ArrayList<>();

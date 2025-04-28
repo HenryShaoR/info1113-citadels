@@ -3,7 +3,10 @@ package citadels;
 import processing.data.JSONArray;
 import processing.data.JSONObject;
 
-import java.util.*;
+import java.util.AbstractList;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Scanner;
 
 public class Util {
     private static final Scanner scanner = new Scanner(System.in);

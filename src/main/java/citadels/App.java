@@ -1,6 +1,6 @@
 package citadels;
 
-import processing.data.*;
+import processing.data.JSONObject;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -9,7 +9,7 @@ import java.util.*;
 import static citadels.Util.*;
 import static processing.core.PApplet.loadJSONObject;
 
-public class App implements GameObject{
+public class App implements GameObject {
     private final Random rand = new Random();
     private final ArrayList<String> characterNames = new ArrayList<>();
     private final ArrayList<DistrictCard> districts = new ArrayList<>();
@@ -35,7 +35,6 @@ public class App implements GameObject{
     private Player currentPlayer;
     private CharacterCard currentCharacter;
     private CharacterCard faceDownCard;
-
 
 
     public App() {
@@ -719,7 +718,7 @@ public class App implements GameObject{
                             actions.get(targetNum - 1).add("stolen");
                         }
                         abilityUsed = true;
-                    } else if (currentCharacter.getName().equals("Assassin") || currentCharacter.getName().equals("Thief")){
+                    } else if (currentCharacter.getName().equals("Assassin") || currentCharacter.getName().equals("Thief")) {
                         println("You have used your %s ability before you saved your game progress.", currentCharacter.getName());
                     }
 
