@@ -20,5 +20,5 @@ gradle-app.setting
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
 
-
-./*.json
+# Ignore all JSON files at the root level
+/*.json

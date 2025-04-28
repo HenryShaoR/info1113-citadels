@@ -335,7 +335,7 @@ public class App implements GameObject{
         }
 
         if (faceDownCard != null) {
-            int faceDownCardNum = faceDownCard.getInt("playerNum");
+            int faceDownCardNum = faceDownCard.getInt("rank");
             for (CharacterCard card : characters) {
                 if (card.getRank() == faceDownCardNum) {
                     this.faceDownCard = card;
@@ -373,7 +373,7 @@ public class App implements GameObject{
             game.setJSONObject("currentCharacter", currentCharacter.exportJSON());
         }
         if (faceDownCard != null) {
-            game.setJSONObject("currentCharacter", faceDownCard.exportJSON());
+            game.setJSONObject("faceDownCard", faceDownCard.exportJSON());
         }
 
         return game;
@@ -511,12 +511,12 @@ public class App implements GameObject{
         println("Starting Citadels with %d players...\nYou are player 1", playerNum);
 
         println("Player %d is the crowned player and goes first.", crowedPlayer + 1);
+        // set the starting index for the selection phase
+        startingIndex = crowedPlayer;
         String input;
         do {
             input = runCmd(input("Press t to process turns\n> "), true).getInput();
         } while (!input.equals("t"));
-        // set the starting index for the selection phase
-        startingIndex = crowedPlayer;
     }
 
     /* Gameplay Methods */
@@ -680,7 +680,7 @@ public class App implements GameObject{
                     }
 
                     // If it is the human player
-                    if (j == 0) {
+                    if (j == 0 && !abilityUsed && !resourceCollected) {
                         executable = true;
                         println("\nYour turn.");
                     }
@@ -696,12 +696,16 @@ public class App implements GameObject{
                             actions.get(targetNum - 1).add("stolen");
                         }
                         abilityUsed = true;
+                    } else if (currentCharacter.getName().equals("Assassin") || currentCharacter.getName().equals("Thief")){
+                        println("You have used your %s ability before you saved your game progress.", currentCharacter.getName());
                     }
 
                     // Gain resources
                     if (!resourceCollected) {
                         currentPlayer.gainResources();
                         resourceCollected = true;
+                    } else {
+                        println("You have collected resources before you saved your game progress.");
                     }
 
                     // Prompt for more user inputs
