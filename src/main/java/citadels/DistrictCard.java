@@ -46,6 +46,9 @@ public class DistrictCard extends Card {
             case "Wishing Well":
                 println("The special ability will automatically apply at the end of the game");
                 return false;
+            case "Keep":
+                println("The special ability will automatically apply when the Warlord tries to destroy your city.");
+                return false;
             case "Laboratory":
                 if (param.equalsIgnoreCase("help") || param.equals("?")) {
                     println("Use 'card %s <card number>' to use the special ability of %s.", getName(), getName());

@@ -157,7 +157,7 @@ public class App {
                             case "Magician":
                                 println("You can use:");
                                 println("1. 'action swap <player number>'  to swap their hand with the given player.");
-                                println("2. 'action  redraw <id1,id2,id3,...>' to choose to discard the given number of district cards from their hand and redraw them from the deck, where id1, id2 etc are the positions of the cards in your hand.");
+                                println("2. 'action redraw <id1,id2,id3,...>' to choose to discard the given number of district cards from their hand and redraw them from the deck, where id1, id2 etc are the positions of the cards in your hand.");
                                 break;
                             case "Warlord":
                                 println("You can use:");
