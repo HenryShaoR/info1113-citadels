@@ -20,6 +20,7 @@ public class ComputerPlayer extends Player {
             availableCharacters.add(card.getName());
         }
 
+        setFaceUpCharactersNames(new ArrayList<>());
         for (CharacterCard card : faceUpCards) {
             getFaceUpCharactersNames().add(card.getName());
         }
@@ -405,6 +406,11 @@ public class ComputerPlayer extends Player {
                 }
             }
         }
+    }
+
+    @Override
+    public ComputerPlayer generateStub() {
+        return new ComputerPlayer(app, 0);
     }
 
     /* Helpers */

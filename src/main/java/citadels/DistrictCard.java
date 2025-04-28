@@ -1,5 +1,7 @@
 package citadels;
 
+import processing.data.*;
+
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.Random;
@@ -8,10 +10,10 @@ import static citadels.Util.input;
 import static citadels.Util.println;
 
 public class DistrictCard extends Card {
-    private final String colour;
-    private final int cost;
-    private boolean abilityUsed = false;
+    private String colour;
+    private int cost;
     private int cardCountUnderMuseum = 0;
+    private boolean abilityUsed = false;
 
     public DistrictCard(App app, String[] args) {
         super(app, args[0], (args.length == 5) ? args[4] : "(This district has no special ability.)");
@@ -47,6 +49,7 @@ public class DistrictCard extends Card {
                 println("The special ability will automatically apply at the end of the game");
                 return false;
             case "Keep":
+            case "Great Wall":
                 println("The special ability will automatically apply when the Warlord tries to destroy your city.");
                 return false;
             case "Laboratory":
@@ -115,9 +118,6 @@ public class DistrictCard extends Card {
                 println("Player %d used %s's special ability: use 1 gold token to take the destroyed district.", player.getPlayerNum(), getName());
                 abilityUsed = true;
                 return true;
-            case "Great Wall":
-                println("The special ability will automatically apply when the Warlord tries to destroy your city.");
-                return false;
             case "Lighthouse":
                 if (param.equalsIgnoreCase("help") || param.equals("?")) {
                     println("Use 'card %s' to use the special ability of %s.", getName(), getName());
@@ -239,6 +239,37 @@ public class DistrictCard extends Card {
                 println("The %s Card %s does not have any special ability.", getColour(), getName());
                 return false;
         }
+    }
+
+    @Override
+    public void loadJSON(JSONObject obj) {
+        setAbility(obj.getString("ability"));
+        setName(obj.getString("name"));
+
+        colour = obj.getString("colour");
+        cost = obj.getInt("cost");
+        cardCountUnderMuseum = obj.getInt("cardCountUnderMuseum");
+        abilityUsed = obj.getBoolean("abilityUsed");
+    }
+
+    @Override
+    public JSONObject exportJSON() {
+        JSONObject card = new JSONObject();
+
+        card.setString("name", getName());
+        card.setString("ability", getAbility());
+
+        card.setString("colour", colour);
+        card.setInt("cost", cost);
+        card.setInt("cardCountUnderMuseum", cardCountUnderMuseum);
+        card.setBoolean("abilityUsed", abilityUsed);
+
+        return card;
+    }
+
+    @Override
+    public DistrictCard generateStub() {
+        return new DistrictCard(app, new String[] { "", "", "", "0" });
     }
 
     /* Getters and Helpers */
