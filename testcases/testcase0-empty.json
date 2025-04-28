@@ -1,0 +1,17 @@
+{
+  "abilityUsed": false,
+  "debug": false,
+  "faceUpCards": [],
+  "players": [],
+  "endCondition": 8,
+  "deck": [],
+  "remainingCharacterCards": [],
+  "crowedPlayer": 0,
+  "executable": false,
+  "startingIndex": 0,
+  "playerNum": 0,
+  "characters": [],
+  "resourceCollected": false,
+  "destroyed": [],
+  "currentPhase": "init"
+}

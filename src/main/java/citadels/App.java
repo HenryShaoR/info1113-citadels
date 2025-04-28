@@ -38,11 +38,8 @@ public class App implements GameObject {
 
 
     public App() {
-        try {
-            readFiles();
-        } catch (RuntimeException e) {
-            System.exit(1);
-        }
+        readFile("cards.tsv");
+        readFile("characters.tsv");
         while (true) {
             try {
                 initialize();
@@ -53,6 +50,13 @@ public class App implements GameObject {
         }
         newRound();
         findWinner();
+    }
+
+    public App(String testcaseFilename, ArrayList<String> instructions, ArrayList<RunCmdReturn> results) {
+        loadJSON(loadJSONObject(new File("testcases/" + testcaseFilename)));
+        for (String instruction : instructions) {
+            results.add(runCmd(instruction));
+        }
     }
 
     public static void main(String[] args) {
@@ -146,8 +150,10 @@ public class App implements GameObject {
                     allCards.addAll(characters);
                     allCards.addAll(districts);
 
+                    executed = false;
                     for (Card card : allCards) {
                         if (card.getName().equalsIgnoreCase(param)) {
+                            executed = true;
                             println(card.getAbility());
                             break;
                         }
@@ -251,7 +257,7 @@ public class App implements GameObject {
                         param += ".json";
                     }
                     println("\n\n\nSaving to '%s'...", param);
-                    save(param);
+                    executed = save(param);
                     break;
                 }
 
@@ -266,7 +272,7 @@ public class App implements GameObject {
                         param += ".json";
                     }
                     println("\n\n\nLoading from %s...", param);
-                    load(param);
+                    executed = load(param);
                     break;
                 }
 
@@ -299,18 +305,20 @@ public class App implements GameObject {
 
     /* Game Saver and Loader */
 
-    private void save(String filename) {
+    private boolean save(String filename) {
         JSONObject game = exportJSON();
 
         try (FileWriter file = new FileWriter(filename)) {
             file.write(game.toString());
             println("\nSuccessfully saved to '%s'.\n\n\n", filename);
+            return true;
         } catch (IOException e) {
             println("\nCannot save to '%s'. Check if the filename is valid and if you have the permission to access the file.\n\n\n", filename);
+            return false;
         }
     }
 
-    private void load(String filename) {
+    private boolean load(String filename) {
         try {
             File file = new File(filename);
             if (!file.exists()) {
@@ -319,7 +327,7 @@ public class App implements GameObject {
             loadJSON(loadJSONObject(file));
         } catch (FileNotFoundException e) {
             println("\nCannot load '%s'. File not found\n\n\n", filename);
-            return;
+            return false;
         }
 
         println("\nGame loaded from '%s'.\n\n\n", filename);
@@ -344,7 +352,8 @@ public class App implements GameObject {
                 TP();
                 for (Player player : players) {
                     if (player.getCityCards().size() >= endCondition) {
-                        return;
+                        findWinner();
+                        System.exit(0);
                     }
                 }
                 println("Everyone is done, new round!");
@@ -352,6 +361,7 @@ public class App implements GameObject {
                 findWinner();
                 System.exit(0);
         }
+        return true;
     }
 
     @Override
@@ -460,43 +470,34 @@ public class App implements GameObject {
 
     /* Initialisation Methods */
 
-    private void readFiles() throws RuntimeException {
-        // Read District Cards
-        try (InputStream inputStream = this.getClass().getResourceAsStream("cards.tsv")) {
-            assert inputStream != null;
-            try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-                reader.readLine(); // Skip header
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    String[] data = line.split("\t");
-                    int quantity = Integer.parseInt(data[1]);
-                    for (int i = 0; i < quantity; i++) {
-                        deck.add(new DistrictCard(this, data));
-                        districts.add(new DistrictCard(this, data));
-                    }
-                }
+    protected void readFile(String filename) {
+        try (InputStream inputStream = this.getClass().getResourceAsStream(filename)) {
+            if (inputStream == null) {
+                throw new IOException("Cannot read file " + filename);
             }
-        } catch (IOException | AssertionError e) {
-            println("Error reading cards.tsv");
-            throw new RuntimeException(e);
-        }
-
-        // Read Character Cards
-        try (InputStream inputStream = this.getClass().getResourceAsStream("characters.tsv")) {
-            assert inputStream != null;
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+                if (filename.equals("cards.tsv")) {
+                    reader.readLine(); // Skip header
+                }
                 String line;
                 int i = 0;
                 while ((line = reader.readLine()) != null) {
                     String[] data = line.split("\t");
-                    characters.add(new CharacterCard(this, data[0], data[1], ++i));
-                    characterNames.add(data[0]);
-                    characterNum++;
+                    if (filename.equals("cards.tsv")) {
+                        int quantity = Integer.parseInt(data[1]);
+                        for (i = 0; i < quantity; i++) {
+                            deck.add(new DistrictCard(this, data));
+                            districts.add(new DistrictCard(this, data));
+                        }
+                    } else {
+                        characters.add(new CharacterCard(this, data[0], data[1], ++i));
+                        characterNames.add(data[0]);
+                        characterNum++;
+                    }
                 }
             }
-        } catch (IOException | AssertionError e) {
-            println("Error reading characters.tsv");
-            throw new RuntimeException(e);
+        } catch (IOException e) {
+            //
         }
     }
 
@@ -819,6 +820,14 @@ public class App implements GameObject {
         return deck;
     }
 
+    public DistrictCard drawCard() {
+        return deck.poll();
+    }
+
+    public void discardCard(DistrictCard card) {
+        deck.add(card);
+    }
+
     public LinkedList<CharacterCard> getCharacters() {
         return characters;
     }
@@ -835,15 +844,6 @@ public class App implements GameObject {
         return destroyed.contains(card);
     }
 
-    public void discardCard(DistrictCard card) {
-        deck.add(card);
-    }
-
-    public DistrictCard drawCard() {
-        // TODO: no more cards case.
-        return deck.poll();
-    }
-
     public ArrayList<Player> getPlayers() {
         return players;
     }
@@ -854,5 +854,10 @@ public class App implements GameObject {
 
     public DistrictCard getStubDistrictCard() {
         return stubDistrictCard;
+    }
+
+    /* Methods for testing */
+    public CharacterCard getCurrentCharacter() {
+        return currentCharacter;
     }
 }
