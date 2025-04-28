@@ -14,6 +14,7 @@ public class HumanPlayer extends Player {
 
     @Override
     public int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards) {
+        setFaceUpCharactersNames(new ArrayList<>());
         for (CharacterCard card : faceUpCards) {
             getFaceUpCharactersNames().add(card.getName());
         }
@@ -222,5 +223,10 @@ public class HumanPlayer extends Player {
         if (!app.runCmd(input(), true).getInput().equalsIgnoreCase("end")) {
             moreActions();
         }
+    }
+
+    @Override
+    public HumanPlayer generateStub() {
+        return new HumanPlayer(app);
     }
 }
