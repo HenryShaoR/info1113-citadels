@@ -12,11 +12,11 @@ import static citadels.Util.*;
 
 public abstract class Player implements GameObject{
     protected final App app;
-    private final int playerNum;
     private final ArrayList<DistrictCard> cityCards = new ArrayList<>();
     private ArrayList<DistrictCard> handCards = new ArrayList<>();
     private ArrayList<String> faceUpCharactersNames = new ArrayList<>();
     private CharacterCard characterCard;
+    private int playerNum;
     private int goldTokens = 0;
     private int builtCount = 0;
     private boolean abilityUsed = false;
@@ -57,6 +57,7 @@ public abstract class Player implements GameObject{
             characterCard = app.getCharacters().get(character.getInt("rank") - 1);
         }
 
+        playerNum = obj.getInt("playerNum");
         goldTokens = obj.getInt("goldTokens");
         builtCount = obj.getInt("builtCount");
         abilityUsed = obj.getBoolean("abilityUsed");
@@ -78,6 +79,7 @@ public abstract class Player implements GameObject{
             player.setJSONObject("characterCard", characterCard.exportJSON());
         }
 
+        player.setInt("playerNum", playerNum);
         player.setInt("goldTokens", goldTokens);
         player.setInt("builtCount", builtCount);
         player.setBoolean("abilityUsed", abilityUsed);

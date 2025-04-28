@@ -433,6 +433,8 @@ public class App implements GameObject{
                 }
                 println("Everyone is done, new round!");
                 newRound();
+                findWinner();
+                System.exit(0);
         }
     }
 
