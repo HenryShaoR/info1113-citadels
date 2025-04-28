@@ -26,7 +26,7 @@ public class ComputerPlayer extends Player {
         }
 
         // Select Bishop if the city is almost built.
-        if (getCityCards().size() > Const.BISHOP_THRESHOLD) {
+        if (getCityCards().size() > Threshold.BISHOP.getValue()) {
             for (int i = 0; i < availableCharacters.size(); i++) {
                 if (availableCharacters.get(i).equals("Bishop")) {
                     return i;
@@ -104,7 +104,7 @@ public class ComputerPlayer extends Player {
             }
         }
 
-        if (goldSdDiff > 0 && getGoldTokens() > Const.ARCHITECT_THRESHOLD) {
+        if (goldSdDiff > 0 && getGoldTokens() > Threshold.ARCHITECT.getValue()) {
             for (int i = 0; i < availableCharacters.size(); i++) {
                 if (availableCharacters.get(i).equals("Architect")) {
                     return i;
@@ -116,11 +116,11 @@ public class ComputerPlayer extends Player {
         int badCardsNum = 0;
         for (int i = 0; i < getHandCards().size(); i++) {
             DistrictCard card = getHandCards().get(i);
-            if (card.getCost() < Const.REDRAW_THRESHOLD && !card.getColour().equals("purple")) {
+            if (card.getCost() < Threshold.REDRAW.getValue() && !card.getColour().equals("purple")) {
                 badCardsNum++;
             }
         }
-        if (!getHandCards().isEmpty() && (float) badCardsNum / getHandCards().size() > Const.MAGICIAN_THRESHOLD) {
+        if (!getHandCards().isEmpty() && (float) badCardsNum / getHandCards().size() > Threshold.MAGICIAN.getValue()) {
             for (int i = 0; i < availableCharacters.size(); i++) {
                 if (availableCharacters.get(i).equals("Magician")) {
                     return i;
@@ -162,7 +162,7 @@ public class ComputerPlayer extends Player {
     @Override
     public void gainResources() {
         // Collect coins if the gold tokens are fewer than the threshold
-        if (getGoldTokens() < Const.RESOURCE_THRESHOLD_LOWER || (getGoldTokens() < Const.RESOURCE_THRESHOLD_UPPER && rand.nextBoolean())) {
+        if (getGoldTokens() < Threshold.LOWER_RESOURCE.getValue() || (getGoldTokens() < Threshold.UPPER_RESOURCE.getValue() && rand.nextBoolean())) {
             addGoldTokens(2);
             println("Player %s collected 2 gold.", getPlayerNum());
             return;
@@ -290,12 +290,12 @@ public class ComputerPlayer extends Player {
                 ArrayList<Integer> cardIndexToRedraw = new ArrayList<>();
                 for (int i = 0; i < getHandCards().size(); i++) {
                     DistrictCard card = getHandCards().get(i);
-                    if (card.getCost() < Const.REDRAW_THRESHOLD && !card.getColour().equals("purple")) {
+                    if (card.getCost() < Threshold.REDRAW.getValue() && !card.getColour().equals("purple")) {
                         cardIndexToRedraw.add(i);
                     }
                 }
                 // Swap with others if most of the cards are bad
-                if (!getHandCards().isEmpty() && (float) cardIndexToRedraw.size() / getHandCards().size() > Const.SWAP_THRESHOLD) {
+                if (!getHandCards().isEmpty() && (float) cardIndexToRedraw.size() / getHandCards().size() > Threshold.SWAP.getValue()) {
                     // Swap with the player has the most-valued city
                     Player target = app.getPlayers().get(0);
                     int maxValue = -1;
@@ -397,7 +397,7 @@ public class ComputerPlayer extends Player {
             }
             if (affordableBestCard != null && mostExpensiveCard != null) {
                 // Build if the player can afford the most expensive card, or the most expensive card is too unreachable
-                if (mostExpensiveCard.getCost() == affordableBestCard.getCost() || mostExpensiveCard.getCost() - affordableBestCard.getCost() > Const.BUILD_THRESHOLD) {
+                if (mostExpensiveCard.getCost() == affordableBestCard.getCost() || mostExpensiveCard.getCost() - affordableBestCard.getCost() > Threshold.BUILD.getValue()) {
                     build(Integer.toString(affordableCardNum));
                 }
             }
