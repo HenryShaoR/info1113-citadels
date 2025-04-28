@@ -242,7 +242,7 @@ public class App implements GameObject{
                     if (!param.endsWith(".json")) {
                         param += ".json";
                     }
-                    println("Saving to '%s'...", param);
+                    println("\n\n\nSaving to '%s'...", param);
                     save(param);
                     break;
                 }
@@ -257,7 +257,7 @@ public class App implements GameObject{
                     if (!param.endsWith(".json")) {
                         param += ".json";
                     }
-                    println("Loading from %s...", param);
+                    println("\n\n\nLoading from %s...", param);
                     load(param);
                     break;
                 }
@@ -384,7 +384,7 @@ public class App implements GameObject{
 
         try (FileWriter file = new FileWriter(filename)) {
             file.write(game.toString());
-            println("Successfully saved to '%s'.", filename);
+            println("\nSuccessfully saved to '%s'.\n\n\n", filename);
         } catch (IOException e) {
             println("Cannot save to '%s'", filename);
             e.printStackTrace(System.err);
@@ -393,7 +393,7 @@ public class App implements GameObject{
 
     private void load(String filename) {
         loadJSON(loadJSONObject(new File(filename)));
-        println("Game loaded from '%s'.", filename);
+        println("\nGame loaded from '%s'.\n\n\n", filename);
 
         // Move to the correct stage of the game
         switch (currentPhase) {
