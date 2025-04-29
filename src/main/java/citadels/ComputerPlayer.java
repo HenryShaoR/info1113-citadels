@@ -423,7 +423,7 @@ public class ComputerPlayer extends Player {
                 keptCard = chooseCard(card1, card2, "blue");
                 break;
             case "Merchant":
-                keptCard = chooseCard(card1, card2, "gold");
+                keptCard = chooseCard(card1, card2, "green");
                 break;
             case "Architect":
                 keptCard = chooseCard(card1, card2, "red");

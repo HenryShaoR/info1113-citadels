@@ -7,16 +7,15 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Random;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestTemplate {
-    protected ArrayList<RunCmdReturn> results;
-    protected ArrayList<String> instructions;
     protected final int PLAYER_NUM = 6;
     protected final int TOTAL_DISTRICT_CARDS = 79;
     protected final InputStream systemIn = System.in;
     protected final long SEED = 0;
     protected final Random rand = new Random(SEED);
+    protected ArrayList<RunCmdReturn> results;
+    protected ArrayList<String> instructions;
 
     public App testWithStdIn(String[] inputs) {
         Util.resetRand(SEED);

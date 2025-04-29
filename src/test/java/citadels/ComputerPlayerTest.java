@@ -1,22 +1,27 @@
 package citadels;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
-import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 
 public class ComputerPlayerTest extends TestTemplate {
+    private App app;
+    private Player player;
+
+    @BeforeEach
+    public void setUp() {
+        app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
+        player = app.getPlayers().get(1);
+    }
     /**
      * test chooseCharacterCard when {@code sdGold == 0}
      */
     @Test
     public void test1_0() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         player.chooseCharacterCard(app.getCharacters(), new ArrayList<>());
         for(Player p : app.getPlayers()) {
             System.out.println(p.getGoldTokens());
@@ -28,8 +33,6 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test1_1() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         player.getCityCards().add(new DistrictCard(app, new String[]{"Watchtower", "1", "red", "1"}));
         player.getCityCards().add(new DistrictCard(app, new String[]{"Watchtower", "1", "red", "1"}));
         player.getCityCards().add(new DistrictCard(app, new String[]{"Watchtower", "1", "red", "1"}));
@@ -45,8 +48,6 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test1_2() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         player.addGoldTokens(1000);
         // when all characters are available (choose Architect)
         int selectedIndex = player.chooseCharacterCard(app.getCharacters(), new ArrayList<>());
@@ -72,8 +73,6 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test1_3() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         test1_3Helper(app, 1, 4);
         app.getCharacters().remove(7);  // remove warlord
         app.getCharacters().remove(0);  // remove assassin
@@ -90,8 +89,6 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test2_0() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         player.setCharacterCard(new CharacterCard(app, "King", "123", 1));
         player.addGoldTokens(3);
 
@@ -104,8 +101,6 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test2_1() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         player.setCharacterCard(new CharacterCard(app, "King", "123", 1));
         player.addGoldTokens(1000);  // ensure the player won't choose golds
 
@@ -138,8 +133,6 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test3() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         player.setCharacterCard(new CharacterCard(app, "Warlord", "123", 1));
         player.getCityCards().add(new DistrictCard(app, new String[]{"Watchtower", "1", "red", "1"}));
         // The cases where other characters use their special abilities are tested in AppTest
@@ -151,8 +144,6 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test4_1() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         // Simulate uneven resource distribution.
         app.getPlayers().get(4).getCityCards().add(new DistrictCard(app, new String[]{"Watchtower", "1", "red", "5"}));
         app.getPlayers().get(0).addGoldTokens(2);
@@ -174,8 +165,6 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test4_2() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         // Simulate an alive and assassinated Bishop
         app.getPlayers().get(0).setCharacterCard(new CharacterCard(app, "Bishop", "123", 1));
         app.getPlayers().get(2).setCharacterCard(new CharacterCard(app, "Bishop", "123", 1));
@@ -207,8 +196,6 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test4_3() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         // Simulate an alive and assassinated Bishop
         player.setCharacterCard(new CharacterCard(app, "Bishop", "123", 1));
         app.getPlayers().get(1).getCityCards().add(new DistrictCard(app, new String[]{"Factory", "1", "purple", "2"}));
@@ -221,10 +208,8 @@ public class ComputerPlayerTest extends TestTemplate {
      */
     @Test
     public void test5() {
-        App app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
-        Player player = app.getPlayers().get(1);
         DistrictCard card1 = new DistrictCard(app, new String[]{"Watchtower", "1", "red", "2"});
-        DistrictCard card2 = new DistrictCard(app, new String[]{"Factory", "1", "gold", "2"});
+        DistrictCard card2 = new DistrictCard(app, new String[]{"Factory", "1", "green", "2"});
         player.setCharacterCard(new CharacterCard(app, "Bishop", "123", 1));
         ((ComputerPlayer) player).keepCard1(card1, card2);
         player.setCharacterCard(new CharacterCard(app, "Merchant", "123", 1));
