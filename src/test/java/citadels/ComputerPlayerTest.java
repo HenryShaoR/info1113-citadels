@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 public class ComputerPlayerTest extends TestTemplate {
@@ -14,16 +14,17 @@ public class ComputerPlayerTest extends TestTemplate {
 
     @BeforeEach
     public void setUp() {
-        app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
+        app = testWithStdIn(new String[]{"5", "t", "exit"});  // load tsv's into the app instance
         player = app.getPlayers().get(1);
     }
+
     /**
      * test chooseCharacterCard when {@code sdGold == 0}
      */
     @Test
     public void test1_0() {
         player.chooseCharacterCard(app.getCharacters(), new ArrayList<>());
-        for(Player p : app.getPlayers()) {
+        for (Player p : app.getPlayers()) {
             System.out.println(p.getGoldTokens());
         }
     }
@@ -61,7 +62,7 @@ public class ComputerPlayerTest extends TestTemplate {
         for (Player p : app.getPlayers()) {
             if (p.getPlayerNum() != 2) {
                 p.addGoldTokens(addGoldCount);
-                for (int i = 0; i < addCardCount; i ++) {
+                for (int i = 0; i < addCardCount; i++) {
                     p.addCard(new DistrictCard(app, new String[]{"Watchtower", "1", "red", "1"}));
                 }
             }

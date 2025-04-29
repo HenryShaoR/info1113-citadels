@@ -8,7 +8,7 @@ import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class AppTest extends TestTemplate{
+public class AppTest extends TestTemplate {
 
     /**
      * Tests creating a game and loading a game from a JSON file
@@ -17,7 +17,7 @@ public class AppTest extends TestTemplate{
     public void test0_0() {
         try {
             Util.setIn(new ByteArrayInputStream("exit\n".getBytes()));
-            App.main(new String[] {});
+            App.main(new String[]{});
             assertTrue(true);
         } catch (ExitException e) {
             assertTrue(true);
@@ -34,11 +34,11 @@ public class AppTest extends TestTemplate{
      */
     @Test
     public void test0_1() {
-        testWithStdIn(new String[] {"6", "t", "t", "t", "exit"});
-        testWithStdIn(new String[] {"6", "city", "exit"});
-        testWithStdIn(new String[] {"3", "8", "100", "abc", "exit"});
-        testWithStdIn(new String[] {"city", "4", "exit"});
-        testWithStdIn(new String[] {"4", "build 123", "action redraw 1 2 3", "exit"});
+        testWithStdIn(new String[]{"6", "t", "t", "t", "exit"});
+        testWithStdIn(new String[]{"6", "city", "exit"});
+        testWithStdIn(new String[]{"3", "8", "100", "abc", "exit"});
+        testWithStdIn(new String[]{"city", "4", "exit"});
+        testWithStdIn(new String[]{"4", "build 123", "action redraw 1 2 3", "exit"});
     }
 
     /**
@@ -66,10 +66,10 @@ public class AppTest extends TestTemplate{
         assertFalse(results.get(1).isExecuted());
 
         // valid load
-        testWithStdIn(new String[] {"load testcases/testcase1-new_game.json", "exit"});
-        testWithStdIn(new String[] {"load testcases/testcase2-initialised.json", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase1-new_game.json", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase2-initialised.json", "exit"});
         // invalid loads
-        testWithStdIn(new String[] {"load testcases/testcase1-new_game.json", "city", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase1-new_game.json", "city", "exit"});
     }
 
     /**
@@ -227,19 +227,17 @@ public class AppTest extends TestTemplate{
      */
     @Test
     public void test1_2() {
-        testWithStdIn(new String[] {"load testcases/testcase1-new_game", "4", "t", "t", "exit"});
-        testWithStdIn(new String[] {"load testcases/testcase3-human_CSP", "4", "Merchant", "t", "t", "t", "t", "t", "exit"});
-        testWithStdIn(new String[] {"load testcases/testcase6-assassin_before_kill", "-1", "10", "1", "4", "golds", "t", "end", "exit"});
-        testWithStdIn(new String[] {"load testcases/testcase7-turn_before_resource", "hand", "golds", "abc", "t", "t", "end", "exit"});
-        testWithStdIn(new String[] {"load testcases/testcase8-turn_more_actions", "gold", "build 1", "abc", "t", "t", "end", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase1-new_game", "4", "t", "t", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase3-human_CSP", "4", "Merchant", "t", "t", "t", "t", "t", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase6-assassin_before_kill", "-1", "10", "1", "4", "golds", "t", "end", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase7-turn_before_resource", "hand", "golds", "abc", "t", "t", "end", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase8-turn_more_actions", "gold", "build 1", "abc", "t", "t", "end", "exit"});
         // Test last turn
-        testWithStdIn(new String[] {"load testcases/testcase9-winning", "debug", "end", "t", "t", "t"});
+        testWithStdIn(new String[]{"load testcases/testcase9-winning", "debug", "end", "t", "t", "t"});
         // Test second last turn and invalid inputs outside player's character selection
-        testWithStdIn(new String[] {"load testcases/testcase10-second_last_turn", "golds", "build 1", "end", "t", "t", "t", "t",
-                "Assassin", "t", "123", "t", "t", "t", "t", "t", "t", "6", "golds", "build 1", "all", "end", "t", "t"});
+        testWithStdIn(new String[]{"load testcases/testcase10-second_last_turn", "golds", "build 1", "end", "t", "t", "t", "t", "Assassin", "t", "123", "t", "t", "t", "t", "t", "t", "6", "golds", "build 1", "all", "end", "t", "t"});
         // Test new turn
-        testWithStdIn(new String[] {"load testcases/testcase8-turn_more_actions", "golds", "end", "t", "t", "t", "t",
-                "Architect", "t", "t", "t", "t", "t", "t", "t", "golds", "hand", "city", "end", "t", "t", "t", "t", "t", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase8-turn_more_actions", "golds", "end", "t", "t", "t", "t", "Architect", "t", "t", "t", "t", "t", "t", "t", "golds", "hand", "city", "end", "t", "t", "t", "t", "t", "exit"});
 
     }
 
@@ -248,35 +246,13 @@ public class AppTest extends TestTemplate{
      */
     @Test
     public void test1_3() {
-        testWithStdIn(new String[] {
-                "4",
-                "t",
-                "action swap 1",
-                "help",
-                "t",
-                "t",
-                "t",
-                "t",
-                "Assassin",
-                "Thief",
-                "Magician",
-                "King",
-                "Architect",
-                "Warlord",
-                "Merchant",
-                "Bishop",
-                "t",
-                "t",
-                "t",
-                "t",
-                "exit"
-        });
+        testWithStdIn(new String[]{"4", "t", "action swap 1", "help", "t", "t", "t", "t", "Assassin", "Thief", "Magician", "King", "Architect", "Warlord", "Merchant", "Bishop", "t", "t", "t", "t", "exit"});
         // Test: assassin kills, crowed player swap, Throne Room ability, Hospital ability, Poor House ability, Park ability
-        testWithStdIn(new String[] {"load testcases/testcase11-purple_card_tester", "t", "t", "t", "t", "t", "t", "2", "golds", "end", "t", "t", "t", "t", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase11-purple_card_tester", "t", "t", "t", "t", "t", "t", "2", "golds", "end", "t", "t", "t", "t", "exit"});
         // Test: assassinated without the Hospital
-        testWithStdIn(new String[] {"load testcases/testcase11-purple_card_tester", "t", "t", "t", "t", "t", "t", "3", "golds", "end", "t", "t", "t", "t", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase11-purple_card_tester", "t", "t", "t", "t", "t", "t", "3", "golds", "end", "t", "t", "t", "t", "exit"});
         // Test: thief steals, the crowed player has the king card
-        testWithStdIn(new String[] {"load testcases/testcase12-thief's_turn", "3", "golds", "end", "t", "t", "t", "t", "exit"});
+        testWithStdIn(new String[]{"load testcases/testcase12-thief's_turn", "3", "golds", "end", "t", "t", "t", "t", "exit"});
     }
 
     /**

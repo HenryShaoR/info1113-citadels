@@ -6,7 +6,8 @@ import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 
 public class HumanPlayerTest extends TestTemplate {
@@ -22,6 +23,7 @@ public class HumanPlayerTest extends TestTemplate {
         HumanPlayer human = new HumanPlayer(app);
         assertNotNull(human.generateStub());
     }
+
     /**
      * test gainResources()
      */
@@ -44,8 +46,8 @@ public class HumanPlayerTest extends TestTemplate {
         assertEquals(1, cardsAfter.size() - cardsBefore.size());
 
         // Test collecting card with Observatory and Library special abilities
-        human.getCityCards().add(new DistrictCard(app, new String[] {"Observatory", "1", "purple", "0", "Observatory"} ));
-        human.getCityCards().add(new DistrictCard(app, new String[] {"Library", "1", "purple", "0", "Observatory"} ));
+        human.getCityCards().add(new DistrictCard(app, new String[]{"Observatory", "1", "purple", "0", "Observatory"}));
+        human.getCityCards().add(new DistrictCard(app, new String[]{"Library", "1", "purple", "0", "Observatory"}));
         cardsBefore = new ArrayList<>(human.getHandCards());
         Util.setIn(new ByteArrayInputStream("cards\nexit\n".getBytes()));
         human.gainResources();
@@ -56,7 +58,7 @@ public class HumanPlayerTest extends TestTemplate {
     }
 
     /**
-     *  Tests useAbility
+     * Tests useAbility
      */
     @Test
     public void test2() {
@@ -80,7 +82,7 @@ public class HumanPlayerTest extends TestTemplate {
         human.setCharacterCard(new CharacterCard(app, "King", "123", 1));
         Util.setIn(new ByteArrayInputStream("info King\n123\nexit\n".getBytes()));
         human.useAbility(names);
-        human.getCityCards().add(new DistrictCard(app, new String[] {"card name", "1", "yellow", "0", "card ability"} ));
+        human.getCityCards().add(new DistrictCard(app, new String[]{"card name", "1", "yellow", "0", "card ability"}));
         Util.setIn(new ByteArrayInputStream("info King\n123\nexit\n".getBytes()));
         human.useAbility(names);
 
@@ -88,7 +90,7 @@ public class HumanPlayerTest extends TestTemplate {
         human.setCharacterCard(new CharacterCard(app, "Bishop", "123", 1));
         Util.setIn(new ByteArrayInputStream("info King\n123\nexit\n".getBytes()));
         human.useAbility(names);
-        human.getCityCards().add(new DistrictCard(app, new String[] {"card name", "1", "blue", "0", "card ability"} ));
+        human.getCityCards().add(new DistrictCard(app, new String[]{"card name", "1", "blue", "0", "card ability"}));
         Util.setIn(new ByteArrayInputStream("info King\n123\nexit\n".getBytes()));
         human.useAbility(names);
 
@@ -96,7 +98,7 @@ public class HumanPlayerTest extends TestTemplate {
         human.setCharacterCard(new CharacterCard(app, "Warlord", "123", 1));
         Util.setIn(new ByteArrayInputStream("info King\n123\nexit\n".getBytes()));
         human.useAbility(names);
-        human.getCityCards().add(new DistrictCard(app, new String[] {"card name", "1", "red", "0", "card ability"} ));
+        human.getCityCards().add(new DistrictCard(app, new String[]{"card name", "1", "red", "0", "card ability"}));
         Util.setIn(new ByteArrayInputStream("info King\n123\nexit\n".getBytes()));
         human.useAbility(names);
 

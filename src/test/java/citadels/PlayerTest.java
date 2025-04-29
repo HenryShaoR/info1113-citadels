@@ -11,7 +11,7 @@ public class PlayerTest extends TestTemplate {
 
     @BeforeEach
     public void setUp() {
-        app = testWithStdIn(new String[] {"5", "t", "exit"});  // load tsv's into the app instance
+        app = testWithStdIn(new String[]{"5", "t", "exit"});  // load tsv's into the app instance
         player = app.getPlayers().get(1);
     }
 
