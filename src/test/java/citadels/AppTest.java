@@ -251,15 +251,15 @@ public class AppTest {
         testWithStdIn(new String[] {"load testcases/testcase3-human_CSP", "4", "Merchant", "t", "t", "t", "t", "t", "exit"});
         testWithStdIn(new String[] {"load testcases/testcase6-assassin_before_kill", "-1", "10", "1", "4", "golds", "t", "end", "exit"});
         testWithStdIn(new String[] {"load testcases/testcase7-before_resource", "hand", "golds", "abc", "t", "t", "end", "exit"});
-        testWithStdIn(new String[] {"load testcases/testcase8-more_action", "gold", "build 1", "abc", "t", "t", "end", "exit"});
+        testWithStdIn(new String[] {"load testcases/testcase8-turn_more_actions", "gold", "build 1", "abc", "t", "t", "end", "exit"});
         // Test last turn
         testWithStdIn(new String[] {"load testcases/testcase9-winning", "debug", "end", "t", "t", "t"});
         // Test second last turn and invalid inputs outside player's character selection
         testWithStdIn(new String[] {"load testcases/testcase10-second_last_turn", "golds", "build 1", "end", "t", "t", "t", "t",
-                "Magician", "t", "123", "t", "t", "t", "t", "t", "t", "golds", "build 1", "hand", "city", "end"});
+                "Architect", "t", "123", "t", "t", "t", "t", "t", "t", "golds", "build 1", "hand", "city", "end", "exit"});
         // Test new turn
-        testWithStdIn(new String[] {"load testcases/testcase10-second_last_turn", "golds", "build 1", "end", "t", "t", "t", "t",
-                "Magician", "t", "123", "t", "t", "t", "t", "t", "t", "golds", "hand", "city", "end", "t", "t", "t", "t", "t", "exit"});
+        testWithStdIn(new String[] {"load testcases/testcase8-turn_more_actions", "golds", "end", "t", "t", "t", "t",
+                "Architect", "t", "t", "t", "t", "t", "t", "t", "golds", "hand", "city", "end", "t", "t", "t", "t", "t", "exit"});
 
     }
 
