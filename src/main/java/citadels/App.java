@@ -56,8 +56,7 @@ public class App implements GameObject {
         }
     }
 
-    public App(String testcaseFilename, ArrayList<String> instructions, ArrayList<RunCmdReturn> results, long seed) {
-        rand.setSeed(seed);
+    public App(String testcaseFilename, ArrayList<String> instructions, ArrayList<RunCmdReturn> results) {
         loadJSON(loadJSONObject(new File("testcases/" + testcaseFilename)));
         for (String instruction : instructions) {
             results.add(runCmd(instruction));
@@ -65,14 +64,6 @@ public class App implements GameObject {
     }
 
     public static void main(String[] args) {
-        if (args.length > 0) {
-            try {
-                long seed = Long.parseLong(args[0]);
-                rand.setSeed(seed);
-            } catch (NumberFormatException e) {
-                //
-            }
-        }
         new App();
     }
 
@@ -534,10 +525,10 @@ public class App implements GameObject {
         } while (true);
 
         println("Shuffling deck...");
-        Collections.shuffle(deck);
+        Collections.shuffle(deck, getRand());
 
         println("Adding characters...");
-        crowedPlayer = rand.nextInt(playerNum);
+        crowedPlayer = getRand().nextInt(playerNum);
         players.add(new HumanPlayer(this));
         for (int i = 1; i < playerNum; i++) {
             players.add(new ComputerPlayer(this, i + 1));
@@ -576,7 +567,7 @@ public class App implements GameObject {
             int faceUpCount = Math.max(0, 6 - playerNum);
             while (true) {
                 remainingCharacterCards = new LinkedList<>(characters);
-                Collections.shuffle(remainingCharacterCards);
+                Collections.shuffle(remainingCharacterCards, getRand());
                 // Discard a card facing down
                 faceDownCard = remainingCharacterCards.poll();
                 println("A mystery character was removed.");
@@ -871,9 +862,5 @@ public class App implements GameObject {
     /* Methods for Testing */
     public CharacterCard getCurrentCharacter() {
         return currentCharacter;
-    }
-
-    public Random getRand() {
-        return rand;
     }
 }

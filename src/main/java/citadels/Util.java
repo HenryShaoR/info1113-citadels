@@ -4,13 +4,11 @@ import processing.data.JSONArray;
 import processing.data.JSONObject;
 
 import java.io.ByteArrayInputStream;
-import java.util.AbstractList;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Scanner;
+import java.util.*;
 
 public class Util {
     private static Scanner scanner = new Scanner(System.in);
+    private static Random rand = new Random();
 
     /* IO Methods */
 
@@ -40,10 +38,18 @@ public class Util {
         return input("> ");
     }
 
+    public static Random getRand() {
+        return rand;
+    }
+
     /* For Testing */
 
     public static void setIn(ByteArrayInputStream inputStream) {
         scanner = new Scanner(inputStream);
+    }
+
+    public static void resetRand(long seed) {
+        rand = new Random(seed);
     }
 
     /* JSON Methods */

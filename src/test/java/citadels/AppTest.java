@@ -1,40 +1,14 @@
 package citadels;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.InputStream;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class AppTest {
-    private ArrayList<RunCmdReturn> results;
-    private ArrayList<String> instructions;
-    private final int PLAYER_NUM = 6;
-    private final int TOTAL_DISTRICT_CARDS = 79;
-    private final InputStream systemIn = System.in;
-    private final long SEED = 0;
-
-    @BeforeEach
-    public void setUp() {
-        results = new ArrayList<>();
-        instructions = new ArrayList<>();
-    }
-
-    public void testWithStdIn(String[] inputs) {
-        Util.setIn(new ByteArrayInputStream((String.join("\n", inputs) + "\n").getBytes()));
-        try {
-            App.main(new String[] {String.valueOf(SEED)});
-            assertTrue(true);
-        } catch (ExitException e) {
-            assertTrue(true);
-        } finally {
-            System.setIn(systemIn);
-        }
-    }
+public class AppTest extends TestTemplate{
 
     /**
      * Tests creating a game and loading a game from a JSON file
@@ -44,8 +18,6 @@ public class AppTest {
         try {
             Util.setIn(new ByteArrayInputStream("exit\n".getBytes()));
             App.main(new String[] {});
-            Util.setIn(new ByteArrayInputStream("exit\n".getBytes()));
-            App.main(new String[] {"a"});
             assertTrue(true);
         } catch (ExitException e) {
             assertTrue(true);
@@ -53,7 +25,8 @@ public class AppTest {
             System.setIn(systemIn);
         }
 
-        new App("testcase1-new_game.json", instructions, results, SEED);
+        Util.resetRand(SEED);
+        new App("testcase1-new_game.json", instructions, results);
     }
 
     /**
@@ -74,7 +47,8 @@ public class AppTest {
     @Test
     public void test0_2() {
         instructions.add("save testcase0_2");
-        new App("testcase2-initialised.json", instructions, results, SEED);
+        Util.resetRand(SEED);
+        new App("testcase2-initialised.json", instructions, results);
         File output = new File("testcase0_2.json");
         assertTrue(output.exists());
         boolean deleted = output.delete();
@@ -86,7 +60,8 @@ public class AppTest {
         instructions = new ArrayList<>();
         instructions.add("save ???");
         instructions.add("load ???");
-        new App("testcase2-initialised.json", instructions, results, SEED);
+        Util.resetRand(SEED);
+        new App("testcase2-initialised.json", instructions, results);
         assertFalse(results.get(0).isExecuted());
         assertFalse(results.get(1).isExecuted());
 
@@ -102,7 +77,8 @@ public class AppTest {
      */
     @Test
     public void test0_3() {
-        App app = new App("testcase0-empty.json", instructions, results, SEED);
+        Util.resetRand(SEED);
+        App app = new App("testcase0-empty.json", instructions, results);
         app.readFile("cards.tsv");
         app.readFile("characters.tsv");
         System.out.println(app.getCardDeck());
@@ -116,7 +92,8 @@ public class AppTest {
      */
     @Test
     public void test0_4() {
-        App app = new App("testcase2-initialised.json", instructions, results, SEED);
+        Util.resetRand(SEED);
+        App app = new App("testcase2-initialised.json", instructions, results);
         // Deck cards
         DistrictCard drawnCard = app.drawCard();
         assertNotNull(drawnCard);
@@ -151,7 +128,8 @@ public class AppTest {
      */
     @Test
     public void test0_5() {
-        App app = new App("testcase0-empty.json", instructions, results, SEED);
+        Util.resetRand(SEED);
+        App app = new App("testcase0-empty.json", instructions, results);
         try {
             app.generateStub();
             fail();
@@ -172,8 +150,10 @@ public class AppTest {
      */
     @Test
     public void test1_1() {
-        App app1 = new App("testcase4-assassin's_turn.json", instructions, results, SEED);
-        App app2 = new App("testcase5-computer_csp.json", instructions, results, SEED);
+        Util.resetRand(SEED);
+        App app1 = new App("testcase4-assassin's_turn.json", instructions, results);
+        Util.resetRand(SEED);
+        App app2 = new App("testcase5-computer_csp.json", instructions, results);
 
         // test each command
 
@@ -250,13 +230,13 @@ public class AppTest {
         testWithStdIn(new String[] {"load testcases/testcase1-new_game", "4", "t", "t", "exit"});
         testWithStdIn(new String[] {"load testcases/testcase3-human_CSP", "4", "Merchant", "t", "t", "t", "t", "t", "exit"});
         testWithStdIn(new String[] {"load testcases/testcase6-assassin_before_kill", "-1", "10", "1", "4", "golds", "t", "end", "exit"});
-        testWithStdIn(new String[] {"load testcases/testcase7-before_resource", "hand", "golds", "abc", "t", "t", "end", "exit"});
+        testWithStdIn(new String[] {"load testcases/testcase7-turn_before_resource", "hand", "golds", "abc", "t", "t", "end", "exit"});
         testWithStdIn(new String[] {"load testcases/testcase8-turn_more_actions", "gold", "build 1", "abc", "t", "t", "end", "exit"});
         // Test last turn
         testWithStdIn(new String[] {"load testcases/testcase9-winning", "debug", "end", "t", "t", "t"});
         // Test second last turn and invalid inputs outside player's character selection
         testWithStdIn(new String[] {"load testcases/testcase10-second_last_turn", "golds", "build 1", "end", "t", "t", "t", "t",
-                "Architect", "t", "123", "t", "t", "t", "t", "t", "t", "golds", "build 1", "hand", "city", "end", "exit"});
+                "Assassin", "t", "123", "t", "t", "t", "t", "t", "t", "6", "golds", "build 1", "all", "end", "t", "t"});
         // Test new turn
         testWithStdIn(new String[] {"load testcases/testcase8-turn_more_actions", "golds", "end", "t", "t", "t", "t",
                 "Architect", "t", "t", "t", "t", "t", "t", "t", "golds", "hand", "city", "end", "t", "t", "t", "t", "t", "exit"});
@@ -298,6 +278,23 @@ public class AppTest {
         // Test: thief steals, the crowed player has the king card
         testWithStdIn(new String[] {"load testcases/testcase12-thief's_turn", "3", "golds", "end", "t", "t", "t", "t", "exit"});
     }
+
+    /**
+     * Test removing King faced up at CSP
+     */
+    @Test
+    public void test1_4() {
+        Util.resetRand(5);  // a specific seed that ensures king being removed.
+        Util.setIn(new ByteArrayInputStream("4\nt\nexit\n".getBytes()));
+        try {
+            new App();
+            assertTrue(true);
+        } catch (ExitException e) {
+            assertTrue(true);
+        } finally {
+            System.setIn(systemIn);
+        }
+    }
 }
 
 // gradle jar						Generate the jar file
@@ -305,5 +302,5 @@ public class AppTest {
 
 // Please ensure you leave comments in your testcases explaining what the testcase is testing.
 // Your mark will be based off the average of branches and instructions code coverage.
-// To run the testcases and generate the jacoco code coverage report: 
+// To run the testcases and generate the jacoco code coverage report:
 // gradle test jacocoTestReport

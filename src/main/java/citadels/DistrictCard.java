@@ -5,8 +5,7 @@ import processing.data.JSONObject;
 import java.util.Collections;
 import java.util.LinkedList;
 
-import static citadels.Util.input;
-import static citadels.Util.println;
+import static citadels.Util.*;
 
 public class DistrictCard extends Card {
     private String colour;
@@ -141,7 +140,7 @@ public class DistrictCard extends Card {
                     println("Invalid card number. Expected a number between 1 and %d, Got %s.", cards.size(), input);
                 }
                 player.addCard(cards.remove(cardNum - 1));
-                Collections.shuffle(cards);
+                Collections.shuffle(cards, getRand());
                 println("Player %d used %s's special ability: take 1 card from the deck and shuffle the remaining cards.", player.getPlayerNum(), getName());
                 abilityUsed = true;
                 return true;
@@ -284,7 +283,7 @@ public class DistrictCard extends Card {
     public boolean betterColourThan(DistrictCard other) {
         if (colour.equals("purple")) {
             if (other.colour.equals("purple")) {
-                return app.getRand().nextBoolean();
+                return getRand().nextBoolean();
             } else {
                 return true;
             }
@@ -292,7 +291,7 @@ public class DistrictCard extends Card {
         if (other.colour.equals("purple")) {
             return false;
         } else {
-            return app.getRand().nextBoolean();
+            return getRand().nextBoolean();
         }
     }
 

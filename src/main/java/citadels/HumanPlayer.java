@@ -140,7 +140,7 @@ public class HumanPlayer extends Player {
                     input = result.getInput();
                     try {
                         target = Integer.parseInt(input);
-                        if (target != 0 && (target < 2 || target > 8)) {
+                        if (target != 0 && (target < 2 || target > characterNames.size())) {
                             throw new NumberFormatException();
                         }
                         break;
@@ -152,6 +152,7 @@ public class HumanPlayer extends Player {
                 if (target == 0) {
                     target = -1;
                     println("You chose to not to kill anyone.");
+                    break;
                 }
                 println("You chose to kill the %s.", characterNames.get(target - 1));
                 break;
@@ -164,7 +165,7 @@ public class HumanPlayer extends Player {
                     input = result.getInput();
                     try {
                         target = Integer.parseInt(input);
-                        if (target != 0 && (target < 3 || target > 8)) {
+                        if (target != 0 && (target < 3 || target > characterNames.size())) {
                             throw new NumberFormatException();
                         }
                         break;
@@ -176,6 +177,7 @@ public class HumanPlayer extends Player {
                 if (target == 0) {
                     target = -1;
                     println("You chose to not to steal from anyone.");
+                    break;
                 }
                 println("You chose to steal from the %s.", characterNames.get(target - 1));
                 break;
