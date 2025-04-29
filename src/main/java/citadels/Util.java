@@ -22,12 +22,20 @@ public class Util {
 
     public static String input(String format, Object... args) {
         print(format, args);
-        return scanner.nextLine();
+        String input = scanner.nextLine();
+        if (input.equals("exit") || input.equals("quit")) {
+            throw new ExitException();
+        }
+        return input;
     }
 
     public static String input(String prompt) {
         print(prompt);
-        return scanner.nextLine();
+        String input = scanner.nextLine();
+        if (input.equals("exit") || input.equals("quit")) {
+            throw new ExitException();
+        }
+        return input;
     }
 
     public static String input() {
