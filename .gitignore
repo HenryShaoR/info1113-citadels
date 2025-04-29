@@ -22,3 +22,10 @@ gradle-app.setting
 
 # Ignore all JSON files at the root level
 /*.json
+
+# Ignore the Gradle and Gradle folder
+gradlew
+gradlew.bat
+gradle
+build
+.idea
