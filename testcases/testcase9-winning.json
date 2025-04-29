@@ -1,0 +1,921 @@
+{
+  "abilityUsed": true,
+  "debug": false,
+  "faceUpCards": [],
+  "currentPlayer": {
+    "abilityUsed": false,
+    "alive": true,
+    "cityCards": [
+      {
+        "abilityUsed": false,
+        "colour": "green",
+        "cost": 2,
+        "name": "Market",
+        "cardCountUnderMuseum": 0,
+        "ability": "(This district has no special ability.)"
+      },
+      {
+        "abilityUsed": false,
+        "colour": "red",
+        "cost": 2,
+        "name": "Prison",
+        "cardCountUnderMuseum": 0,
+        "ability": "(This district has no special ability.)"
+      },
+      {
+        "abilityUsed": false,
+        "colour": "green",
+        "cost": 2,
+        "name": "Trading Post",
+        "cardCountUnderMuseum": 0,
+        "ability": "(This district has no special ability.)"
+      },
+      {
+        "abilityUsed": false,
+        "colour": "blue",
+        "cost": 2,
+        "name": "Church",
+        "cardCountUnderMuseum": 0,
+        "ability": "(This district has no special ability.)"
+      },
+      {
+        "abilityUsed": false,
+        "colour": "green",
+        "cost": 2,
+        "name": "Market",
+        "cardCountUnderMuseum": 0,
+        "ability": "(This district has no special ability.)"
+      },
+      {
+        "abilityUsed": false,
+        "colour": "red",
+        "cost": 2,
+        "name": "Prison",
+        "cardCountUnderMuseum": 0,
+        "ability": "(This district has no special ability.)"
+      },
+      {
+        "abilityUsed": false,
+        "colour": "green",
+        "cost": 2,
+        "name": "Trading Post",
+        "cardCountUnderMuseum": 0,
+        "ability": "(This district has no special ability.)"
+      },
+      {
+        "abilityUsed": false,
+        "colour": "blue",
+        "cost": 2,
+        "name": "Church",
+        "cardCountUnderMuseum": 0,
+        "ability": "(This district has no special ability.)"
+      }
+    ],
+    "goldTokens": 4,
+    "builtCount": 0,
+    "handCards": [],
+    "firstCity": true,
+    "characterCard": {
+      "name": "Assassin",
+      "rank": 1,
+      "ability": "Select another character whom you wish to kill. The killed character loses their turn."
+    },
+    "playerNum": 1,
+    "faceUpCharactersNames": "[]"
+  },
+  "players": [
+    {
+      "abilityUsed": false,
+      "alive": true,
+      "cityCards": [
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 2,
+          "name": "Market",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "red",
+          "cost": 2,
+          "name": "Prison",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 2,
+          "name": "Trading Post",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "blue",
+          "cost": 2,
+          "name": "Church",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 2,
+          "name": "Market",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "red",
+          "cost": 2,
+          "name": "Prison",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 2,
+          "name": "Trading Post",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "blue",
+          "cost": 2,
+          "name": "Church",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        }
+      ],
+      "goldTokens": 4,
+      "builtCount": 0,
+      "handCards": [],
+      "firstCity": false,
+      "characterCard": {
+        "name": "Assassin",
+        "rank": 1,
+        "ability": "Select another character whom you wish to kill. The killed character loses their turn."
+      },
+      "playerNum": 1,
+      "faceUpCharactersNames": "[]"
+    },
+    {
+      "abilityUsed": false,
+      "alive": true,
+      "cityCards": [],
+      "goldTokens": 2,
+      "builtCount": 0,
+      "handCards": [
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 3,
+          "name": "Docks",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "red",
+          "cost": 1,
+          "name": "Watchtower",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "blue",
+          "cost": 2,
+          "name": "Church",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 4,
+          "name": "Harbor",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        }
+      ],
+      "firstCity": false,
+      "characterCard": {
+        "name": "Magician",
+        "rank": 3,
+        "ability": "Can either exchange their hand with another player\u2019s, or discard any number of district cards face down to the bottom of the deck and draw an equal number of cards from the district deck (can only do this once per turn)."
+      },
+      "playerNum": 2,
+      "faceUpCharactersNames": "[]"
+    },
+    {
+      "abilityUsed": false,
+      "alive": true,
+      "cityCards": [],
+      "goldTokens": 2,
+      "builtCount": 0,
+      "handCards": [
+        {
+          "abilityUsed": false,
+          "colour": "blue",
+          "cost": 1,
+          "name": "Temple",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "yellow",
+          "cost": 5,
+          "name": "Palace",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "purple",
+          "cost": 5,
+          "name": "Laboratory",
+          "cardCountUnderMuseum": 0,
+          "ability": "Once during your turn, you may discard a district card from your hand and receive one gold from the bank"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "purple",
+          "cost": 3,
+          "name": "Armory",
+          "cardCountUnderMuseum": 0,
+          "ability": "During your turn, you may destroy the Armory in order to destory any other district card of your choice in another player's city"
+        }
+      ],
+      "firstCity": false,
+      "characterCard": {
+        "name": "Thief",
+        "rank": 2,
+        "ability": "Select another character whom you wish to rob. When a player reveals that character to take his turn, you immediately take all of his gold. You cannot rob the Assassin or the killed character."
+      },
+      "playerNum": 3,
+      "faceUpCharactersNames": "[]"
+    },
+    {
+      "abilityUsed": false,
+      "alive": true,
+      "cityCards": [],
+      "goldTokens": 2,
+      "builtCount": 0,
+      "handCards": [
+        {
+          "abilityUsed": false,
+          "colour": "yellow",
+          "cost": 4,
+          "name": "Castle",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "blue",
+          "cost": 1,
+          "name": "Temple",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "purple",
+          "cost": 6,
+          "name": "School Of Magic",
+          "cardCountUnderMuseum": 0,
+          "ability": "For the purposes of income, the School Of Magic is considered to be the color of your choice.  If you are the King this round, for example, the School is considered to be a noble (yellow) district."
+        },
+        {
+          "abilityUsed": false,
+          "colour": "purple",
+          "cost": 5,
+          "name": "Map Room",
+          "cardCountUnderMuseum": 0,
+          "ability": "At the end of the game, you score one point for each card in your hand."
+        }
+      ],
+      "firstCity": false,
+      "characterCard": {
+        "name": "Warlord",
+        "rank": 8,
+        "ability": "Gains one gold for each red (military) district in their city. You can destroy one district your choice by paying one fewer gold than its building cost. You cannot destroy a district in a with 8 or more districts."
+      },
+      "playerNum": 4,
+      "faceUpCharactersNames": "[]"
+    },
+    {
+      "abilityUsed": false,
+      "alive": true,
+      "cityCards": [
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 1,
+          "name": "Tavern",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 2,
+          "name": "Trading Post",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "yellow",
+          "cost": 4,
+          "name": "Castle",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 1,
+          "name": "Tavern",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        }
+      ],
+      "goldTokens": 2,
+      "builtCount": 0,
+      "handCards": [],
+      "firstCity": false,
+      "characterCard": {
+        "name": "Merchant",
+        "rank": 6,
+        "ability": "Gains one gold for each green (trade) district in their city. Gains one extra gold."
+      },
+      "playerNum": 5,
+      "faceUpCharactersNames": "[]"
+    },
+    {
+      "abilityUsed": false,
+      "alive": true,
+      "cityCards": [],
+      "goldTokens": 2,
+      "builtCount": 0,
+      "handCards": [
+        {
+          "abilityUsed": false,
+          "colour": "green",
+          "cost": 5,
+          "name": "Town Hall",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "purple",
+          "cost": 5,
+          "name": "Smithy",
+          "cardCountUnderMuseum": 0,
+          "ability": "Once during your turn, you may pay two gold to draw 3 district cards."
+        },
+        {
+          "abilityUsed": false,
+          "colour": "purple",
+          "cost": 2,
+          "name": "Haunted City",
+          "cardCountUnderMuseum": 0,
+          "ability": "For the purposes of victory points, the Haunted City is conisdered to be of the color of your choice.  You cannot use this ability if you built it during the last round of the game"
+        },
+        {
+          "abilityUsed": false,
+          "colour": "red",
+          "cost": 5,
+          "name": "Fortress",
+          "cardCountUnderMuseum": 0,
+          "ability": "(This district has no special ability.)"
+        }
+      ],
+      "firstCity": false,
+      "characterCard": {
+        "name": "Bishop",
+        "rank": 5,
+        "ability": "Gains one gold for each blue (religious) district in their city. Their buildings cannot be destroyed by the Warlord, unless they are killed by the Assassin."
+      },
+      "playerNum": 6,
+      "faceUpCharactersNames": "[]"
+    }
+  ],
+  "endCondition": 8,
+  "deck": [
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 2,
+      "name": "Market",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 5,
+      "name": "Graveyard",
+      "cardCountUnderMuseum": 0,
+      "ability": "When the Warlord destroys a district, you may pay one gold to take the destroyed district into your hand.  You may not do this if you are the Warlord"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 6,
+      "name": "Throne Room",
+      "cardCountUnderMuseum": 0,
+      "ability": "Every time the Crown switches players, you receive one gold from the bank."
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 5,
+      "name": "Observatory",
+      "cardCountUnderMuseum": 0,
+      "ability": "If you choose to draw cards when you take an action, you draw 3 cards, keep one of your choice, and put the other 2 on the bottom of the deck"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 6,
+      "name": "Park",
+      "cardCountUnderMuseum": 0,
+      "ability": "If you have no cards in your hand at the end of your turn, you may draw 2 cards form the District Deck."
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 5,
+      "name": "Wishing Well",
+      "cardCountUnderMuseum": 0,
+      "ability": "At the end of the game, you score one point for every OTHER purple district in your city"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "yellow",
+      "cost": 3,
+      "name": "Manor",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "blue",
+      "cost": 2,
+      "name": "Church",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "yellow",
+      "cost": 4,
+      "name": "Castle",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 6,
+      "name": "Hospital",
+      "cardCountUnderMuseum": 0,
+      "ability": "Even if you are assassinated, you may take an action during your turn (but you may not build a district card or use your character's power)."
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 4,
+      "name": "Imperial Treasury",
+      "cardCountUnderMuseum": 0,
+      "ability": "At the end of the game, you score one point for each gold in your possesion.  Gold placed on your district cards do not count towards this total"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "red",
+      "cost": 2,
+      "name": "Prison",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "blue",
+      "cost": 1,
+      "name": "Temple",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "blue",
+      "cost": 5,
+      "name": "Cathedral",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "red",
+      "cost": 3,
+      "name": "Battlefield",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "red",
+      "cost": 3,
+      "name": "Battlefield",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 4,
+      "name": "Harbor",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 6,
+      "name": "Factory",
+      "cardCountUnderMuseum": 0,
+      "ability": "Your cost for building OTHER purple district cards is reduced by one.  This does not affect the Warlord's cost for destroying the card"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 3,
+      "name": "Docks",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 1,
+      "name": "Tavern",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 2,
+      "name": "Trading Post",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 6,
+      "name": "University",
+      "cardCountUnderMuseum": 0,
+      "ability": "This district costs 6 gold to build, but is worth 8 points at the end of the game"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "yellow",
+      "cost": 4,
+      "name": "Castle",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "yellow",
+      "cost": 5,
+      "name": "Palace",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 1,
+      "name": "Tavern",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "yellow",
+      "cost": 3,
+      "name": "Manor",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 5,
+      "name": "Bell Tower",
+      "cardCountUnderMuseum": 0,
+      "ability": "When you place the Bell Tower in your city, you may announce that the game will end after the round in which a player first places his 7th district.  You may do this even if the Bell Tower is your 7th district.  If the Bell Tower is later destroyed, the game end conditions return to normal"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "red",
+      "cost": 1,
+      "name": "Watchtower",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "yellow",
+      "cost": 3,
+      "name": "Manor",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 2,
+      "name": "Market",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 5,
+      "name": "Town Hall",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 3,
+      "name": "Keep",
+      "cardCountUnderMuseum": 0,
+      "ability": "The Keep cannot be destroyed by the Warlord"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 5,
+      "name": "Poor House",
+      "cardCountUnderMuseum": 0,
+      "ability": "If you have no gold at the end of your turn, receive one gold from the bank.  Gold placed on your district cards does not count as your gold for this purpose"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "red",
+      "cost": 1,
+      "name": "Watchtower",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 2,
+      "name": "Market",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "blue",
+      "cost": 5,
+      "name": "Cathedral",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "blue",
+      "cost": 3,
+      "name": "Monastary",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 3,
+      "name": "Keep",
+      "cardCountUnderMuseum": 0,
+      "ability": "The Keep cannot be destroyed by the Warlord"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "red",
+      "cost": 3,
+      "name": "Battlefield",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 1,
+      "name": "Tavern",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 5,
+      "name": "Quarry",
+      "cardCountUnderMuseum": 0,
+      "ability": "When building, you may play a district already found in your city.  You may only have one such duplicate district in your city at any one time"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "yellow",
+      "cost": 3,
+      "name": "Manor",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 3,
+      "name": "Docks",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "blue",
+      "cost": 3,
+      "name": "Monastary",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 6,
+      "name": "Library",
+      "cardCountUnderMuseum": 0,
+      "ability": "If you choose to draw cards you you take an action, you keep both of the cards you have drawn."
+    },
+    {
+      "abilityUsed": false,
+      "colour": "red",
+      "cost": 2,
+      "name": "Prison",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "red",
+      "cost": 5,
+      "name": "Fortress",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "yellow",
+      "cost": 3,
+      "name": "Manor",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 4,
+      "name": "Museum",
+      "cardCountUnderMuseum": 0,
+      "ability": "On your turn, you may place on district card from your hand face down under the Museum.  At the end of the game, you score one extra point for every card under the Museum"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "green",
+      "cost": 4,
+      "name": "Harbor",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "yellow",
+      "cost": 5,
+      "name": "Palace",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 3,
+      "name": "Lighthouse",
+      "cardCountUnderMuseum": 0,
+      "ability": "When you place the Lighthouse in your city, you may look through the District Deck, choose one card and add it to your hand.  Shuffle the deck afterwards."
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 6,
+      "name": "Great Wall",
+      "cardCountUnderMuseum": 0,
+      "ability": "The cost for the Warlord to destory any of your other districts is increased by one gold"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "purple",
+      "cost": 6,
+      "name": "Dragon Gate",
+      "cardCountUnderMuseum": 0,
+      "ability": "This district costs 6 gold to build, but is worth 8 points at the end of the game"
+    },
+    {
+      "abilityUsed": false,
+      "colour": "blue",
+      "cost": 3,
+      "name": "Monastary",
+      "cardCountUnderMuseum": 0,
+      "ability": "(This district has no special ability.)"
+    }
+  ],
+  "remainingCharacterCards": [{
+    "name": "Architect",
+    "rank": 7,
+    "ability": "Gains two extra district cards. Can build up to 3 districts per turn."
+  }],
+  "crowedPlayer": 0,
+  "currentCharacter": {
+    "name": "Assassin",
+    "rank": 1,
+    "ability": "Select another character whom you wish to kill. The killed character loses their turn."
+  },
+  "executable": true,
+  "startingIndex": 0,
+  "playerNum": 6,
+  "characters": [
+    {
+      "name": "Assassin",
+      "rank": 1,
+      "ability": "Select another character whom you wish to kill. The killed character loses their turn."
+    },
+    {
+      "name": "Thief",
+      "rank": 2,
+      "ability": "Select another character whom you wish to rob. When a player reveals that character to take his turn, you immediately take all of his gold. You cannot rob the Assassin or the killed character."
+    },
+    {
+      "name": "Magician",
+      "rank": 3,
+      "ability": "Can either exchange their hand with another player\u2019s, or discard any number of district cards face down to the bottom of the deck and draw an equal number of cards from the district deck (can only do this once per turn)."
+    },
+    {
+      "name": "King",
+      "rank": 4,
+      "ability": "Gains one gold for each yellow (noble) district in their city. They receive the crown token and will be the first to choose characters on the next round."
+    },
+    {
+      "name": "Bishop",
+      "rank": 5,
+      "ability": "Gains one gold for each blue (religious) district in their city. Their buildings cannot be destroyed by the Warlord, unless they are killed by the Assassin."
+    },
+    {
+      "name": "Merchant",
+      "rank": 6,
+      "ability": "Gains one gold for each green (trade) district in their city. Gains one extra gold."
+    },
+    {
+      "name": "Architect",
+      "rank": 7,
+      "ability": "Gains two extra district cards. Can build up to 3 districts per turn."
+    },
+    {
+      "name": "Warlord",
+      "rank": 8,
+      "ability": "Gains one gold for each red (military) district in their city. You can destroy one district your choice by paying one fewer gold than its building cost. You cannot destroy a district in a with 8 or more districts."
+    }
+  ],
+  "resourceCollected": true,
+  "destroyed": [],
+  "currentPhase": "turn",
+  "faceDownCard": {
+    "name": "King",
+    "rank": 4,
+    "ability": "Gains one gold for each yellow (noble) district in their city. They receive the crown token and will be the first to choose characters on the next round."
+  }
+}

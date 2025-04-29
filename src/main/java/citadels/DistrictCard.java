@@ -4,7 +4,6 @@ import processing.data.JSONObject;
 
 import java.util.Collections;
 import java.util.LinkedList;
-import java.util.Random;
 
 import static citadels.Util.input;
 import static citadels.Util.println;
@@ -285,7 +284,7 @@ public class DistrictCard extends Card {
     public boolean betterColourThan(DistrictCard other) {
         if (colour.equals("purple")) {
             if (other.colour.equals("purple")) {
-                return new Random().nextBoolean();
+                return app.getRand().nextBoolean();
             } else {
                 return true;
             }
@@ -293,7 +292,7 @@ public class DistrictCard extends Card {
         if (other.colour.equals("purple")) {
             return false;
         } else {
-            return new Random().nextBoolean();
+            return app.getRand().nextBoolean();
         }
     }
 

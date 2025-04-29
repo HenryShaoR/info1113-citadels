@@ -5,8 +5,6 @@ import java.util.*;
 import static citadels.Util.println;
 
 public class ComputerPlayer extends Player {
-    private final Random rand = new Random();
-
     public ComputerPlayer(App app, int playerNum) {
         super(app, playerNum);
     }
@@ -156,13 +154,13 @@ public class ComputerPlayer extends Player {
         }
 
         // Return a random available character
-        return rand.nextInt(availableCharacters.size());
+        return app.getRand().nextInt(availableCharacters.size());
     }
 
     @Override
     public void gainResources() {
         // Collect coins if the gold tokens are fewer than the threshold
-        if (getGoldTokens() < Threshold.LOWER_RESOURCE.getValue() || (getGoldTokens() < Threshold.UPPER_RESOURCE.getValue() && rand.nextBoolean())) {
+        if (getGoldTokens() < Threshold.LOWER_RESOURCE.getValue() || (getGoldTokens() < Threshold.UPPER_RESOURCE.getValue() && app.getRand().nextBoolean())) {
             addGoldTokens(2);
             println("Player %s collected 2 gold.", getPlayerNum());
             return;
@@ -234,13 +232,13 @@ public class ComputerPlayer extends Player {
             // any given target. Thus, randomly steal/kill someone
             case "Assassin":
                 do {
-                    target = rand.nextInt(8) + 1;
+                    target = app.getRand().nextInt(8) + 1;
                     // Redraw if the character cannot be in any player's hand
                 } while (getFaceUpCharactersNames().contains(characterNames.get(target - 1)));
                 break;
             case "Thief":
                 do {
-                    target = rand.nextInt(7) + 2;
+                    target = app.getRand().nextInt(7) + 2;
                     // Redraw if the character cannot be in any player's hand
                 } while (getFaceUpCharactersNames().contains(characterNames.get(target - 1)));
                 break;
@@ -306,7 +304,7 @@ public class ComputerPlayer extends Player {
                         }
                         // Find the player with the most-valued city,
                         // Break tie by gold count and random
-                        if (value > maxValue || (value == maxValue && player.getGoldTokens() > target.getGoldTokens() || (value == maxValue && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean()))) {
+                        if (value > maxValue || (value == maxValue && player.getGoldTokens() > target.getGoldTokens() || (value == maxValue && player.getGoldTokens() == target.getGoldTokens() && app.getRand().nextBoolean()))) {
                             maxValue = value;
                             target = player;
                         }
@@ -332,7 +330,7 @@ public class ComputerPlayer extends Player {
                         continue;
                     }
                     int building = player.getCityCards().size();
-                    if (building > maxBuilding || (building == maxBuilding && player.getGoldTokens() > target.getGoldTokens()) || (building == maxBuilding && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean())) {
+                    if (building > maxBuilding || (building == maxBuilding && player.getGoldTokens() > target.getGoldTokens()) || (building == maxBuilding && player.getGoldTokens() == target.getGoldTokens() && app.getRand().nextBoolean())) {
                         target = player;
                         maxBuilding = building;
                     }
@@ -462,7 +460,7 @@ public class ComputerPlayer extends Player {
         }
 
         // Break tie by random selection.
-        return rand.nextBoolean();
+        return app.getRand().nextBoolean();
     }
 
     private int chooseCard(DistrictCard card1, DistrictCard card2, String colour) {

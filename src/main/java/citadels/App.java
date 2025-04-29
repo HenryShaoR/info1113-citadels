@@ -10,7 +10,7 @@ import static citadels.Util.*;
 import static processing.core.PApplet.loadJSONObject;
 
 public class App implements GameObject {
-    private final Random rand = new Random();
+    private static final Random rand = new Random();
     private final ArrayList<String> characterNames = new ArrayList<>();
     private final ArrayList<DistrictCard> districts = new ArrayList<>();
     private final LinkedList<CharacterCard> characters = new LinkedList<>();
@@ -38,21 +38,26 @@ public class App implements GameObject {
 
 
     public App() {
-        readFile("cards.tsv");
-        readFile("characters.tsv");
-        while (true) {
-            try {
-                initialize();
-                break;
-            } catch (IndexOutOfBoundsException e) {
-                println("Fail to Run Command. Game is not Initialised Yet.");
+        try {
+            readFile("cards.tsv");
+            readFile("characters.tsv");
+            while (true) {
+                try {
+                    initialise();
+                    break;
+                } catch (IndexOutOfBoundsException e) {
+                    println("Fail to Run Command. Game is not Initialised Yet.");
+                }
             }
+            newRound();
+            findWinner();
+        } catch (ExitException e) {
+            println(e.getMessage());
         }
-        newRound();
-        findWinner();
     }
 
-    public App(String testcaseFilename, ArrayList<String> instructions, ArrayList<RunCmdReturn> results) {
+    public App(String testcaseFilename, ArrayList<String> instructions, ArrayList<RunCmdReturn> results, long seed) {
+        rand.setSeed(seed);
         loadJSON(loadJSONObject(new File("testcases/" + testcaseFilename)));
         for (String instruction : instructions) {
             results.add(runCmd(instruction));
@@ -60,6 +65,14 @@ public class App implements GameObject {
     }
 
     public static void main(String[] args) {
+        if (args.length > 0) {
+            try {
+                long seed = Long.parseLong(args[0]);
+                rand.setSeed(seed);
+            } catch (NumberFormatException e) {
+                //
+            }
+        }
         new App();
     }
 
@@ -80,7 +93,7 @@ public class App implements GameObject {
                 break;
             case "exit":
             case "quit":
-                System.exit(0);
+                throw new ExitException();
             case "hand":
                 println("You have %d gold. Cards in hand:", players.get(0).getGoldTokens());
                 cards = players.get(0).getHandCards();
@@ -272,7 +285,8 @@ public class App implements GameObject {
                         param += ".json";
                     }
                     println("\n\n\nLoading from %s...", param);
-                    executed = load(param);
+                    load(param);
+                    executed = false;  // If after loading, it returns here <=> the load does not throw an exit exception <=> failed to load the file
                     break;
                 }
 
@@ -318,7 +332,7 @@ public class App implements GameObject {
         }
     }
 
-    private boolean load(String filename) {
+    private void load(String filename) {
         try {
             File file = new File(filename);
             if (!file.exists()) {
@@ -327,7 +341,7 @@ public class App implements GameObject {
             loadJSON(loadJSONObject(file));
         } catch (FileNotFoundException e) {
             println("\nCannot load '%s'. File not found\n\n\n", filename);
-            return false;
+            return;
         }
 
         println("\nGame loaded from '%s'.\n\n\n", filename);
@@ -338,7 +352,7 @@ public class App implements GameObject {
                 if (playerNum == 0) {
                     while (true) {
                         try {
-                            initialize();
+                            initialise();
                             break;
                         } catch (IndexOutOfBoundsException e) {
                             println("Fail to Run Command. Game is not Initialised Yet.");
@@ -353,15 +367,14 @@ public class App implements GameObject {
                 for (Player player : players) {
                     if (player.getCityCards().size() >= endCondition) {
                         findWinner();
-                        System.exit(0);
+                        throw new ExitException();
                     }
                 }
                 println("Everyone is done, new round!");
                 newRound();
                 findWinner();
-                System.exit(0);
+                throw new ExitException();
         }
-        return true;
     }
 
     @Override
@@ -501,7 +514,7 @@ public class App implements GameObject {
         }
     }
 
-    private void initialize() throws IndexOutOfBoundsException {
+    private void initialise() throws IndexOutOfBoundsException {
         do {
             RunCmdReturn result = runCmd(input("Enter how many players [4-7]:\n> "));
             if (result.isExecuted()) {
@@ -527,7 +540,6 @@ public class App implements GameObject {
         crowedPlayer = rand.nextInt(playerNum);
         players.add(new HumanPlayer(this));
         for (int i = 1; i < playerNum; i++) {
-//        for (int i = 0; i < playerNum; i++) {
             players.add(new ComputerPlayer(this, i + 1));
         }
 
@@ -727,7 +739,7 @@ public class App implements GameObject {
                             actions.get(targetNum - 1).add("stolen");
                         }
                         abilityUsed = true;
-                    } else if (currentCharacter.getName().equals("Assassin") || currentCharacter.getName().equals("Thief")) {
+                    } else if (j == 0 && (currentCharacter.getName().equals("Assassin") || currentCharacter.getName().equals("Thief"))) {
                         println("You have used your %s ability before you saved your game progress.", currentCharacter.getName());
                     }
 
@@ -735,7 +747,7 @@ public class App implements GameObject {
                     if (!resourceCollected) {
                         currentPlayer.gainResources();
                         resourceCollected = true;
-                    } else {
+                    } else if (j == 0) {
                         println("You have collected resources before you saved your game progress.");
                     }
 
@@ -747,7 +759,7 @@ public class App implements GameObject {
                         for (DistrictCard card : currentPlayer.getCityCards()) {
                             if (card.getName().equals("Poor House")) {
                                 currentPlayer.addGoldTokens(1);
-                                println("Player %d received 1 gold token from Poor House special ability.");
+                                println("Player %d received 1 gold token from Poor House special ability.", j + 1);
                                 break;
                             }
                         }
@@ -759,7 +771,7 @@ public class App implements GameObject {
                             if (card.getName().equals("Park")) {
                                 currentPlayer.addCard(drawCard());
                                 currentPlayer.addCard(drawCard());
-                                println("Player %d drew 2 cards from Poor House special ability.");
+                                println("Player %d drew 2 cards from Poor House special ability.", j + 1);
                                 break;
                             }
                         }
@@ -856,8 +868,12 @@ public class App implements GameObject {
         return stubDistrictCard;
     }
 
-    /* Methods for testing */
+    /* Methods for Testing */
     public CharacterCard getCurrentCharacter() {
         return currentCharacter;
+    }
+
+    public Random getRand() {
+        return rand;
     }
 }
