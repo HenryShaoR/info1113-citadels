@@ -23,6 +23,9 @@ public class Util {
     public static String input(String format, Object... args) {
         print(format, args);
         String input = scanner.nextLine();
+        if (input.equals("exit") || input.equals("quit")) {
+            throw new ExitException();
+        }
         println(input);
         return input;
     }
@@ -30,6 +33,9 @@ public class Util {
     public static String input(String prompt) {
         print(prompt);
         String input = scanner.nextLine();
+        if (input.equals("exit") || input.equals("quit")) {
+            throw new ExitException();
+        }
         println(input);
         return input;
     }
