@@ -26,7 +26,6 @@ public class Util {
         if (input.equals("exit") || input.equals("quit")) {
             throw new ExitException();
         }
-        println(input);
         return input;
     }
 
@@ -36,7 +35,6 @@ public class Util {
         if (input.equals("exit") || input.equals("quit")) {
             throw new ExitException();
         }
-        println(input);
         return input;
     }
 
