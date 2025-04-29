@@ -2,11 +2,10 @@ package citadels;
 
 import java.util.*;
 
+import static citadels.Util.getRand;
 import static citadels.Util.println;
 
 public class ComputerPlayer extends Player {
-    private final Random rand = new Random();
-
     public ComputerPlayer(App app, int playerNum) {
         super(app, playerNum);
     }
@@ -37,24 +36,22 @@ public class ComputerPlayer extends Player {
         // Slow down the other player's process if the current player is falling behind
         float meanGold = 0, sdGold = 0, meanCitySize = 0, sdCitySize = 0;
         for (Player player : app.getPlayers()) {
-            if (player.getPlayerNum() != getPlayerNum()) {
-                meanGold += player.getGoldTokens();
-                meanCitySize += player.getCityCards().size();
-            }
+            meanGold += player.getGoldTokens();
+            meanCitySize += player.getCityCards().size();
         }
+        meanGold /= app.getPlayers().size();
+        meanCitySize /= app.getPlayers().size();
         for (Player player : app.getPlayers()) {
-            if (player.getPlayerNum() != getPlayerNum()) {
-                sdGold += (float) Math.pow(player.getGoldTokens() - meanGold, 2);
-                sdCitySize += (float) Math.pow(player.getCityCards().size() - meanCitySize, 2);
-            }
+            sdGold += (float) Math.pow(player.getGoldTokens() - meanGold, 2);
+            sdCitySize += (float) Math.pow(player.getCityCards().size() - meanCitySize, 2);
         }
         float goldSdDiff = 0;
         if (sdGold != 0) {
-            goldSdDiff = (meanGold - getGoldTokens()) / sdGold;
+            goldSdDiff = (getGoldTokens() - meanGold) / sdGold;
         }
         float citySizeSdDiff = 0;
         if (sdCitySize != 0) {
-            citySizeSdDiff = (meanCitySize - getCityCards().size()) / sdCitySize;
+            citySizeSdDiff = (getCityCards().size() - meanCitySize) / sdCitySize;
         }
         if (goldSdDiff < 0 || citySizeSdDiff < 0) {
             if (goldSdDiff < citySizeSdDiff) {
@@ -87,12 +84,6 @@ public class ComputerPlayer extends Player {
             if (goldSdDiff < 0) {
                 for (int i = 0; i < availableCharacters.size(); i++) {
                     if (availableCharacters.get(i).equals("Thief")) {
-                        return i;
-                    }
-                }
-            } else {
-                for (int i = 0; i < availableCharacters.size(); i++) {
-                    if (availableCharacters.get(i).equals("Warlord")) {
                         return i;
                     }
                 }
@@ -156,13 +147,13 @@ public class ComputerPlayer extends Player {
         }
 
         // Return a random available character
-        return rand.nextInt(availableCharacters.size());
+        return getRand().nextInt(availableCharacters.size());
     }
 
     @Override
     public void gainResources() {
         // Collect coins if the gold tokens are fewer than the threshold
-        if (getGoldTokens() < Threshold.LOWER_RESOURCE.getValue() || (getGoldTokens() < Threshold.UPPER_RESOURCE.getValue() && rand.nextBoolean())) {
+        if (getGoldTokens() < Threshold.LOWER_RESOURCE.getValue() || (getGoldTokens() < Threshold.UPPER_RESOURCE.getValue() && getRand().nextBoolean())) {
             addGoldTokens(2);
             println("Player %s collected 2 gold.", getPlayerNum());
             return;
@@ -234,13 +225,13 @@ public class ComputerPlayer extends Player {
             // any given target. Thus, randomly steal/kill someone
             case "Assassin":
                 do {
-                    target = rand.nextInt(8) + 1;
+                    target = getRand().nextInt(8) + 1;
                     // Redraw if the character cannot be in any player's hand
                 } while (getFaceUpCharactersNames().contains(characterNames.get(target - 1)));
                 break;
             case "Thief":
                 do {
-                    target = rand.nextInt(7) + 2;
+                    target = getRand().nextInt(7) + 2;
                     // Redraw if the character cannot be in any player's hand
                 } while (getFaceUpCharactersNames().contains(characterNames.get(target - 1)));
                 break;
@@ -300,20 +291,22 @@ public class ComputerPlayer extends Player {
                     Player target = app.getPlayers().get(0);
                     int maxValue = -1;
                     for (Player player : app.getPlayers()) {
+                        if (player.getPlayerNum() == getPlayerNum()) {
+                            continue;  // Avoid swapping with the player itself
+                        }
+
                         int value = 0;
                         for (DistrictCard card : player.getCityCards()) {
                             value += card.getCost();
                         }
                         // Find the player with the most-valued city,
                         // Break tie by gold count and random
-                        if (value > maxValue || (value == maxValue && player.getGoldTokens() > target.getGoldTokens() || (value == maxValue && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean()))) {
+                        if (value > maxValue || (value == maxValue && player.getGoldTokens() > target.getGoldTokens() || (value == maxValue && player.getGoldTokens() == target.getGoldTokens() && getRand().nextBoolean()))) {
                             maxValue = value;
                             target = player;
                         }
                     }
-                    if (target.getPlayerNum() != getPlayerNum()) {
-                        getCharacterCard().useAbility(this, "swap " + target.getPlayerNum());
-                    }
+                    getCharacterCard().useAbility(this, "swap " + target.getPlayerNum());
                 } else if (!cardIndexToRedraw.isEmpty()) {
                     StringBuilder allCardsToRedraw = new StringBuilder();
                     for (int i : cardIndexToRedraw) {
@@ -332,12 +325,12 @@ public class ComputerPlayer extends Player {
                         continue;
                     }
                     int building = player.getCityCards().size();
-                    if (building > maxBuilding || (building == maxBuilding && player.getGoldTokens() > target.getGoldTokens()) || (building == maxBuilding && player.getGoldTokens() == target.getGoldTokens() && rand.nextBoolean())) {
+                    if (building > maxBuilding || (building == maxBuilding && player.getGoldTokens() > target.getGoldTokens()) || (building == maxBuilding && player.getGoldTokens() == target.getGoldTokens() && getRand().nextBoolean())) {
                         target = player;
                         maxBuilding = building;
                     }
                 }
-                int targetCardIndex = 0, maxCardValue = -1;
+                int targetCardIndex = -1, maxCardValue = -1;
 
                 boolean hasGreatWall = false;
                 for (DistrictCard card : target.getCityCards()) {
@@ -352,6 +345,7 @@ public class ComputerPlayer extends Player {
 
                     // Cannot destroy Keep
                     if (card.getName().equals("Keep")) {
+                        println("keep");
                         continue;
                     }
 
@@ -359,14 +353,16 @@ public class ComputerPlayer extends Player {
                     if (card.getAbility().contains("worth 8 points")) {
                         cardValue = 8;
                     }
-                    if (card.getCost() <= getGoldTokens() - ((hasGreatWall) ? 0 : 1)) {
+                    if (card.getCost() - ((hasGreatWall) ? 0 : 1) <= getGoldTokens()) {
                         if (cardValue > maxCardValue || (cardValue == maxCardValue && card.betterColourThan(target.getCityCards().get(targetCardIndex)))) {
                             targetCardIndex = i;
                             maxCardValue = cardValue;
                         }
                     }
                 }
-                getCharacterCard().useAbility(this, "destroy " + target.getPlayerNum() + " " + (targetCardIndex + 1));
+                if (targetCardIndex != -1) {
+                    getCharacterCard().useAbility(this, "destroy " + target.getPlayerNum() + " " + (targetCardIndex + 1));
+                }
             default:
                 break;
         }
@@ -411,13 +407,10 @@ public class ComputerPlayer extends Player {
 
     /* Helpers */
 
-    private boolean keepCard1(DistrictCard card1, DistrictCard card2) {
-        // Get the purple card if there are any
-        if (card1.getColour().equals("purple") && !card2.getColour().equals("purple")) {
-            return true;
-        }
-        if (card2.getColour().equals("purple") && !card1.getColour().equals("purple")) {
-            return false;
+    public boolean keepCard1(DistrictCard card1, DistrictCard card2) {
+        // Get the purple card if one and only one of the cards is purple
+        if (card1.getColour().equals("purple") ^ card2.getColour().equals("purple")) {
+            return card1.getColour().equals("purple");
         }
 
         // Get the card that will earn more character bonus points
@@ -430,7 +423,7 @@ public class ComputerPlayer extends Player {
                 keptCard = chooseCard(card1, card2, "blue");
                 break;
             case "Merchant":
-                keptCard = chooseCard(card1, card2, "gold");
+                keptCard = chooseCard(card1, card2, "green");
                 break;
             case "Architect":
                 keptCard = chooseCard(card1, card2, "red");
@@ -449,11 +442,8 @@ public class ComputerPlayer extends Player {
             types.add(card.getColour());
         }
 
-        if (types.contains(card1.getColour()) && !types.contains(card2.getColour())) {
-            return true;
-        }
-        if (types.contains(card2.getColour()) && !types.contains(card1.getColour())) {
-            return false;
+        if (types.contains(card1.getColour()) ^ types.contains(card2.getColour())) {
+            return types.contains(card1.getColour());
         }
 
         // Break tie by selecting the least-costing card
@@ -462,15 +452,12 @@ public class ComputerPlayer extends Player {
         }
 
         // Break tie by random selection.
-        return rand.nextBoolean();
+        return getRand().nextBoolean();
     }
 
     private int chooseCard(DistrictCard card1, DistrictCard card2, String colour) {
-        if (card1.getColour().equals(colour) && !card2.getColour().equals(colour)) {
-            return 1;
-        }
-        if (card2.getColour().equals(colour) && !card1.getColour().equals(colour)) {
-            return 2;
+        if (card1.getColour().equals(colour) ^ card2.getColour().equals(colour)) {
+            return card1.getColour().equals(colour) ? 1 : 2;
         }
         return 0;
     }

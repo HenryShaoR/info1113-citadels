@@ -3,11 +3,10 @@ package citadels;
 import processing.data.JSONObject;
 
 import java.util.Collections;
+import java.util.EmptyStackException;
 import java.util.LinkedList;
-import java.util.Random;
 
-import static citadels.Util.input;
-import static citadels.Util.println;
+import static citadels.Util.*;
 
 public class DistrictCard extends Card {
     private String colour;
@@ -108,8 +107,10 @@ public class DistrictCard extends Card {
                     println("You don't have enough gold tokens to use %s's special ability. Needs 1, you have %d.", getName(), player.getGoldTokens());
                     return false;
                 }
-                DistrictCard recoveredCard = app.recoverLastDestroyed();
-                if (recoveredCard == null) {
+                DistrictCard recoveredCard;
+                try {
+                    recoveredCard = app.recoverLastDestroyed();
+                } catch (EmptyStackException e) {
                     println("Warlord hasn't destroyed any districts yet. Fail to execute the special ability.");
                     return false;
                 }
@@ -142,7 +143,7 @@ public class DistrictCard extends Card {
                     println("Invalid card number. Expected a number between 1 and %d, Got %s.", cards.size(), input);
                 }
                 player.addCard(cards.remove(cardNum - 1));
-                Collections.shuffle(cards);
+                Collections.shuffle(cards, getRand());
                 println("Player %d used %s's special ability: take 1 card from the deck and shuffle the remaining cards.", player.getPlayerNum(), getName());
                 abilityUsed = true;
                 return true;
@@ -168,7 +169,7 @@ public class DistrictCard extends Card {
                     }
                     targetPlayer = app.getPlayers().get(playerNum - 1);
                 } catch (NumberFormatException e) {
-                    println("Invalid player number input. Expect [1, %d], Got %d", app.getPlayers().size(), params[0]);
+                    println("Invalid player number input. Expect [1, %d], Got %s", app.getPlayers().size(), params[0]);
                     return false;
                 }
 
@@ -179,7 +180,7 @@ public class DistrictCard extends Card {
                     }
                     targetCard = targetPlayer.getCityCards().get(cardNum - 1);
                 } catch (NumberFormatException e) {
-                    println("Invalid card number input. Expect [1, %d], Got %d", targetPlayer.getCityCards().size(), params[1]);
+                    println("Invalid card number input. Expect [1, %d], Got %s", targetPlayer.getCityCards().size(), params[1]);
                     return false;
                 }
                 targetPlayer.destroyCard(targetCard, false);
@@ -200,7 +201,7 @@ public class DistrictCard extends Card {
                     }
                     targetCard = player.getHandCards().get(cardNum - 1);
                 } catch (NumberFormatException e) {
-                    println("Invalid player number input. Expect [1, %d], Got %d", app.getPlayers().size(), param);
+                    println("Invalid player number input. Expect [1, %d], Got %s", app.getPlayers().size(), param);
                     return false;
                 }
                 cardCountUnderMuseum++;
@@ -285,7 +286,7 @@ public class DistrictCard extends Card {
     public boolean betterColourThan(DistrictCard other) {
         if (colour.equals("purple")) {
             if (other.colour.equals("purple")) {
-                return new Random().nextBoolean();
+                return getRand().nextBoolean();
             } else {
                 return true;
             }
@@ -293,7 +294,7 @@ public class DistrictCard extends Card {
         if (other.colour.equals("purple")) {
             return false;
         } else {
-            return new Random().nextBoolean();
+            return getRand().nextBoolean();
         }
     }
 

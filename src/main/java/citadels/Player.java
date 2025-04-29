@@ -252,7 +252,7 @@ public abstract class Player implements GameObject {
                     break;
                 }
             }
-            printRow(String.format("Haunted City -> %s", missingColour), 0);
+            printRow(String.format("Haunted City is Considered %s", missingColour), 0);
             printRow("Building a District of Each Type", 3);
             score += 3;
         }
@@ -324,7 +324,7 @@ public abstract class Player implements GameObject {
         if (getCityCards().size() >= 8) {
             boolean isFirstCity = true;
             for (Player player : app.getPlayers()) {
-                if (player.getBuiltCount() >= 8) {
+                if (player.getCityCards().size() >= 8 && player.getPlayerNum() != playerNum) {
                     isFirstCity = false;
                     break;
                 }

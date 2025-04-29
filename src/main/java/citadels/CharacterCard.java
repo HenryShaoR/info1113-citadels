@@ -146,11 +146,6 @@ public class CharacterCard extends Card {
                     return false;
                 }
 
-                if (app.isDestroyed(card)) {
-                    println("The selected card is already destroyed.");
-                    return false;
-                }
-
                 for (DistrictCard cityCard : target.getCityCards()) {
                     if (cityCard.getName().equals("Great Wall")) {
                         hasGreatWall = true;

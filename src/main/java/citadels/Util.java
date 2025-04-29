@@ -3,13 +3,12 @@ package citadels;
 import processing.data.JSONArray;
 import processing.data.JSONObject;
 
-import java.util.AbstractList;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Scanner;
+import java.io.ByteArrayInputStream;
+import java.util.*;
 
 public class Util {
-    private static final Scanner scanner = new Scanner(System.in);
+    private static Scanner scanner = new Scanner(System.in);
+    private static Random rand = new Random();
 
     /* IO Methods */
 
@@ -23,16 +22,38 @@ public class Util {
 
     public static String input(String format, Object... args) {
         print(format, args);
-        return scanner.nextLine();
+        String input = scanner.nextLine();
+        if (input.equals("exit") || input.equals("quit")) {
+            throw new ExitException();
+        }
+        return input;
     }
 
     public static String input(String prompt) {
-        Util.print(prompt);
-        return scanner.nextLine();
+        print(prompt);
+        String input = scanner.nextLine();
+        if (input.equals("exit") || input.equals("quit")) {
+            throw new ExitException();
+        }
+        return input;
     }
 
     public static String input() {
         return input("> ");
+    }
+
+    public static Random getRand() {
+        return rand;
+    }
+
+    /* For Testing */
+
+    public static void setIn(ByteArrayInputStream inputStream) {
+        scanner = new Scanner(inputStream);
+    }
+
+    public static void resetRand(long seed) {
+        rand = new Random(seed);
     }
 
     /* JSON Methods */
