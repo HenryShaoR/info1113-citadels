@@ -58,8 +58,8 @@ public class AppTest extends TestTemplate {
 
         results = new ArrayList<>();
         instructions = new ArrayList<>();
-        instructions.add("save ???");
-        instructions.add("load ???");
+        instructions.add("save ?/?/?/?");
+        instructions.add("load ?/?/?/?");
         Util.resetRand(SEED);
         new App("testcase2-initialised.json", instructions, results);
         assertFalse(results.get(0).isExecuted());
@@ -195,8 +195,8 @@ public class AppTest extends TestTemplate {
         test1_1Helper(app1, "card", false);
         test1_1Helper(app1, "cards", false);
         test1_1Helper(app1, "card town hall", false);
-        test1_1Helper(app1, "save ???.json", false);
-        test1_1Helper(app1, "load ???.json", false);
+        test1_1Helper(app1, "save ?/?/?/?.json", false);
+        test1_1Helper(app1, "load ?/?/?/?.json", false);
         test1_1Helper(app1, "save", false);
         test1_1Helper(app1, "load", false);
         test1_1Helper(app1, "load", false);
