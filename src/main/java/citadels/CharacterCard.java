@@ -125,7 +125,7 @@ public class CharacterCard extends Card {
                     return false;
                 }
 
-                if (target.getCityCards().size() >= 8) {
+                if (target.getCityCards().size() >= app.getEndCondition()) {
                     println("You cannot destroy a district in a city with 8 or more districts.");
                     return false;
                 }

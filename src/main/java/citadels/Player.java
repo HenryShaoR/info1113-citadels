@@ -262,7 +262,7 @@ public abstract class Player implements GameObject {
             score += 4;
         } else {
             // Any other player who completed their city scores 2 points
-            if (cityCards.size() >= 8) {
+            if (cityCards.size() >= app.getEndCondition()) {
                 printRow("Completing a City", 2);
                 score += 2;
             }
@@ -273,14 +273,16 @@ public abstract class Player implements GameObject {
         return score;
     }
 
-    public void destroyCard(DistrictCard card, boolean putback) {
+    public void destroyCard(DistrictCard card, boolean byWarlord) {
         if (card.getName().equals("Bell Tower") && card.isAbilityUsed()) {
             println("Bell Tower is destroyed. Reverting the game end condition to 8 districts in a city");
             app.setEndCondition(8);
-            card.setAbilityUsed(false);
         }
-        if (putback) {
+        card.setAbilityUsed(false);
+        if (byWarlord) {
             app.addDestroyed(card);
+        } else {
+            app.discardCard(card);
         }
         cityCards.remove(card);
     }
@@ -321,10 +323,10 @@ public abstract class Player implements GameObject {
     }
 
     public void verifyFirstCity() {
-        if (getCityCards().size() >= 8) {
+        if (getCityCards().size() >= app.getEndCondition()) {
             boolean isFirstCity = true;
             for (Player player : app.getPlayers()) {
-                if (player.getCityCards().size() >= 8 && player.getPlayerNum() != playerNum) {
+                if (player.getCityCards().size() >= app.getEndCondition() && player.getPlayerNum() != playerNum) {
                     isFirstCity = false;
                     break;
                 }

@@ -855,6 +855,10 @@ public class App implements GameObject {
         this.endCondition = endCondition;
     }
 
+    public int getEndCondition() {
+        return endCondition;
+    }
+
     public DistrictCard getStubDistrictCard() {
         return stubDistrictCard;
     }
