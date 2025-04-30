@@ -8,7 +8,7 @@ import java.io.ByteArrayInputStream;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class DistrictCardTest extends TestTemplate{
+public class DistrictCardTest extends TestTemplate {
     private App app;
     private DistrictCard card;
     private Player player;
@@ -16,7 +16,7 @@ public class DistrictCardTest extends TestTemplate{
     @BeforeEach
     public void setUp() {
         app = testWithStdIn(new String[]{"5", "t", "exit"});
-        card = new DistrictCard(app, new String[] {"", "1", "", "1"});
+        card = new DistrictCard(app, new String[]{"", "1", "", "1"});
         player = app.getPlayers().get(1);
     }
 

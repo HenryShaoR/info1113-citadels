@@ -102,7 +102,7 @@ public abstract class Player implements GameObject {
         int targetIndex;
         try {
             targetIndex = Integer.parseInt(targetNum) - 1;
-            if (targetIndex < 0 || targetIndex > getHandCards().size()) {
+            if (targetIndex < 0 || targetIndex >= getHandCards().size()) {
                 return false;
             }
         } catch (NumberFormatException e) {

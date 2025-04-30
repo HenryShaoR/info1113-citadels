@@ -52,9 +52,10 @@ public class Util {
 
     /**
      * Converts an array of objects into a JSONArray.
+     *
      * @param objects the objects to be converted into a JSONArray.
+     * @param <T>     objects GameObject type.
      * @return the converted JSONArray.
-     * @param <T> objects GameObject type.
      */
     public static <T extends GameObject> JSONArray toJSONArray(AbstractList<T> objects) {
         JSONArray array = new JSONArray();
@@ -66,10 +67,11 @@ public class Util {
 
     /**
      * Converts a JSONArray into an array of GameObject's.
-     * @param jsonArray the JSON array to be loaded into the resultArray.
+     *
+     * @param jsonArray   the JSON array to be loaded into the resultArray.
      * @param resultArray the result array that the jsonArray will be loaded into.
-     * @param stub the stub object to be used to generate objects if the resultArray is smaller than the jsonArray.
-     * @param <T> the type of the GameObject in the resultArray.
+     * @param stub        the stub object to be used to generate objects if the resultArray is smaller than the jsonArray.
+     * @param <T>         the type of the GameObject in the resultArray.
      */
     @SuppressWarnings("unchecked")
     public static <T extends GameObject> void loadJSONArray(JSONArray jsonArray, AbstractList<T> resultArray, T stub) {
@@ -88,6 +90,7 @@ public class Util {
 
     /**
      * Converts an array of strings into a string.
+     *
      * @param strings the strings to be converted into a string.
      * @return the converted string.
      */
@@ -97,6 +100,7 @@ public class Util {
 
     /**
      * Converts a string into an array of strings.
+     *
      * @param string the string to be converted into an array of strings.
      * @return the converted array of strings.
      */

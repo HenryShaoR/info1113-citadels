@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CharacterCardTest extends TestTemplate{
+public class CharacterCardTest extends TestTemplate {
     private App app;
     private CharacterCard card;
     private Player player;
