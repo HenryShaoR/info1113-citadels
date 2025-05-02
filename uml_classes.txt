@@ -1,0 +1,199 @@
+GameObject
+--
++exportJSON(): JSONObject
++loadJSON(obj: JSONObject): void
++generateStub(): GameObject
+
+Card
+#app: App
+-ability: String
+-name: String
+--
++Card(app: App, name: String, ability: String)
++toString(): String
++useAbility(player: Player, param: String): boolean
++getAbility(): String
++setAbility(ability: String): void
++getName(): String
++setName(name: String): void
+
+DistrictCard
+-colour: String
+-cost: int
+-cardCountUnderMuseum: int
+-abilityUsed: boolean
+--
++DistrictCard(app: App, args: String[])
++toString(): String
++useAbility(player: Player, param: String): boolean
++exportJSON(): JSONObject
++loadJSON(obj: JSONObject): void
++generateStub(): DistrictCard
++getColour(): String
++getCost(): int
++betterColourThan(other: DistrictCard): boolean
++getCardCountUnderMuseum(): int
++isAbilityUsed(): boolean
++setAbilityUsed(abilityUsed: boolean): void
+
+CharacterCard
+-rank: int
+--
++CharacterCard(app: App, name: String, ability: String, rank: int)
++toString(): String
++useAbility(player: Player, param: String): boolean
++exportJSON(): JSONObject
++loadJSON(obj: JSONObject): void
++generateStub(): CharacterCard
++getRank(): int
+
+Player
+#app: App
+-cityCards: ArrayList<DistrictCard>
+-handCards: ArrayList<DistrictCard>
+-faceUpCharactersNames: ArrayList<String>
+-characterCard: CharacterCard
+-playerNum: int
+-goldTokens: int
+-builtCount: int
+-abilityUsed: boolean
+-firstCity: boolean
+-alive: boolean
+--
++Player(app: App, playerNum: int)
++chooseCharacterCard(characterCards: LinkedList<CharacterCard>, faceUpCards: ArrayList<CharacterCard>): int
++gainResources(): void
++moreActions(): void
++useAbility(characterNames: ArrayList<String>): int
++exportJSON(): JSONObject
++loadJSON(obj: JSONObject): void
++build(targetNum: String): boolean
++calculateScore(): int
++destroyCard(card: DistrictCard, byWarlord: boolean): void
++gainExtraCoinsFromCard(colour: String): int
++notDuplicated(targetCard: DistrictCard): boolean
++printRow(leftCol: Object, rightCol: Object): void
++redraw(card: DistrictCard): void
++swapHandCards(other: Player): void
++verifyFirstCity(): void
++isAbilityUsed(): boolean
++setAbilityUsed(abilityUsed: boolean): void
++isAlive(): boolean
++setAlive(alive: boolean): void
++getBuiltCount(): int
++setBuiltCount(builtCount: int): void
++getCharacterCard(): CharacterCard
++setCharacterCard(characterCard: CharacterCard): void
++getCityCards(): ArrayList<DistrictCard>
++getFaceUpCharactersNames(): ArrayList<String>
++setFaceUpCharactersNames(faceUpCharactersNames: ArrayList<String>): void
++setFirstCity(firstCity: boolean): void
++addGoldTokens(goldTokens: int): void
++getGoldTokens(): int
++setGoldTokens(goldTokens: int): void
++addCard(card: DistrictCard): void
++getHandCards(): ArrayList<DistrictCard>
++getPlayerNum(): int
+
+HumanPlayer
+--
++HumanPlayer(app: App, playerNum: int)
++chooseCharacterCard(characterCards: LinkedList<CharacterCard>, faceUpCards: ArrayList<CharacterCard>): int
++gainResources(): void
++moreActions(): void
++useAbility(characterNames: ArrayList<String>): int
++generateStub(): Player
+
+ComputerPlayer
+-minCostThreshold: int
+-strategy: String
+--
++ComputerPlayer(app: App, playerNum: int)
++chooseCharacterCard(characterCards: LinkedList<CharacterCard>, faceUpCards: ArrayList<CharacterCard>): int
++gainResources(): void
++moreActions(): void
++useAbility(characterNames: ArrayList<String>): int
++generateStub(): Player
+-calculateCardValue(card: DistrictCard): double
+-isGoodTarget(player: Player): boolean
+
+App
+-characterNames: ArrayList<String>
+-districts: ArrayList<DistrictCard>
+-characters: LinkedList<CharacterCard>
+-deck: LinkedList<DistrictCard>
+-players: ArrayList<Player>
+-destroyed: Stack<DistrictCard>
+-stubCharacterCard: CharacterCard
+-stubDistrictCard: DistrictCard
+-stubComputerPlayer: ComputerPlayer
+-remainingCharacterCards: LinkedList<CharacterCard>
+-faceUpCards: ArrayList<CharacterCard>
+-debug: boolean
+-executable: boolean
+-abilityUsed: boolean
+-resourceCollected: boolean
+-startingIndex: int
+-playerNum: int
+-characterNum: int
+-crowedPlayer: int
+-endCondition: int
+-currentPhase: String
+-currentPlayer: Player
+-currentCharacter: CharacterCard
+-faceDownCard: CharacterCard
+--
++App()
++App(testcaseFilename: String, instructions: ArrayList<String>, results: ArrayList<RunCmdReturn>)
++main(args: String[]): void
++runCmd(input: String, enableHelp: boolean): RunCmdReturn
++runCmd(input: String): RunCmdReturn
++exportJSON(): JSONObject
++loadJSON(obj: JSONObject): void
++generateStub(): App
+#readFile(filename: String): void
+-initialise(): void
+-CSP(): void
+-TP(): void
+-findWinner(): void
+-newRound(): void
++getCardDeck(): LinkedList<DistrictCard>
++drawCard(): DistrictCard
++discardCard(card: DistrictCard): void
++getCharacters(): LinkedList<CharacterCard>
++addDestroyed(card: DistrictCard): void
++recoverLastDestroyed(): DistrictCard
++isDestroyed(card: DistrictCard): boolean
++getPlayers(): ArrayList<Player>
++setEndCondition(endCondition: int): void
++getEndCondition(): int
++getStubDistrictCard(): DistrictCard
++getCurrentCharacter(): CharacterCard
+
+Util
+--
++println(format: String, args: Object...): void
++input(format: String, args: Object...): String
++getRand(): Random
++arrayStringify(list: ArrayList<String>): String
++arrayParse(str: String): ArrayList<String>
++toJSONArray(gameObjects: ArrayList<? extends GameObject>): JSONArray
++loadJSONArray(array: JSONArray, list: ArrayList<T>, stub: T): void
+
+ExitException
+--
++ExitException()
+
+RunCmdReturn
+-result: String
+-code: int
+--
++RunCmdReturn(result: String, code: int)
++getResult(): String
++getCode(): int
+
+Threshold
+-value: double
+--
++Threshold(value: double)
++getValue(): double 

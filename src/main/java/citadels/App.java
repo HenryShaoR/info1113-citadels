@@ -10,7 +10,6 @@ import static citadels.Util.*;
 import static processing.core.PApplet.loadJSONObject;
 
 public class App implements GameObject {
-    private static final Random rand = new Random();
     private final ArrayList<String> characterNames = new ArrayList<>();
     private final ArrayList<DistrictCard> districts = new ArrayList<>();
     private final LinkedList<CharacterCard> characters = new LinkedList<>();
