@@ -10,6 +10,10 @@ import java.util.Set;
 
 import static citadels.Util.*;
 
+/**
+ * Abstract base class representing a player in the Citadels game.
+ * Provides core functionality for both human and computer players.
+ */
 public abstract class Player implements GameObject {
     protected final App app;
     private final ArrayList<DistrictCard> cityCards = new ArrayList<>();
@@ -23,76 +27,24 @@ public abstract class Player implements GameObject {
     private boolean firstCity = false;
     private boolean alive = true;
 
+    /**
+     * Constructs a new player with the specified properties.
+     * @param app The main game application instance
+     * @param playerNum The player's number/ID in the game
+     */
     public Player(App app, int playerNum) {
         this.app = app;
         this.playerNum = playerNum;
     }
 
-    /* Abstract Methods */
-
-    public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards);
-
-    public abstract void gainResources();
-
-    public abstract void moreActions();
-
-    /**
-     * Use assassin and thief's abilities
-     *
-     * @param characterNames - the names of the characters that the player can use the ability on in the order of.
-     * @return -1 is the player did not use the ability, otherwise return the target player number.
-     */
-    public abstract int useAbility(ArrayList<String> characterNames);
-
-    /* Object Saver and Loader */
-
-    @Override
-    public JSONObject exportJSON() {
-        JSONObject player = new JSONObject();
-
-        player.setInt("playerNum", playerNum);
-
-        player.setJSONArray("cityCards", toJSONArray(cityCards));
-        player.setJSONArray("handCards", toJSONArray(handCards));
-        player.setString("faceUpCharactersNames", arrayStringify(faceUpCharactersNames));
-
-        if (characterCard != null) {
-            player.setJSONObject("characterCard", characterCard.exportJSON());
-        }
-
-        player.setInt("playerNum", playerNum);
-        player.setInt("goldTokens", goldTokens);
-        player.setInt("builtCount", builtCount);
-        player.setBoolean("abilityUsed", abilityUsed);
-        player.setBoolean("firstCity", firstCity);
-        player.setBoolean("alive", alive);
-
-        return player;
-    }
-
-    @Override
-    public void loadJSON(JSONObject obj) {
-        loadJSONArray(obj.getJSONArray("cityCards"), cityCards, app.getStubDistrictCard());
-        loadJSONArray(obj.getJSONArray("handCards"), handCards, app.getStubDistrictCard());
-        faceUpCharactersNames = arrayParse(obj.getString("faceUpCharactersNames"));
-
-        JSONObject character = obj.getJSONObject("characterCard");
-        if (character != null) {
-            characterCard = app.getCharacters().get(character.getInt("rank") - 1);
-        } else {
-            characterCard = null;
-        }
-
-        playerNum = obj.getInt("playerNum");
-        goldTokens = obj.getInt("goldTokens");
-        builtCount = obj.getInt("builtCount");
-        abilityUsed = obj.getBoolean("abilityUsed");
-        firstCity = obj.getBoolean("firstCity");
-        alive = obj.getBoolean("alive");
-    }
-
     /* Core Methods */
 
+    /**
+     * Attempts to build a district from the player's hand.
+     *
+     * @param targetNum The index (1-based) of the card to build from hand
+     * @return true if the district was successfully built, false otherwise
+     */    
     public boolean build(String targetNum) {
         if (getBuiltCount() >= 3 || (getBuiltCount() >= 1 && !getCharacterCard().getName().equals("Architect"))) {
             println("You cannot build any more buildings in this turn.");
@@ -170,6 +122,21 @@ public abstract class Player implements GameObject {
         return true;
     }
 
+    /**
+     * Prints a formatted row for score calculation display.
+     * 
+     * @param leftCol Left column content
+     * @param rightCol Right column content
+     */
+    public void printRow(Object leftCol, Object rightCol) {
+        println("| " + String.format("%" + 36 + "s", leftCol) + " | " + String.format("%-" + 16 + "s", rightCol) + " |");
+    }
+
+    /**
+     * Calculates the player's final score and print the calculation breakdown.
+     * 
+     * @return The player's total score
+     */
     public int calculateScore() {
         final String divider = "+--------------------------------------+------------------+";
         println("\n\nScore calculation breakdown for Player %d", playerNum);
@@ -273,6 +240,12 @@ public abstract class Player implements GameObject {
         return score;
     }
 
+    /**
+     * Removes a district card from the player's city.
+     * 
+     * @param card The district card to destroy
+     * @param byWarlord Whether the destruction is caused by the Warlord's ability
+     */
     public void destroyCard(DistrictCard card, boolean byWarlord) {
         if (card.getName().equals("Bell Tower") && card.isAbilityUsed()) {
             println("Bell Tower is destroyed. Reverting the game end condition to 8 districts in a city");
@@ -287,6 +260,13 @@ public abstract class Player implements GameObject {
         cityCards.remove(card);
     }
 
+    /**
+     * Calculates extra coins earned from district colors.
+     * Used by characters like the King (yellow), Bishop (blue), etc.
+     * 
+     * @param colour The color of districts to count
+     * @return Number of districts of the specified color
+     */
     public int gainExtraCoinsFromCard(String colour) {
         int coinsToGain = 0;
         for (DistrictCard card : getCityCards()) {
@@ -297,6 +277,12 @@ public abstract class Player implements GameObject {
         return coinsToGain;
     }
 
+    /**
+     * Checks if a district card would be a duplicate in the player's city.
+     * 
+     * @param targetCard The district card to check
+     * @return true if the card would not be a duplicate, false otherwise
+     */
     public boolean notDuplicated(DistrictCard targetCard) {
         for (DistrictCard card : cityCards) {
             if (card.getName().equals(targetCard.getName())) {
@@ -306,22 +292,32 @@ public abstract class Player implements GameObject {
         return true;
     }
 
-    public void printRow(Object leftCol, Object rightCol) {
-        println("| " + String.format("%" + 36 + "s", leftCol) + " | " + String.format("%-" + 16 + "s", rightCol) + " |");
-    }
-
+    /**
+     * Redraws a card from the player's hand.
+     * 
+     * @param card The card to redraw
+     */
     public void redraw(DistrictCard card) {
         handCards.remove(card);
         handCards.add(app.drawCard());
         app.discardCard(card);
     }
 
+    /**
+     * Swaps hand cards with another player.
+     * 
+     * @param other The other player to swap cards with
+     */
     public void swapHandCards(Player other) {
         ArrayList<DistrictCard> temp = handCards;
         handCards = other.handCards;
         other.handCards = temp;
     }
 
+    /**
+     * Checks if this player is the first to complete their city.
+     * Updates the firstCity flag accordingly.
+     */
     public void verifyFirstCity() {
         if (getCityCards().size() >= app.getEndCondition()) {
             boolean isFirstCity = true;
@@ -333,6 +329,82 @@ public abstract class Player implements GameObject {
             }
             setFirstCity(isFirstCity);
         }
+    }
+
+    /* Abstract Methods */
+
+    /**
+     * Allows the player to choose a character card from the available options.
+     * @param characterCards List of available character cards to choose from
+     * @param faceUpCards List of face-up character cards that cannot be chosen
+     * @return The index of the chosen character card
+     */
+    public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards);
+
+    /**
+     * Handles the resource gaining phase of the player's turn.
+     * Player can choose to either take gold tokens or draw district cards.
+     */
+    public abstract void gainResources();
+
+    /**
+     * Handles additional actions a player can take during their turn.
+     * This includes building districts and using character abilities.
+     */
+    public abstract void moreActions();
+
+    /**
+     * Handles the use of Assassin and Thief character abilities.
+     * @param characterNames List of character names that can be targeted
+     * @return -1 if ability was not used, otherwise returns the target player number
+     */
+    public abstract int useAbility(ArrayList<String> characterNames);
+
+    /* Object Saver and Loader */
+
+    @Override
+    public JSONObject exportJSON() {
+        JSONObject player = new JSONObject();
+
+        player.setInt("playerNum", playerNum);
+
+        player.setJSONArray("cityCards", toJSONArray(cityCards));
+        player.setJSONArray("handCards", toJSONArray(handCards));
+        player.setString("faceUpCharactersNames", arrayStringify(faceUpCharactersNames));
+
+        if (characterCard != null) {
+            player.setJSONObject("characterCard", characterCard.exportJSON());
+        }
+
+        player.setInt("playerNum", playerNum);
+        player.setInt("goldTokens", goldTokens);
+        player.setInt("builtCount", builtCount);
+        player.setBoolean("abilityUsed", abilityUsed);
+        player.setBoolean("firstCity", firstCity);
+        player.setBoolean("alive", alive);
+
+        return player;
+    }
+
+    @Override
+    public void loadJSON(JSONObject obj) {
+        loadJSONArray(obj.getJSONArray("cityCards"), cityCards, app.getStubDistrictCard());
+        loadJSONArray(obj.getJSONArray("handCards"), handCards, app.getStubDistrictCard());
+        faceUpCharactersNames = arrayParse(obj.getString("faceUpCharactersNames"));
+
+        JSONObject character = obj.getJSONObject("characterCard");
+        if (character != null) {
+            characterCard = app.getCharacters().get(character.getInt("rank") - 1);
+        } else {
+            characterCard = null;
+        }
+
+        playerNum = obj.getInt("playerNum");
+        goldTokens = obj.getInt("goldTokens");
+        builtCount = obj.getInt("builtCount");
+        abilityUsed = obj.getBoolean("abilityUsed");
+        firstCity = obj.getBoolean("firstCity");
+        alive = obj.getBoolean("alive");
     }
 
     /* Getters, Setters, and Helpers */

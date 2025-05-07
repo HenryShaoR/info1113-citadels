@@ -5,13 +5,29 @@ import java.util.LinkedList;
 
 import static citadels.Util.*;
 
+/**
+ * Represents a human player in the Citadels game.
+ * Handles user input and interaction for all player actions.
+ */
 public class HumanPlayer extends Player {
+    /**
+     * Constructs a new human player.
+     * @param app The main game application instance
+     */
     public HumanPlayer(App app) {
         super(app, 1);
     }
 
     /* Abstract Methods Implementations */
 
+    /**
+     * Allows the human player to choose a character card through console input.
+     * Displays available characters and validates user input.
+     *
+     * @param characterCards List of available character cards to choose from
+     * @param faceUpCards List of face-up character cards that cannot be chosen
+     * @return The index of the chosen character card
+     */
     @Override
     public int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards) {
         setFaceUpCharactersNames(new ArrayList<>());
@@ -47,6 +63,9 @@ public class HumanPlayer extends Player {
         }
     }
 
+    /**
+     * Asks the human player to choose which resource to collect.
+     */
     @Override
     public void gainResources() {
         String input;
@@ -124,6 +143,12 @@ public class HumanPlayer extends Player {
         addCard(kept);
     }
 
+    /**
+     * Handles character-specific abilities for the human player.
+     *
+     * @param characterNames List of character names that can be targeted
+     * @return -1 if ability was not used, otherwise returns the target character's rank
+     */
     @Override
     public int useAbility(ArrayList<String> characterNames) {
         int target = -1;
@@ -219,6 +244,9 @@ public class HumanPlayer extends Player {
         return target;
     }
 
+    /**
+     * Handles additional actions for the human player's turn.
+     */
     @Override
     public void moreActions() {
         println("Your turn.");
@@ -227,6 +255,11 @@ public class HumanPlayer extends Player {
         }
     }
 
+    /**
+     * Generates a stub instance of a human player.
+     * Used for testing and JSON serialization.
+     * @return A new HumanPlayer instance
+     */
     @Override
     public HumanPlayer generateStub() {
         return new HumanPlayer(app);

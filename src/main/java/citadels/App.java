@@ -9,33 +9,63 @@ import java.util.*;
 import static citadels.Util.*;
 import static processing.core.PApplet.loadJSONObject;
 
+/**
+ * Main application class for the Citadels game.
+ */
 public class App implements GameObject {
+    /** List of character names available in the game */
     private final ArrayList<String> characterNames = new ArrayList<>();
+    /** List of all district cards available in the game */
     private final ArrayList<DistrictCard> districts = new ArrayList<>();
+    /** List of all character cards available in the game */
     private final LinkedList<CharacterCard> characters = new LinkedList<>();
+    /** Deck of district cards for drawing */
     private final LinkedList<DistrictCard> deck = new LinkedList<>();
+    /** List of players participating in the game */
     private final ArrayList<Player> players = new ArrayList<>();
+    /** Stack of district cards that have been destroyed by the Warlord */
     private final Stack<DistrictCard> destroyed = new Stack<>();
+    /** Stub character card for JSON serialization */
     private final CharacterCard stubCharacterCard = new CharacterCard(this, "", "", 0);
+    /** Stub district card for JSON serialization */
     private final DistrictCard stubDistrictCard = new DistrictCard(this, new String[]{"", "", "", "0"});
+    /** Stub computer player for JSON serialization */
     private final ComputerPlayer stubComputerPlayer = new ComputerPlayer(this, 0);
+    /** Character cards remaining in the selection phase */
     private LinkedList<CharacterCard> remainingCharacterCards = new LinkedList<>();
+    /** Character cards that are face up and visible to all players */
     private ArrayList<CharacterCard> faceUpCards = new ArrayList<>();
+    /** Flag for debug mode that shows additional information */
     private boolean debug = false;
+    /** Flag indicating if player actions are currently allowed */
     private boolean executable = false;
+    /** Flag indicating if a character ability has been used in the current turn */
     private boolean abilityUsed = false;
+    /** Flag indicating if resources have been collected in the current turn */
     private boolean resourceCollected = false;
+    /** Index of the player who starts the selection phase */
     private int startingIndex = 0;
+    /** Number of players in the game */
     private int playerNum;
+    /** Number of character cards in the game */
     private int characterNum = 0;
+    /** Index of the player who holds the crown */
     private int crowedPlayer;
+    /** Number of districts required to end the game */
     private int endCondition = 8;
+    /** Current phase of the game (init, selection, turn) */
     private String currentPhase = "init";
+    /** Reference to the player whose turn it currently is */
     private Player currentPlayer;
+    /** Reference to the character card that is currently active */
     private CharacterCard currentCharacter;
+    /** Reference to the character card that is face down during selection */
     private CharacterCard faceDownCard;
 
-
+    /**
+     * Constructs a new game instance and runs the main game loop.
+     * Initializes game components, starts the rounds, and determines the winner.
+     */
     public App() {
         try {
             readFile("cards.tsv");
@@ -55,6 +85,14 @@ public class App implements GameObject {
         }
     }
 
+    /**
+     * Constructs a game instance for testing purposes.
+     * Loads a test case and executes a series of instructions.
+     *
+     * @param testcaseFilename The JSON file containing the test case setup
+     * @param instructions List of commands to execute
+     * @param results List to store the results of executed commands
+     */
     public App(String testcaseFilename, ArrayList<String> instructions, ArrayList<RunCmdReturn> results) {
         loadJSON(loadJSONObject(new File("testcases/" + testcaseFilename)));
         for (String instruction : instructions) {
@@ -62,12 +100,25 @@ public class App implements GameObject {
         }
     }
 
+    /**
+     * Entry point for the Citadels game application.
+     * Creates a new game instance to start the game.
+     * 
+     * @param args Command line arguments (not used)
+     */
     public static void main(String[] args) {
         new App();
     }
 
     /* Input Processing */
 
+    /**
+     * Processes a game command with optional help display.
+     *
+     * @param input The command to process
+     * @param enableHelp Whether to show help information for commands
+     * @return A RunCmdReturn object containing the command result
+     */
     public RunCmdReturn runCmd(String input, boolean enableHelp) {
         ArrayList<DistrictCard> cards;
         boolean executed = true;
@@ -109,9 +160,9 @@ public class App implements GameObject {
             case "debug":
                 debug = !debug;
                 if (debug) {
-                    println("Enabled debug mode. You can now see all player’s hands.");
+                    println("Enabled debug mode. You can now see all player's hands.");
                 } else {
-                    println("Disabled debug mode. You cannot see any player’s hands.");
+                    println("Disabled debug mode. You cannot see any player's hands.");
                 }
                 break;
             case "help":
@@ -303,12 +354,26 @@ public class App implements GameObject {
         return new RunCmdReturn(input, executed);
     }
 
+    /**
+     * Processes a game command without help display.
+     * Shorthand method that calls runCmd with enableHelp set to false.
+     * 
+     * @param input The command to process
+     * @return A RunCmdReturn object containing the command result
+     */
     public RunCmdReturn runCmd(String input) {
         return runCmd(input, false);
     }
 
     /* Game Saver and Loader */
 
+    /**
+     * Saves the current game state to a file.
+     * Serializes the game state to JSON and writes it to the specified file.
+     * 
+     * @param filename The file to save the game state to
+     * @return true if save was successful, false otherwise
+     */
     private boolean save(String filename) {
         JSONObject game = exportJSON();
 
@@ -322,6 +387,12 @@ public class App implements GameObject {
         }
     }
 
+    /**
+     * Loads a game state from a file.
+     * Deserializes the game state from JSON and resumes the game from the loaded state.
+     * 
+     * @param filename The file to load the game state from
+     */
     private void load(String filename) {
         try {
             File file = new File(filename);
@@ -367,6 +438,12 @@ public class App implements GameObject {
         }
     }
 
+    /**
+     * Exports the game state to a JSON object.
+     * Serializes all game components including cards, players, and game state flags.
+     * 
+     * @return JSONObject containing the serialized state of the game
+     */
     @Override
     public JSONObject exportJSON() {
         JSONObject game = new JSONObject();
@@ -402,6 +479,12 @@ public class App implements GameObject {
         return game;
     }
 
+    /**
+     * Loads the game state from a JSON object.
+     * Deserializes all game components and restores the game state.
+     * 
+     * @param obj JSONObject containing the state to load
+     */
     @Override
     public void loadJSON(JSONObject obj) {
         // If the game is not initialised yet, always put the human player as the first player.
@@ -466,13 +549,25 @@ public class App implements GameObject {
         }
     }
 
+    /**
+     * Not supported for App class.
+     * 
+     * @return Never returns, always throws RuntimeException
+     * @throws RuntimeException Always thrown as App class cannot be generated as a stub
+     */
     @Override
     public App generateStub() {
         throw new RuntimeException("Cannot generate stub for App");
     }
 
     /* Initialisation Methods */
-
+    
+    /**
+     * Reads and processes game data files.
+     * Loads district and character cards from TSV files.
+     * 
+     * @param filename The TSV file to read (cards.tsv or characters.tsv)
+     */
     protected void readFile(String filename) {
         try (InputStream inputStream = this.getClass().getResourceAsStream(filename)) {
             if (inputStream == null) {
@@ -504,6 +599,13 @@ public class App implements GameObject {
         }
     }
 
+    /**
+     * Initializes the game state.
+     * Sets up players, shuffles decks, and deals initial cards.
+     * Prompts the user for the number of players and sets up the game accordingly.
+     * 
+     * @throws IndexOutOfBoundsException if initialization fails
+     */
     private void initialise() throws IndexOutOfBoundsException {
         do {
             RunCmdReturn result = runCmd(input("Enter how many players [4-7]:\n> "));
@@ -555,7 +657,9 @@ public class App implements GameObject {
     /* Gameplay Methods */
 
     /**
-     * Character Selection Phase
+     * Character Selection Phase (CSP) of the game.
+     * Handles the process of players choosing their characters for the round.
+     * Manages the face-up and face-down card removal and character distribution.
      */
     private void CSP() {
         println("================================");
@@ -634,7 +738,9 @@ public class App implements GameObject {
     }
 
     /**
-     * Turn Phase
+     * Turn Phase (TP) phase of the game.
+     * Processes each player's turn in order of character rank.
+     * Handles character abilities, resource collection, building, and special district effects.
      */
     private void TP() {
         currentPhase = "turn";
@@ -792,6 +898,10 @@ public class App implements GameObject {
         startingIndex = crowedPlayer;
     }
 
+    /**
+     * Determines and announces the winner of the game.
+     * Calculates final scores for all players and identifies the player with the highest score.
+     */
     private void findWinner() {
         int winner = -1, maxScore = -1;
         for (int i = 0; i < playerNum; i++) {
@@ -804,6 +914,12 @@ public class App implements GameObject {
         println("\n\nCongratulation to Player %d, You Won With a Score of %d.", winner + 1, maxScore);
     }
 
+    /**
+     * Starts a new round of the game.
+     * Resets character cards and player states, then runs the Character Selection Phase
+     * followed by the Turn Phase. Continues until end condition is met.
+     * Uses recursion to handle multiple rounds.
+     */
     private void newRound() {
         CSP();
         TP();

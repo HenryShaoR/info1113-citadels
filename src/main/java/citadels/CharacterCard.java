@@ -7,9 +7,21 @@ import java.util.Set;
 
 import static citadels.Util.println;
 
+/**
+ * Represents a character card in the Citadels game.
+ * Character cards provide special abilities to players and determine the order of play.
+ * Each character has a rank that determines when they take their turn during the round.
+ */
 public class CharacterCard extends Card {
     private int rank;
 
+    /**
+     * Constructs a new character card with the specified properties.
+     * @param app The main game application instance
+     * @param name The name of the character
+     * @param ability The description of the character's special ability
+     * @param rank The rank of the character which determines turn order
+     */
     public CharacterCard(App app, String name, String ability, int rank) {
         super(app, name, ability);
         this.rank = rank;
@@ -17,11 +29,22 @@ public class CharacterCard extends Card {
 
     /* Abstract Methods Implementations */
 
+    /**
+     * Returns a string representation of the character card.
+     * @return A string in the format "name: ability"
+     */
     @Override
     public String toString() {
         return getName() + ": " + getAbility();
     }
 
+    /**
+     * Executes the special ability of the character card.
+     * 
+     * @param player The player who is using the ability
+     * @param param Command parameters in the format "action [args...]"
+     * @return true if the ability was successfully used, false otherwise
+     */
     @Override
     public boolean useAbility(Player player, String param) {
         String[] decomposed = param.split(" ");
@@ -170,6 +193,10 @@ public class CharacterCard extends Card {
         }
     }
 
+    /**
+     * Exports the character card's state to a JSON object.
+     * @return JSONObject containing the serialized state of the character card
+     */
     @Override
     public JSONObject exportJSON() {
         JSONObject card = new JSONObject();
@@ -182,6 +209,10 @@ public class CharacterCard extends Card {
         return card;
     }
 
+    /**
+     * Loads the character card's state from a JSON object.
+     * @param obj JSONObject containing the state to load
+     */
     @Override
     public void loadJSON(JSONObject obj) {
         setAbility(obj.getString("ability"));
@@ -190,6 +221,10 @@ public class CharacterCard extends Card {
         rank = obj.getInt("rank");
     }
 
+    /**
+     * Generates a stub instance of a character card.
+     * @return A new CharacterCard instance with default values
+     */
     @Override
     public CharacterCard generateStub() {
         return new CharacterCard(app, "", "", 0);

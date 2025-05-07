@@ -5,13 +5,29 @@ import java.util.*;
 import static citadels.Util.getRand;
 import static citadels.Util.println;
 
+/**
+ * Represents a computer-controlled player in the Citadels game.
+ * Implements intelligent decision-making for all player actions based on game state and thresholds.
+ */
 public class ComputerPlayer extends Player {
+    /**
+     * Constructs a new computer player.
+     * @param app The main game application instance
+     * @param playerNum The player's number/ID in the game
+     */
     public ComputerPlayer(App app, int playerNum) {
         super(app, playerNum);
     }
 
     /* Abstract Methods Implementations */
 
+    /**
+     * Logic for choosing a character card.
+     *
+     * @param characterCards List of available character cards to choose from
+     * @param faceUpCards List of face-up character cards that cannot be chosen
+     * @return The index of the chosen character card
+     */
     @Override
     public int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards) {
         ArrayList<String> availableCharacters = new ArrayList<>();
@@ -150,6 +166,10 @@ public class ComputerPlayer extends Player {
         return getRand().nextInt(availableCharacters.size());
     }
 
+    /**
+     * Logic for gaining resources.
+     * Makes decisions based on current gold tokens and resource thresholds.
+     */
     @Override
     public void gainResources() {
         // Collect coins if the gold tokens are fewer than the threshold
@@ -216,6 +236,12 @@ public class ComputerPlayer extends Player {
         println("Player %s collected a card.", getPlayerNum());
     }
 
+    /**
+     * Logic for using character abilities.
+     *
+     * @param characterNames List of character names that can be targeted
+     * @return -1 if ability was not used, otherwise returns the target character's rank
+     */
     @Override
     public int useAbility(ArrayList<String> characterNames) {
         int target = -1;
@@ -273,6 +299,9 @@ public class ComputerPlayer extends Player {
         return target;
     }
 
+    /**
+     * Logic for additional actions during turn.
+     */
     @Override
     public void moreActions() {
         // Special abilities
@@ -400,6 +429,11 @@ public class ComputerPlayer extends Player {
         }
     }
 
+    /**
+     * Generates a stub instance of a computer player.
+     * Used for testing and JSON serialization.
+     * @return A new ComputerPlayer instance
+     */
     @Override
     public ComputerPlayer generateStub() {
         return new ComputerPlayer(app, 0);
@@ -407,6 +441,13 @@ public class ComputerPlayer extends Player {
 
     /* Helpers */
 
+    /**
+     * Helper method to decide which card to keep when drawing multiple cards.
+     *
+     * @param card1 First card to compare
+     * @param card2 Second card to compare
+     * @return true if card1 should be kept, false if card2 should be kept
+     */
     public boolean keepCard1(DistrictCard card1, DistrictCard card2) {
         // Get the purple card if one and only one of the cards is purple
         if (card1.getColour().equals("purple") ^ card2.getColour().equals("purple")) {
@@ -455,6 +496,15 @@ public class ComputerPlayer extends Player {
         return getRand().nextBoolean();
     }
 
+    /**
+     * Helper method to choose between two cards based on color preference.
+     * Used for optimizing district color combinations.
+     *
+     * @param card1 First card to compare
+     * @param card2 Second card to compare
+     * @param colour Preferred color to consider
+     * @return 1 if card1 is chosen, 2 if card2 is chosen
+     */
     private int chooseCard(DistrictCard card1, DistrictCard card2, String colour) {
         if (card1.getColour().equals(colour) ^ card2.getColour().equals(colour)) {
             return card1.getColour().equals(colour) ? 1 : 2;
