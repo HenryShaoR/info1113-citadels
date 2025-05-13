@@ -1,0 +1,64 @@
+\documentclass{article}
+\usepackage[margin=2.7cm,a4paper]{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{mathptmx}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+
+\begin{document}
+
+\chead{SID: $540760716$}
+\rhead{}
+
+\section{Interface}
+
+The save/load was the last functionality in my design. To make the minimal changes to the existing codes, I implemented \textbf{GameObject} interface that can export to and load from JSON objects for all objects in the game. This interface requires three methods:
+\begin{itemize}
+    \item \texttt{exportJSON()} - Export an object to a JSON object that records all necessary information needed when loading the game.
+    \item \texttt{loadJSON(JSONObject obj)} - Read and load from JSON to restore object state
+    \item \texttt{generateStub()} - Creates a stub object that is to be added into a list of game objects.
+\end{itemize}
+
+Using the OOP designs, it allows me to easily store the game state of each game object (such as the player status, game progress, and whether the card's ability is used) individually and combine them into a large JSON file that stores the states of all game objects, and from a large JSON file to decompose to individual JSON objects and load the object using the data stored in those JSON objects.
+
+\section{Abstract Classes and Class Hierarchy}
+
+The code has two abstract classes:
+
+\begin{enumerate}
+    \item \textbf{Card}
+    \begin{itemize}
+        \item Common attributes: name, ability
+        \item Abstract methods: \texttt{toString()}, \texttt{useAbility()}
+        \item Extended by:
+        \begin{itemize}
+            \item \textbf{DistrictCard} - Represents city districts with costs, colours, and special abilities
+            \item \textbf{CharacterCard} - Represents character roles with ranks and special abilities
+        \end{itemize}
+    \end{itemize}
+
+    \item \textbf{Player}
+    \begin{itemize}
+        \item Core game mechanics: building districts, calculating scores, managing resources
+        \item Abstract methods for human/computer behaviours:
+        \begin{itemize}
+            \item \texttt{chooseCharacterCard()} - Character selection strategy
+            \item \texttt{gainResources()} - Resource collection method
+            \item \texttt{moreActions()} - Additional turn actions
+            \item \texttt{useAbility()} - Character ability usage
+        \end{itemize}
+        \item Extended by:
+        \begin{itemize}
+            \item \textbf{HumanPlayer} - Handles user input and interaction
+            \item \textbf{ComputerPlayer} - Implements AI decision-making
+        \end{itemize}
+    \end{itemize}
+\end{enumerate}
+
+As class hierarchy is used, when iterating through all players, I do not need to concern if the player is a human player or a computer player, since they are all sub-classes of \texttt{Player}. This allows me to use a consistent way to perform the desired action regardless of whether the player is a human or computer-controlled. E.g., I can use one line: \texttt{player.gainResource()} not only to ask the human player which resource (gold/cards) they want to collect, but also to let the computer-controlled player to automatically choose the resource, without needing to test the type of \texttt{player} and call different methods accordingly.
+
+It also benefits me when managing differnt types of \texttt{Card} (i.e., \texttt{CharacterCard} and \texttt{DistrictCard}). By using the abstract class \texttt{Card}, I can design different methods to implement the special abilities of a character card and a purple district card. It also enables me to treat those two types of cards collectively when the user searches for the special ability of a card by using command \texttt{info <card name>}. It allows me to traverse all \texttt{Card} objects and use the common method \texttt{getName()} and \texttt{getAbility()} to test if the name matches and return the special ability of the card in one for loop. This helps me to keep my code clear and concise.
+
+\end{document} 
