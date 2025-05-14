@@ -13,53 +13,29 @@ import static processing.core.PApplet.loadJSONObject;
  * Main application class for the Citadels game.
  */
 public class App implements GameObject {
-    /** List of character names available in the game */
     private final ArrayList<String> characterNames = new ArrayList<>();
-    /** List of all district cards available in the game */
     private final ArrayList<DistrictCard> districts = new ArrayList<>();
-    /** List of all character cards available in the game */
     private final LinkedList<CharacterCard> characters = new LinkedList<>();
-    /** Deck of district cards for drawing */
     private final LinkedList<DistrictCard> deck = new LinkedList<>();
-    /** List of players participating in the game */
     private final ArrayList<Player> players = new ArrayList<>();
-    /** Stack of district cards that have been destroyed by the Warlord */
     private final Stack<DistrictCard> destroyed = new Stack<>();
-    /** Stub character card for JSON serialization */
     private final CharacterCard stubCharacterCard = new CharacterCard(this, "", "", 0);
-    /** Stub district card for JSON serialization */
     private final DistrictCard stubDistrictCard = new DistrictCard(this, new String[]{"", "", "", "0"});
-    /** Stub computer player for JSON serialization */
     private final ComputerPlayer stubComputerPlayer = new ComputerPlayer(this, 0);
-    /** Character cards remaining in the selection phase */
     private LinkedList<CharacterCard> remainingCharacterCards = new LinkedList<>();
-    /** Character cards that are face up and visible to all players */
     private ArrayList<CharacterCard> faceUpCards = new ArrayList<>();
-    /** Flag for debug mode that shows additional information */
     private boolean debug = false;
-    /** Flag indicating if player actions are currently allowed */
     private boolean executable = false;
-    /** Flag indicating if a character ability has been used in the current turn */
     private boolean abilityUsed = false;
-    /** Flag indicating if resources have been collected in the current turn */
     private boolean resourceCollected = false;
-    /** Index of the player who starts the selection phase */
     private int startingIndex = 0;
-    /** Number of players in the game */
     private int playerNum;
-    /** Number of character cards in the game */
     private int characterNum = 0;
-    /** Index of the player who holds the crown */
     private int crowedPlayer;
-    /** Number of districts required to end the game */
     private int endCondition = 8;
-    /** Current phase of the game (init, selection, turn) */
     private String currentPhase = "init";
-    /** Reference to the player whose turn it currently is */
     private Player currentPlayer;
-    /** Reference to the character card that is currently active */
     private CharacterCard currentCharacter;
-    /** Reference to the character card that is face down during selection */
     private CharacterCard faceDownCard;
 
     /**

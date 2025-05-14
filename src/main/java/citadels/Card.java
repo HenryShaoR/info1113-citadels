@@ -5,11 +5,8 @@ package citadels;
  * This class provides the basic structure for both District and Character cards.
  */
 abstract public class Card implements GameObject {
-    /** Reference to the main game application */
     protected final App app;
-    /** Description of the card's special ability */
     private String ability;
-    /** Name of the card */
     private String name;
 
     /**

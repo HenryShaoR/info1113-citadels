@@ -11,9 +11,7 @@ import java.util.*;
  * and JSON data manipulation used throughout the Citadels game.
  */
 public class Util {
-    /** Scanner instance for reading user input */
     private static Scanner scanner = new Scanner(System.in);
-    /** Random number generator instance */
     private static Random rand = new Random();
 
     /* IO Methods */
