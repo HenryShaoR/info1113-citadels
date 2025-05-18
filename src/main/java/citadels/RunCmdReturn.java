@@ -11,7 +11,8 @@ public class RunCmdReturn {
 
     /**
      * Constructs a new RunCmdReturn with the specified input and execution status.
-     * @param input The command input string
+     *
+     * @param input    The command input string
      * @param executed Whether the command was successfully executed
      */
     public RunCmdReturn(String input, boolean executed) {

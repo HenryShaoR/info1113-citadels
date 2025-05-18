@@ -21,7 +21,8 @@ public class DistrictCard extends Card {
 
     /**
      * Constructs a new district card with the specified properties.
-     * @param app The main game application instance
+     *
+     * @param app  The main game application instance
      * @param args Array containing card properties in the order: [name, quantity(unused), colour, cost, ability(optional)]
      */
     public DistrictCard(App app, String[] args) {
@@ -34,6 +35,7 @@ public class DistrictCard extends Card {
 
     /**
      * Returns a string representation of the district card.
+     *
      * @return A string in the format "name [colourCost]"
      */
     @Override
@@ -45,7 +47,7 @@ public class DistrictCard extends Card {
      * Executes the special ability of the district card.
      *
      * @param player The player who is using the ability
-     * @param param Parameters specifying how to use the ability
+     * @param param  Parameters specifying how to use the ability
      * @return true if the ability was successfully used, false otherwise
      */
     @Override
@@ -265,6 +267,7 @@ public class DistrictCard extends Card {
 
     /**
      * Exports the district card's state to a JSON object.
+     *
      * @return JSONObject containing the serialized state of the district card
      */
     @Override
@@ -284,6 +287,7 @@ public class DistrictCard extends Card {
 
     /**
      * Loads the district card's state from a JSON object.
+     *
      * @param obj JSONObject containing the state to load
      */
     @Override
@@ -299,6 +303,7 @@ public class DistrictCard extends Card {
 
     /**
      * Generates a stub instance of a district card.
+     *
      * @return A new DistrictCard instance with default values
      */
     @Override
@@ -319,7 +324,7 @@ public class DistrictCard extends Card {
     /**
      * Compares this district's color priority with another district.
      * Used for sorting districts by color according to game rules.
-     * 
+     *
      * @param other The other district card to compare with
      * @return true if this district's color has higher priority than the other district's color
      */

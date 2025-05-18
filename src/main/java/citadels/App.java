@@ -4,7 +4,10 @@ import processing.data.JSONObject;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.Stack;
 
 import static citadels.Util.*;
 import static processing.core.PApplet.loadJSONObject;
@@ -66,8 +69,8 @@ public class App implements GameObject {
      * Loads a test case and executes a series of instructions.
      *
      * @param testcaseFilename The JSON file containing the test case setup
-     * @param instructions List of commands to execute
-     * @param results List to store the results of executed commands
+     * @param instructions     List of commands to execute
+     * @param results          List to store the results of executed commands
      */
     public App(String testcaseFilename, ArrayList<String> instructions, ArrayList<RunCmdReturn> results) {
         loadJSON(loadJSONObject(new File("testcases/" + testcaseFilename)));
@@ -79,7 +82,7 @@ public class App implements GameObject {
     /**
      * Entry point for the Citadels game application.
      * Creates a new game instance to start the game.
-     * 
+     *
      * @param args Command line arguments (not used)
      */
     public static void main(String[] args) {
@@ -91,7 +94,7 @@ public class App implements GameObject {
     /**
      * Processes a game command with optional help display.
      *
-     * @param input The command to process
+     * @param input      The command to process
      * @param enableHelp Whether to show help information for commands
      * @return A RunCmdReturn object containing the command result
      */
@@ -333,7 +336,7 @@ public class App implements GameObject {
     /**
      * Processes a game command without help display.
      * Shorthand method that calls runCmd with enableHelp set to false.
-     * 
+     *
      * @param input The command to process
      * @return A RunCmdReturn object containing the command result
      */
@@ -346,7 +349,7 @@ public class App implements GameObject {
     /**
      * Saves the current game state to a file.
      * Serializes the game state to JSON and writes it to the specified file.
-     * 
+     *
      * @param filename The file to save the game state to
      * @return true if save was successful, false otherwise
      */
@@ -366,7 +369,7 @@ public class App implements GameObject {
     /**
      * Loads a game state from a file.
      * Deserializes the game state from JSON and resumes the game from the loaded state.
-     * 
+     *
      * @param filename The file to load the game state from
      */
     private void load(String filename) {
@@ -417,7 +420,7 @@ public class App implements GameObject {
     /**
      * Exports the game state to a JSON object.
      * Serializes all game components including cards, players, and game state flags.
-     * 
+     *
      * @return JSONObject containing the serialized state of the game
      */
     @Override
@@ -458,7 +461,7 @@ public class App implements GameObject {
     /**
      * Loads the game state from a JSON object.
      * Deserializes all game components and restores the game state.
-     * 
+     *
      * @param obj JSONObject containing the state to load
      */
     @Override
@@ -527,7 +530,7 @@ public class App implements GameObject {
 
     /**
      * Not supported for App class.
-     * 
+     *
      * @return Never returns, always throws RuntimeException
      * @throws RuntimeException Always thrown as App class cannot be generated as a stub
      */
@@ -537,11 +540,11 @@ public class App implements GameObject {
     }
 
     /* Initialisation Methods */
-    
+
     /**
      * Reads and processes game data files.
      * Loads district and character cards from TSV files.
-     * 
+     *
      * @param filename The TSV file to read (cards.tsv or characters.tsv)
      */
     protected void readFile(String filename) {
@@ -579,7 +582,7 @@ public class App implements GameObject {
      * Initializes the game state.
      * Sets up players, shuffles decks, and deals initial cards.
      * Prompts the user for the number of players and sets up the game accordingly.
-     * 
+     *
      * @throws IndexOutOfBoundsException if initialization fails
      */
     private void initialise() throws IndexOutOfBoundsException {
@@ -942,12 +945,12 @@ public class App implements GameObject {
         return players;
     }
 
-    public void setEndCondition(int endCondition) {
-        this.endCondition = endCondition;
-    }
-
     public int getEndCondition() {
         return endCondition;
+    }
+
+    public void setEndCondition(int endCondition) {
+        this.endCondition = endCondition;
     }
 
     public DistrictCard getStubDistrictCard() {

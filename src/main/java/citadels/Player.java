@@ -29,7 +29,8 @@ public abstract class Player implements GameObject {
 
     /**
      * Constructs a new player with the specified properties.
-     * @param app The main game application instance
+     *
+     * @param app       The main game application instance
      * @param playerNum The player's number/ID in the game
      */
     public Player(App app, int playerNum) {
@@ -44,7 +45,7 @@ public abstract class Player implements GameObject {
      *
      * @param targetNum The index (1-based) of the card to build from hand
      * @return true if the district was successfully built, false otherwise
-     */    
+     */
     public boolean build(String targetNum) {
         if (getBuiltCount() >= 3 || (getBuiltCount() >= 1 && !getCharacterCard().getName().equals("Architect"))) {
             println("You cannot build any more buildings in this turn.");
@@ -124,8 +125,8 @@ public abstract class Player implements GameObject {
 
     /**
      * Prints a formatted row for score calculation display.
-     * 
-     * @param leftCol Left column content
+     *
+     * @param leftCol  Left column content
      * @param rightCol Right column content
      */
     public void printRow(Object leftCol, Object rightCol) {
@@ -134,7 +135,7 @@ public abstract class Player implements GameObject {
 
     /**
      * Calculates the player's final score and print the calculation breakdown.
-     * 
+     *
      * @return The player's total score
      */
     public int calculateScore() {
@@ -242,8 +243,8 @@ public abstract class Player implements GameObject {
 
     /**
      * Removes a district card from the player's city.
-     * 
-     * @param card The district card to destroy
+     *
+     * @param card      The district card to destroy
      * @param byWarlord Whether the destruction is caused by the Warlord's ability
      */
     public void destroyCard(DistrictCard card, boolean byWarlord) {
@@ -263,7 +264,7 @@ public abstract class Player implements GameObject {
     /**
      * Calculates extra coins earned from district colors.
      * Used by characters like the King (yellow), Bishop (blue), etc.
-     * 
+     *
      * @param colour The color of districts to count
      * @return Number of districts of the specified color
      */
@@ -279,7 +280,7 @@ public abstract class Player implements GameObject {
 
     /**
      * Checks if a district card would be a duplicate in the player's city.
-     * 
+     *
      * @param targetCard The district card to check
      * @return true if the card would not be a duplicate, false otherwise
      */
@@ -294,7 +295,7 @@ public abstract class Player implements GameObject {
 
     /**
      * Redraws a card from the player's hand.
-     * 
+     *
      * @param card The card to redraw
      */
     public void redraw(DistrictCard card) {
@@ -305,7 +306,7 @@ public abstract class Player implements GameObject {
 
     /**
      * Swaps hand cards with another player.
-     * 
+     *
      * @param other The other player to swap cards with
      */
     public void swapHandCards(Player other) {
@@ -335,8 +336,9 @@ public abstract class Player implements GameObject {
 
     /**
      * Allows the player to choose a character card from the available options.
+     *
      * @param characterCards List of available character cards to choose from
-     * @param faceUpCards List of face-up character cards that cannot be chosen
+     * @param faceUpCards    List of face-up character cards that cannot be chosen
      * @return The index of the chosen character card
      */
     public abstract int chooseCharacterCard(LinkedList<CharacterCard> characterCards, ArrayList<CharacterCard> faceUpCards);
@@ -355,6 +357,7 @@ public abstract class Player implements GameObject {
 
     /**
      * Handles the use of Assassin and Thief character abilities.
+     *
      * @param characterNames List of character names that can be targeted
      * @return -1 if ability was not used, otherwise returns the target player number
      */

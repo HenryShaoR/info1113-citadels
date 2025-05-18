@@ -17,10 +17,11 @@ public class CharacterCard extends Card {
 
     /**
      * Constructs a new character card with the specified properties.
-     * @param app The main game application instance
-     * @param name The name of the character
+     *
+     * @param app     The main game application instance
+     * @param name    The name of the character
      * @param ability The description of the character's special ability
-     * @param rank The rank of the character which determines turn order
+     * @param rank    The rank of the character which determines turn order
      */
     public CharacterCard(App app, String name, String ability, int rank) {
         super(app, name, ability);
@@ -31,6 +32,7 @@ public class CharacterCard extends Card {
 
     /**
      * Returns a string representation of the character card.
+     *
      * @return A string in the format "name: ability"
      */
     @Override
@@ -40,9 +42,9 @@ public class CharacterCard extends Card {
 
     /**
      * Executes the special ability of the character card.
-     * 
+     *
      * @param player The player who is using the ability
-     * @param param Command parameters in the format "action [args...]"
+     * @param param  Command parameters in the format "action [args...]"
      * @return true if the ability was successfully used, false otherwise
      */
     @Override
@@ -195,6 +197,7 @@ public class CharacterCard extends Card {
 
     /**
      * Exports the character card's state to a JSON object.
+     *
      * @return JSONObject containing the serialized state of the character card
      */
     @Override
@@ -211,6 +214,7 @@ public class CharacterCard extends Card {
 
     /**
      * Loads the character card's state from a JSON object.
+     *
      * @param obj JSONObject containing the state to load
      */
     @Override
@@ -223,6 +227,7 @@ public class CharacterCard extends Card {
 
     /**
      * Generates a stub instance of a character card.
+     *
      * @return A new CharacterCard instance with default values
      */
     @Override

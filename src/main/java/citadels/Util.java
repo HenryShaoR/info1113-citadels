@@ -14,12 +14,19 @@ public class Util {
     private static Scanner scanner = new Scanner(System.in);
     private static Random rand = new Random();
 
+    /**
+     * Private constructor to prevent instantiation and bypass testing instantiation of this utility class.
+     */
+    private Util() {
+    }
+
     /* IO Methods */
 
     /**
      * Prints formatted text to standard output without a newline.
+     *
      * @param format The format string
-     * @param args Arguments referenced by the format specifiers
+     * @param args   Arguments referenced by the format specifiers
      */
     public static void print(String format, Object... args) {
         System.out.printf(format, args);
@@ -27,8 +34,9 @@ public class Util {
 
     /**
      * Prints formatted text to standard output with a newline.
+     *
      * @param format The format string
-     * @param args Arguments referenced by the format specifiers
+     * @param args   Arguments referenced by the format specifiers
      */
     public static void println(String format, Object... args) {
         System.out.printf(format + "\n", args);
@@ -36,8 +44,9 @@ public class Util {
 
     /**
      * Prompts for user input with a formatted message.
+     *
      * @param format The format string for the prompt
-     * @param args Arguments referenced by the format specifiers
+     * @param args   Arguments referenced by the format specifiers
      * @return The user's input as a string
      */
     public static String input(String format, Object... args) {
@@ -47,6 +56,7 @@ public class Util {
 
     /**
      * Prompts for user input with a simple message.
+     *
      * @param prompt The prompt message to display
      * @return The user's input as a string
      */
@@ -57,6 +67,7 @@ public class Util {
 
     /**
      * Prompts for user input with a default prompt ("> ").
+     *
      * @return The user's input as a string
      */
     public static String input() {
@@ -65,6 +76,7 @@ public class Util {
 
     /**
      * Gets the random number generator instance.
+     *
      * @return The Random instance used for generating random numbers
      */
     public static Random getRand() {
@@ -75,6 +87,7 @@ public class Util {
 
     /**
      * Sets a custom input stream for testing purposes.
+     *
      * @param inputStream The ByteArrayInputStream to use for input
      */
     public static void setIn(ByteArrayInputStream inputStream) {
@@ -83,6 +96,7 @@ public class Util {
 
     /**
      * Resets the random number generator with a specific seed for testing purposes.
+     *
      * @param seed The seed value to initialize the random number generator
      */
     public static void resetRand(long seed) {

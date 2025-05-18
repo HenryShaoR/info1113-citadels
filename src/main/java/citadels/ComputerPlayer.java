@@ -12,7 +12,8 @@ import static citadels.Util.println;
 public class ComputerPlayer extends Player {
     /**
      * Constructs a new computer player.
-     * @param app The main game application instance
+     *
+     * @param app       The main game application instance
      * @param playerNum The player's number/ID in the game
      */
     public ComputerPlayer(App app, int playerNum) {
@@ -25,7 +26,7 @@ public class ComputerPlayer extends Player {
      * Logic for choosing a character card.
      *
      * @param characterCards List of available character cards to choose from
-     * @param faceUpCards List of face-up character cards that cannot be chosen
+     * @param faceUpCards    List of face-up character cards that cannot be chosen
      * @return The index of the chosen character card
      */
     @Override
@@ -432,6 +433,7 @@ public class ComputerPlayer extends Player {
     /**
      * Generates a stub instance of a computer player.
      * Used for testing and JSON serialization.
+     *
      * @return A new ComputerPlayer instance
      */
     @Override
@@ -500,8 +502,8 @@ public class ComputerPlayer extends Player {
      * Helper method to choose between two cards based on color preference.
      * Used for optimizing district color combinations.
      *
-     * @param card1 First card to compare
-     * @param card2 Second card to compare
+     * @param card1  First card to compare
+     * @param card2  Second card to compare
      * @param colour Preferred color to consider
      * @return 1 if card1 is chosen, 2 if card2 is chosen
      */

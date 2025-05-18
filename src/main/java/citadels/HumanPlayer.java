@@ -12,6 +12,7 @@ import static citadels.Util.*;
 public class HumanPlayer extends Player {
     /**
      * Constructs a new human player.
+     *
      * @param app The main game application instance
      */
     public HumanPlayer(App app) {
@@ -25,7 +26,7 @@ public class HumanPlayer extends Player {
      * Displays available characters and validates user input.
      *
      * @param characterCards List of available character cards to choose from
-     * @param faceUpCards List of face-up character cards that cannot be chosen
+     * @param faceUpCards    List of face-up character cards that cannot be chosen
      * @return The index of the chosen character card
      */
     @Override
@@ -258,6 +259,7 @@ public class HumanPlayer extends Player {
     /**
      * Generates a stub instance of a human player.
      * Used for testing and JSON serialization.
+     *
      * @return A new HumanPlayer instance
      */
     @Override

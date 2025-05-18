@@ -18,6 +18,7 @@ public enum Threshold {
 
     /**
      * Constructs a new Threshold with the specified value.
+     *
      * @param value The numerical threshold value
      */
     Threshold(double value) {

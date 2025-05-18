@@ -11,8 +11,9 @@ abstract public class Card implements GameObject {
 
     /**
      * Constructs a new Card with the specified properties.
-     * @param app The main game application instance
-     * @param name The name of the card
+     *
+     * @param app     The main game application instance
+     * @param name    The name of the card
      * @param ability The description of the card's special ability
      */
     public Card(App app, String name, String ability) {
@@ -25,6 +26,7 @@ abstract public class Card implements GameObject {
 
     /**
      * Returns a string representation of the card.
+     *
      * @return A string describing the card
      */
     @Override
@@ -32,8 +34,9 @@ abstract public class Card implements GameObject {
 
     /**
      * Executes the card's special ability.
+     *
      * @param player The player who is using the ability
-     * @param param Parameters specifying how to use the ability
+     * @param param  Parameters specifying how to use the ability
      * @return true if the ability was successfully used, false otherwise
      */
     abstract public boolean useAbility(Player player, String param);
