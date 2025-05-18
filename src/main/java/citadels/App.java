@@ -734,11 +734,11 @@ public class App implements GameObject {
         for (int i = startingIndex; i < characterNum; i++, startingIndex++) {
             currentCharacter = characters.get(i);
             println("%d: %s", i + 1, characters.get(i).getName());
-            boolean playerFound = false;
+            int playerIndex = -1;
             for (int j = 0; j < playerNum; j++) {
                 currentPlayer = players.get(j);
                 if (players.get(j).getCharacterCard().getName().equals(characterNames.get(i))) {
-                    playerFound = true;
+                    playerIndex = j;
                     println("Player %d is the %s", j + 1, currentCharacter.getName());
 
                     // The King becomes the crowned player
@@ -868,8 +868,17 @@ public class App implements GameObject {
                     break;
                 }
             }
-            if (!playerFound) {
+            if (playerIndex == -1) {
                 println("No one is the %s.", currentCharacter.getName());
+            } else if (playerIndex != 0) {
+                RunCmdReturn result = runCmd(input());
+                // Prompt for moving to the next player
+                while (!result.getInput().equals("t")) {
+                    if (!result.isExecuted()) {
+                        println("It is not your turn. Press t to continue with other player turns.");
+                    }
+                    result = runCmd(input());
+                }
             }
             print("\n");
         }

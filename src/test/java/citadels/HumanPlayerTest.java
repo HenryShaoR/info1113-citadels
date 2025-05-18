@@ -102,6 +102,14 @@ public class HumanPlayerTest extends TestTemplate {
         Util.setIn(new ByteArrayInputStream("info King\n123\nexit\n".getBytes()));
         human.useAbility(names);
 
+        // Test for Architect actions
+        human.setCharacterCard(new CharacterCard(app, "Architect", "123", 1));
+        Util.setIn(new ByteArrayInputStream("info King\n123\nexit\n".getBytes()));
+        human.useAbility(names);
+        human.getCityCards().add(new DistrictCard(app, new String[]{"card name", "1", "red", "0", "card ability"}));
+        Util.setIn(new ByteArrayInputStream("info King\n123\nexit\n".getBytes()));
+        human.useAbility(names);
+
         // All other actions are tested
     }
 }

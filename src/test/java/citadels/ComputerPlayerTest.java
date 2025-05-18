@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -86,6 +87,24 @@ public class ComputerPlayerTest extends TestTemplate {
     }
 
     /**
+     * test when {@code goldSdDiff < citySizeSdDiff < 0} and Warlord, Assassin are not chosen
+     */
+    @Test
+    public void test1_4() {
+        test1_3Helper(app, 1, 4);
+        CharacterCard warlord = app.getCharacters().remove(7);  // remove warlord
+
+        int selectedIndex = player.chooseCharacterCard(app.getCharacters(), new ArrayList<>());
+        assertEquals(0, selectedIndex);  // should choose assassin (index 0)
+
+        app.getCharacters().remove(0);  // remove assassin
+        app.getCharacters().add(warlord);  // put warlord back (at index 6)
+
+        selectedIndex = player.chooseCharacterCard(app.getCharacters(), new ArrayList<>());
+        assertEquals(6, selectedIndex);  // should choose warlord (index 6)
+    }
+
+    /**
      * test {@code gainResources()} when the player's gold count is between the lower and upper threshold
      */
     @Test
@@ -133,11 +152,31 @@ public class ComputerPlayerTest extends TestTemplate {
      * test {@code useAbility} when the player is the warlord and has built some red districts
      */
     @Test
-    public void test3() {
+    public void test3_1() {
         player.setCharacterCard(new CharacterCard(app, "Warlord", "123", 1));
         player.getCityCards().add(new DistrictCard(app, new String[]{"Watchtower", "1", "red", "1"}));
         // The cases where other characters use their special abilities are tested in AppTest
         player.useAbility(new ArrayList<>());
+    }
+
+    /**
+     * test {@code useAbility} when the player is the assassin
+     */
+    @Test
+    public void test3_2() {
+        player.setCharacterCard(new CharacterCard(app, "Assassin", "123", 1));
+        player.getFaceUpCharactersNames().addAll(Arrays.asList("Assassin", "Thief", "Architect", "Warlord", "Merchant"));
+        player.useAbility(new ArrayList<>(Arrays.asList("Assassin", "Thief", "Magician", "Bishop", "King", "Architect", "Warlord", "Merchant")));
+    }
+
+    /**
+     * test {@code useAbility} when the player is the thief
+     */
+    @Test
+    public void test3_3() {
+        player.setCharacterCard(new CharacterCard(app, "Thief", "123", 1));
+        player.getFaceUpCharactersNames().addAll(Arrays.asList("Assassin", "Thief", "Bishop", "King", "Architect", "Warlord", "Merchant"));
+        player.useAbility(new ArrayList<>(Arrays.asList("Assassin", "Thief", "Magician", "Bishop", "King", "Architect", "Warlord", "Merchant")));
     }
 
     /**
