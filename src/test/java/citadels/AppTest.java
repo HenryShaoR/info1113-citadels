@@ -121,6 +121,10 @@ public class AppTest extends TestTemplate {
         assertEquals(6, app.getPlayers().size());
         // setEndCondition
         app.setEndCondition(7);
+
+        // Test drawing a card when there is no cards left
+        app.getCardDeck().clear();
+        assertThrows(ExitException.class, app::drawCard);
     }
 
     /**
@@ -130,12 +134,7 @@ public class AppTest extends TestTemplate {
     public void test0_5() {
         Util.resetRand(SEED);
         App app = new App("testcase0-empty.json", instructions, results);
-        try {
-            app.generateStub();
-            fail();
-        } catch (RuntimeException e) {
-            assertTrue(true);
-        }
+        assertThrows(RuntimeException.class, app::generateStub);
     }
 
     private void test1_1Helper(App app, String input, boolean shouldExecute) {
@@ -214,12 +213,7 @@ public class AppTest extends TestTemplate {
         app1.getCurrentCharacter().loadJSON(other.exportJSON());
         test1_1Helper(app1, "action", true);
 
-        try {
-            test1_1Helper(app1, "exit", false);
-            fail();
-        } catch (ExitException e) {
-            assertTrue(true);
-        }
+        assertThrows(ExitException.class, () -> test1_1Helper(app1, "exit", false));
     }
 
     /**

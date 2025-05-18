@@ -911,14 +911,27 @@ public class App implements GameObject {
         newRound();
     }
 
+    /**
+     * Gets the next district card from the deck.
+     * Ends the game if no cards are left.
+     *
+     * @return the card drawn from the deck
+     */
+    public DistrictCard drawCard() {
+        DistrictCard card = deck.poll();
+
+        if (card != null) {
+            return card;
+        }
+
+        println("The deck is empty, game ends.");
+        throw new ExitException();
+    }
+
     /* Getters, Setters, and Helpers */
 
     public LinkedList<DistrictCard> getCardDeck() {
         return deck;
-    }
-
-    public DistrictCard drawCard() {
-        return deck.poll();
     }
 
     public void discardCard(DistrictCard card) {
